@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Backend Quality Suite & Pest Harness (`FIN-P04-S03`, 2026-12-10)
+- Installed `pestphp/pest v4.7.8`, `pestphp/pest-plugin-laravel v4.1.0`, `pestphp/pest-plugin-arch v4.0.2`, and `larastan/larastan v3.16.0` (`phpstan 2.4.0`) in `backend/`.
+- Configured `backend/pint.json` (`declare_strict_types`, ordered imports, strict comparison), `backend/phpstan.neon` (Level 6), `backend/tests/Pest.php` (`RefreshDatabase` on Feature tests against MySQL `finora_testing`), `backend/.env.testing`, and `composer lint` / `lint:fix` / `analyse` / `test` / `quality` scripts.
+- Added `MoneyDecimalPrecisionTest.php` verifying `Brick\Money\Money` exact decimal precision (`0.10 + 0.20 === '0.30'` and `100.00 / 3` = `['33.34', '33.33', '33.33']`); updated `docs/TESTING_STRATEGY.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S04`).
+
 ### Added — Laravel Modular Monolith Backend Scaffold (`FIN-P04-S02`, 2026-12-10)
 - Scaffolded `backend/` with `laravel/laravel v13.11.0` (`laravel/framework v13.46.0`), `laravel/sanctum v4.5.0`, and `brick/money 0.15.2` (zero security advisories).
 - Configured PSR-4 autoloading for `App\Domains\` and `App\Shared\`, strict InnoDB/UTF8mb4 MySQL config, UTC timezone, private non-public disk (`Storage::disk('private')`), credentialed CORS bound to `FRONTEND_URL`, `Model::shouldBeStrict(!isProduction())`, Sanctum stateful API middleware, `/api/v1/health` probe, and MySQL `finora_testing` PHPUnit configuration.

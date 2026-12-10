@@ -52,8 +52,10 @@ Every resource controller and nested child route added in Phases 05–23 MUST sh
 ## 5. Static Analysis, Formatting & Factory Standards
 
 ### Mandatory Static Analysis & Formatting Gates
-- **Backend Formatting:** `./vendor/bin/pint --test` (zero style drift).
-- **Backend Static Analysis:** `./vendor/bin/phpstan analyse` (Larastan **Level 6+**, zero errors).
+- **Backend Formatting:** `composer lint` (`./vendor/bin/pint --test` using `backend/pint.json`, zero style drift; `composer lint:fix` to auto-format).
+- **Backend Static Analysis:** `composer analyse` (`./vendor/bin/phpstan analyse` using `backend/phpstan.neon`, Larastan **Level 6+**, zero errors).
+- **Backend Test Suite:** `composer test` (`./vendor/bin/pest` against MySQL `finora_testing`).
+- **Combined Backend Quality Gate:** `composer quality` (runs `@lint`, `@analyse`, `@test` sequentially; fails fast on any error).
 - **Frontend Type Checking:** `npm run type-check` (`vue-tsc --noEmit`, strict TypeScript mode, zero errors).
 - **Frontend Linting:** `npm run lint` (ESLint Vue 3 + TypeScript rules, zero errors).
 
