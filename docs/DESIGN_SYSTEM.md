@@ -346,7 +346,15 @@ Every authenticated route enforces `meta: { requiresAuth: true }`; sensitive sec
 
 ### 10.3 Canonical Shared Component Inventory (`frontend/src/components/ui/`)
 Zero duplicate primitives may be invented across modules; all 16 modules compose these 25 canonical components:
-- **Layout & Shell (5):** `AppShell`, `AppSidebar`, `AppTopbar`, `ThemeSwitcherDrawer`, `AuthLayout`.
+- **Layout & Shell (6):** `AppShell`, `AppSidebar`, `AppTopbar`, `ThemeSwitcherDrawer`, `AuthLayout`, `FinBrandLogo`.
+
+### 10.4 Official Finora Brand Assets & Favicons
+- **Bundled Logos (`frontend/src/assets/brand/` via `<FinBrandLogo>`):**
+  - `finora-mark.png` (`1024×1024`) — collapsed sidebar / compact topbar icon (`variant="mark"`).
+  - `finora-logo-horizontal.png` (`1024×576`) — expanded dark-glass sidebar header & navigation brand (`variant="horizontal"`).
+  - `finora-logo-stacked.png` (`768×1024`) — auth `.card-authentication1` header & onboarding hero (`variant="stacked"`).
+  - `finora-logo-mono-dark.png` (`1024×1024`) — monochrome high-contrast dark lockup (`variant="mono"`).
+- **Favicons & Web Manifest (`frontend/public/` + `backend/public/favicon.ico`):** `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` (`180×180`), `android-chrome-192x192.png`, `android-chrome-512x512.png`, and `site.webmanifest` wired in `frontend/index.html`.
 - **Forms & Progressive UX (10):** `FinInput`, `FinTextarea`, `FinSelect`, `FinCheckbox`, `FinRadio`, `FinMoneyInput`, `FinCurrencySelect`, `FinSplitBalancer`, `FinDatePicker`, `FinRecurrencePicker`, `FinProgressiveSection`, `FinHelpPopover`.
 - **Data Display & Viz (10):** `FinCard`, `FinMetricStrip`, `FinDataTable`, `FinMoneyDisplay`, `FinBadge`, `FinProgressBar`, `FinTabs`, `FinAccordion`, `FinLineChart`, `FinBarChart`, `FinDoughnutChart`, `FinFinancialCalendar`.
 - **States & Feedback (5):** `FinSkeleton`, `FinEmptyState`, `FinErrorBanner`, `FinToastStack`, `FinConfirmDialog`.
