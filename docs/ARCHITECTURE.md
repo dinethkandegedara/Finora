@@ -1,7 +1,7 @@
 # FINORA — SYSTEM ARCHITECTURE & MODULAR MONOLITH SPECIFICATION
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Domain Boundaries — `FIN-P02-S01`), Part 2 (Backend Runtime, Queues & Caching — `FIN-P02-S02`), Part 3 (Vue 3 SPA Architecture — `FIN-P02-S03`)  
+**Current Coverage:** Complete — Part 1 (`FIN-P02-S01`), Part 2 (`FIN-P02-S02`), Part 3 (`FIN-P02-S03`), Part 4 (Security, Concurrency & Audit — `FIN-P02-S09`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`FINORA_TECHNICAL_REQUIREMENTS.md`](../FINORA_TECHNICAL_REQUIREMENTS.md)
 
 ---
@@ -158,3 +158,41 @@ Governed by [`ADR-012`](DECISION_LOG.md#adr-012--vue-3-script-setup-langts--stri
 2. **Strict `DecimalString` Transport:** Every monetary, FX, interest, and quantity field in TypeScript interfaces uses `DecimalString` (`string`), never `number`. Live form previews (e.g., split-sum remainder) are visual guidance only; the backend response is authoritative.
 3. **Axios Interceptors (`http.ts`):** Bootstraps `/sanctum/csrf-cookie`, injects `Idempotency-Key: <UUIDv4>` on financial `POST` mutations, maps `422` validation errors directly to form field error bags, and clears Pinia auth state + redirects to `/login` on `401`.
 4. **XSS & CSP Hygiene:** Zero `v-html` on untrusted user or AI strings; dirty financial forms prompt confirmation on route leave (`useUnsavedChangesGuard`).
+
+---
+
+## 6. Security, Tenant Isolation, Concurrency Locking & Audit Architecture (Part 4)
+
+### 6.1 Three-Layer Tenant Isolation & Anti-Enumeration Policy
+1. **Layer 1 — Eloquent Global Scope (`BelongsToUser`):** Every user-owned model applies `where('user_id', auth()->id())` automatically on reads and assigns `user_id` on writes. Scoped route-model binding returns **`404 Not Found`** when User B requests User A's resource ID, preventing cross-user ID enumeration.
+2. **Layer 2 — Explicit Laravel Policies:** Every controller invokes `$this->authorize(...)` verifying `$model->user_id === $user->id` (returning `403 Forbidden` on explicit policy denial).
+3. **Layer 3 — Scoped Foreign-Key Validation (`FormRequest`):** Every foreign key accepted in a request body (`financial_account_id`, `counter_account_id`, `category_id`, `liability_id`, `asset_id`, `document_id`, `income_activity_id`) MUST validate with `Rule::exists('<table>', 'id')->where('user_id', $request->user()->id)` so User B can never link User A's records.
+
+### 6.2 Deadlock-Safe Financial Concurrency Control
+Whenever an operation mutates two or more `financial_accounts` (e.g., Transfer `Account A -> Account B`, or concurrent repayments):
+1. Acquire optional user-level Redis mutex `finora:lock:ledger:u:{user_id}` (TTL `10s`, wait `5s`).
+2. Inside `DB::transaction()`, collect all involved `financial_accounts.id` values, **sort strictly ascending (`ORDER BY id ASC`)**, and execute `FinancialAccount::whereIn('id', $sortedIds)->orderBy('id')->lockForUpdate()->get()`.
+3. Uniform ascending lock order mathematically eliminates AB/BA InnoDB deadlocks under concurrent transfers.
+
+### 6.3 Audit Trail & Zero-Secret Logging Law
+- **Events Recorded in `audit_logs` (Append-Only):** Authentication (login, logout, failed login, password reset, 2FA, session revocation), profile/base-currency/FY changes, account archival, reconciliation adjustments, transaction void/edit reversals, reconciled-override actions, data exports/purges, and document access (`document_access_logs`).
+- **Zero-Leakage Logging Law:** Passwords, Sanctum tokens, TOTP secrets, recovery codes, and raw personal financial balances **MUST NEVER** be written to `storage/logs/laravel.log` or unredacted `audit_logs.metadata_json`.
+
+### 6.4 Private Document Upload Threat Model
+- Allowed formats strictly restricted to `PDF`, `JPEG`, `PNG`, `WebP` verified by server-side magic-byte inspection (`finfo_file`)—never trusting client `Content-Type` or filename extension.
+- Files stored on `Storage::disk('private')` outside webroot under randomized UUID paths (eliminating path traversal and direct URL guessing); streamed with `X-Content-Type-Options: nosniff` and safe `Content-Disposition`.
+
+### 6.5 AI Privacy, PII Redaction & Prompt-Injection Defense
+- Before sending any financial context to an external/local LLM gateway (Phase 22), `AiContextRedactor` strips all PII fields (`email`, `phone`, `account_number_last4`, `lender_name`, `branch_name`, `ticket_number`, `counterparty_name`, `participant_name`, `registration_number`, raw notes containing personal identifiers) and passes only anonymized category/account labels and pre-computed PHP decimal DTOs.
+- AI tool schemas are strictly read-only (`App\Domains\Intelligence\*` has zero dependency on `LedgerPostingService`, verified by Pest `arch()` test `NT-06`).
+
+### 6.6 OWASP Top 10 / ASVS Level 2 Control Mapping
+| OWASP / ASVS Risk | Finora Architectural Control | Verification in [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md) |
+| :--- | :--- | :--- |
+| **Broken Access Control (IDOR)** | `BelongsToUser` + Policies + user-scoped `Rule::exists` | Layer 3: 5-Point Cross-Tenant IDOR Checklist |
+| **Injection (SQL / Path)** | Eloquent parameterized queries + allow-listed locales/timezones + UUID paths | Layer 3: Feature & Validation Tests (`LOC-06`) |
+| **CSRF & Session Hijacking** | Sanctum SPA CSRF + `HttpOnly`/`Secure`/`SameSite=Lax` + revocable `user_sessions` | Layer 3: Auth & Session Feature Tests |
+| **XSS & CSP** | Vue text interpolation, zero `v-html` on untrusted strings, strict CSP | Layer 4: Vitest Component Tests + Phase 24 Audit |
+| **Cryptographic & Secret Storage** | Argon2id/Bcrypt passwords, encrypted TOTP/recovery codes, zero-secret logs | Layer 3: Security & Serialization Assertions |
+| **Insecure File Uploads** | Magic-byte MIME check, `Storage::disk('private')`, `nosniff`, access logs | Layer 3: Document Vault Security Tests |
+| **Rate Limiting & Abuse** | Tiered Redis throttlers (`auth`, `standard-api`, `uploads`, `exports`, `ai`) | Layer 3: `429` & `Retry-After` Feature Tests |

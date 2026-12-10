@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Security, Tenant Isolation, Concurrency & Audit Architecture (`FIN-P02-S09`, 2026-12-10)
+- Appended Part 4 (Section 6) to `docs/ARCHITECTURE.md` defining 3-layer tenant isolation (`BelongsToUser` + Policies + user-scoped `Rule::exists`), ascending `id` `lockForUpdate()` deadlock prevention, append-only `audit_logs` & zero-secret logging law, private document upload threat model, AI PII redaction/read-only defense, and OWASP Top 10 / ASVS Level 2 control mapping.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S10`).
+
 ### Added — Versioned `/api/v1` REST API Specification (`FIN-P02-S08`, 2026-12-10)
 - Created `docs/API_SPECIFICATION.md` defining `/api/v1` envelopes (single, paginated/cursor, `202 Accepted` async jobs, structured error), decimal-string monetary transport, `Idempotency-Key` 24h replay/conflict contract, 14 canonical domain error codes, rate-limiting tiers, and complete 16-module route prefix catalog.
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S09`).
