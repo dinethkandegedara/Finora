@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Liabilities, Gold Pawn, Assets, Calendar & Goals Schema (`FIN-P02-S06`, 2026-12-10)
+- Appended Part 3 (19 tables, #45–#63) to `docs/DATABASE_SCHEMA.md` covering Liabilities, Gold Pawn pledges/items/renewals, Debt Receivables, Assets/Valuations/Investments/Lots/Net Worth Snapshots, prospectively versioned Recurring Schedules/Occurrences, and multi-account Savings Goals.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S07`).
+
 ### Added — Categories, Transactions, Income, Expenses & Budgets Schema (`FIN-P02-S05`, 2026-12-10)
 - Appended Part 2 (25 tables, #20–#44) to `docs/DATABASE_SCHEMA.md` covering Categories/Tags/Rules, Transactions/Splits/Templates/Revisions/CSV Imports, Gross-to-Net Income, Merchants/Expenses/Subscriptions/Shared Reimbursements/Limits, and decoupled virtual Budgeting/Envelopes.
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S06`).

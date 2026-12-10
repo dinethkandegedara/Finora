@@ -1,7 +1,7 @@
 # FINORA — AUTHORITATIVE MYSQL 8.0 DATABASE SCHEMA BLUEPRINT
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (19 Tables — `FIN-P02-S04`), Part 2 (25 Tables — `FIN-P02-S05`) — Total `44` Tables  
+**Current Coverage:** Part 1 (19 Tables — `FIN-P02-S04`), Part 2 (25 Tables — `FIN-P02-S05`), Part 3 (19 Tables — `FIN-P02-S06`) — Total `63` Tables  
 **Engine & Collation:** `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`  
 **Governing Rules:** [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | [`ADR-007`](DECISION_LOG.md#adr-007--mysql-80-innodb-strict-mode--utc-timestamps-vs-sql-date)
 
@@ -399,3 +399,190 @@
 - `movement_type ENUM('fund','reallocate','rollover','sweep_to_goal') NOT NULL`, `amount DECIMAL(19,4) NOT NULL` (`CHECK (amount > 0)`)
 - `movement_date DATE NOT NULL`, `notes VARCHAR(255) NULL`, `created_at TIMESTAMP NOT NULL`
 - **Indexes:** `INDEX(user_id, movement_date DESC)`
+
+---
+
+## PART 3 — LIABILITIES, GOLD PAWN, ASSETS, CALENDAR & GOALS (19 TABLES)
+
+### 3.1 Liabilities & Gold Pawn (`Module 08` — Phase 13)
+
+#### 45. `liabilities`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `linked_ledger_account_id BIGINT UNSIGNED NOT NULL UNIQUE` (`FK -> ledger_accounts.id ON DELETE RESTRICT`)
+- `linked_asset_id BIGINT UNSIGNED NULL` *(Nullable FK -> `assets.id ON DELETE SET NULL`, avoiding circular non-null FKs)*
+- `name VARCHAR(150) NOT NULL`, `lender_name VARCHAR(150) NULL` *(PII-redacted for AI)*
+- `liability_type ENUM('personal_loan','vehicle_lease','gold_pawn','credit_card','borrowed_money','mortgage','business_personal_liability','custom') NOT NULL`
+- `currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`)
+- `interest_convention ENUM('simple_interest','compound_interest','fixed_interest_or_fee','reducing_balance_amortized','flat_rate_loan','daily_interest_accrual','monthly_interest_accrual','annual_interest_accrual','custom_tiered_lender_rules') NOT NULL`
+- `day_count_basis ENUM('act_365','act_360','30_360','whole_months') NOT NULL DEFAULT 'act_365'`
+- `compounding_frequency ENUM('none','daily','monthly','quarterly','annually') NOT NULL DEFAULT 'none'`
+- `interest_rate DECIMAL(10,6) NOT NULL DEFAULT 0.000000`, `custom_rule_config JSON NULL`
+- `principal_original DECIMAL(19,4) NOT NULL`, `principal_outstanding DECIMAL(19,4) NOT NULL`, `accrued_interest_unpaid DECIMAL(19,4) NOT NULL DEFAULT 0.0000`, `accrued_fees_unpaid DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `start_date DATE NOT NULL`, `maturity_date DATE NULL`, `prepayment_mode ENUM('reduce_term','recast_installment') NOT NULL DEFAULT 'reduce_term'`
+- `is_short_term BOOLEAN NOT NULL DEFAULT FALSE`, `status ENUM('active','paid_off','defaulted','forfeited','closed') NOT NULL DEFAULT 'active'`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, status, liability_type)`, `INDEX(user_id, maturity_date)`
+
+#### 46. `liability_schedules`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `liability_id BIGINT UNSIGNED NOT NULL` (`FK -> liabilities.id ON DELETE CASCADE`), `installment_number SMALLINT UNSIGNED NOT NULL`
+- `due_date DATE NOT NULL`, `scheduled_principal DECIMAL(19,4) NOT NULL`, `scheduled_interest DECIMAL(19,4) NOT NULL`, `scheduled_fee DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `scheduled_total DECIMAL(19,4) NOT NULL`, `projected_ending_principal DECIMAL(19,4) NOT NULL`
+- `status ENUM('upcoming','due','partial','paid','overdue') NOT NULL DEFAULT 'upcoming'`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `UNIQUE(liability_id, installment_number)`, `INDEX(user_id, status, due_date)`
+
+#### 47. `liability_payments`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `liability_id BIGINT UNSIGNED NOT NULL` (`FK -> liabilities.id ON DELETE RESTRICT`), `transaction_id BIGINT UNSIGNED NOT NULL UNIQUE` (`FK -> transactions.id ON DELETE RESTRICT`)
+- `payment_date DATE NOT NULL`, `total_paid DECIMAL(19,4) NOT NULL`, `principal_paid DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `interest_paid DECIMAL(19,4) NOT NULL DEFAULT 0.0000`, `late_fee_paid DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `payment_type ENUM('scheduled','partial','advance_prepayment','renewal_interest','early_settlement','redemption') NOT NULL`, `notes VARCHAR(255) NULL`, `created_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, liability_id, payment_date DESC)`
+
+#### 48. `pawn_pledges` *(PII-Protected Extension of `liabilities`)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `liability_id BIGINT UNSIGNED NOT NULL UNIQUE` (`FK -> liabilities.id ON DELETE RESTRICT`)
+- `linked_asset_id BIGINT UNSIGNED NULL` *(Nullable FK -> `assets.id ON DELETE SET NULL`)*
+- `lender_name VARCHAR(150) NOT NULL` *(PII-redacted)*, `branch_name VARCHAR(150) NULL` *(PII-redacted)*, `ticket_number VARCHAR(80) NOT NULL` *(PII-redacted)*
+- `pawn_date DATE NOT NULL`, `accrual_anchor_date DATE NOT NULL`, `maturity_date DATE NOT NULL`
+- `min_interest_days TINYINT UNSIGNED NOT NULL DEFAULT 0`, `assessed_value DECIMAL(19,4) NOT NULL`
+- `redemption_status ENUM('active','renewed','redeemed','forfeited') NOT NULL DEFAULT 'active'`, `redeemed_at DATE NULL`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, redemption_status, maturity_date)`
+
+#### 49. `pawn_items`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `pawn_pledge_id BIGINT UNSIGNED NOT NULL` (`FK -> pawn_pledges.id ON DELETE CASCADE`)
+- `description VARCHAR(200) NOT NULL`, `item_count TINYINT UNSIGNED NOT NULL DEFAULT 1`
+- `gross_weight_grams DECIMAL(12,4) NOT NULL`, `stone_deduction_grams DECIMAL(12,4) NOT NULL DEFAULT 0.0000`, `net_gold_weight_grams DECIMAL(12,4) NOT NULL`
+- `karat_purity DECIMAL(5,2) NOT NULL` (e.g., `22.00`, `24.00`), `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, pawn_pledge_id)`
+
+#### 50. `pawn_renewals` *(Immutable Renewal History)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `pawn_pledge_id BIGINT UNSIGNED NOT NULL` (`FK -> pawn_pledges.id ON DELETE RESTRICT`), `liability_payment_id BIGINT UNSIGNED NOT NULL` (`FK -> liability_payments.id ON DELETE RESTRICT`)
+- `cycle_start_date DATE NOT NULL`, `renewal_date DATE NOT NULL`, `new_maturity_date DATE NOT NULL`
+- `old_ticket_number VARCHAR(80) NOT NULL` *(PII-redacted)*, `new_ticket_number VARCHAR(80) NULL` *(PII-redacted)*
+- `interest_paid DECIMAL(19,4) NOT NULL`, `principal_paid DECIMAL(19,4) NOT NULL DEFAULT 0.0000`, `renewal_fee_paid DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `principal_after_renewal DECIMAL(19,4) NOT NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, pawn_pledge_id, renewal_date DESC)`
+
+#### 51. `debt_receivables` *(Money Lent to Others)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `counterparty_name VARCHAR(150) NOT NULL` *(PII-redacted)*, `currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`)
+- `principal_lent DECIMAL(19,4) NOT NULL`, `principal_outstanding DECIMAL(19,4) NOT NULL`, `interest_rate DECIMAL(10,6) NOT NULL DEFAULT 0.000000`
+- `lent_date DATE NOT NULL`, `due_date DATE NULL`, `status ENUM('active','partial','settled','written_off') NOT NULL DEFAULT 'active'`
+- `disbursement_transaction_id BIGINT UNSIGNED NULL` (`FK -> transactions.id ON DELETE RESTRICT`), `notes TEXT NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, status, due_date)`
+
+---
+
+### 3.2 Assets, Investments & Net Worth (`Module 09` — Phase 14)
+
+#### 52. `assets`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `linked_ledger_account_id BIGINT UNSIGNED NULL` (`FK -> ledger_accounts.id ON DELETE RESTRICT`)
+- `linked_financial_account_id BIGINT UNSIGNED NULL` (`FK -> financial_accounts.id ON DELETE RESTRICT`; nullable brokerage sleeve link)
+- `category_id BIGINT UNSIGNED NULL` (`FK -> categories.id ON DELETE RESTRICT`)
+- `name VARCHAR(150) NOT NULL`, `asset_class ENUM('vehicle','property','gold_jewellery','stock','bond','mutual_fund','cryptocurrency','business_ownership','equipment','other_valuable') NOT NULL`
+- `currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`)
+- `acquisition_date DATE NOT NULL`, `acquisition_cost DECIMAL(19,4) NOT NULL` *(Immutable historical fact)*
+- `ownership_percentage DECIMAL(6,3) NOT NULL DEFAULT 100.000` (`CHECK (ownership_percentage > 0 AND ownership_percentage <= 100)`)
+- `depreciation_method ENUM('none','straight_line','declining_balance') NOT NULL DEFAULT 'none'`, `salvage_value DECIMAL(19,4) NOT NULL DEFAULT 0.0000`, `useful_life_years SMALLINT UNSIGNED NULL`, `depreciation_rate DECIMAL(10,6) NULL`
+- `is_liquid BOOLEAN NOT NULL DEFAULT FALSE`, `pledge_status ENUM('free','pledged') NOT NULL DEFAULT 'free'`, `status ENUM('active','disposed','archived') NOT NULL DEFAULT 'active'`
+- `disposed_date DATE NULL`, `metadata_json JSON NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, status, asset_class)`, `INDEX(user_id, linked_financial_account_id)`
+
+#### 53. `asset_valuations` *(Non-Destructive Valuation History)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `asset_id BIGINT UNSIGNED NOT NULL` (`FK -> assets.id ON DELETE CASCADE`), `valuation_date DATE NOT NULL`
+- `valued_amount DECIMAL(19,4) NOT NULL`, `valuation_method ENUM('manual','market_price_quote','straight_line_depreciation','declining_balance') NOT NULL DEFAULT 'manual'`
+- `notes VARCHAR(255) NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, asset_id, valuation_date DESC)`
+
+#### 54. `investment_holdings`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `asset_id BIGINT UNSIGNED NOT NULL UNIQUE` (`FK -> assets.id ON DELETE RESTRICT`)
+- `financial_account_id BIGINT UNSIGNED NULL` (`FK -> financial_accounts.id ON DELETE RESTRICT`)
+- `ticker_symbol VARCHAR(32) NOT NULL`, `exchange_name VARCHAR(64) NULL`, `cost_basis_method ENUM('fifo','weighted_average') NOT NULL DEFAULT 'fifo'`
+- `total_quantity DECIMAL(24,10) NOT NULL DEFAULT 0.0000000000`, `latest_unit_price DECIMAL(24,8) NOT NULL DEFAULT 0.00000000`, `latest_price_date DATE NULL`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, ticker_symbol)`
+
+#### 55. `investment_lots`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `investment_holding_id BIGINT UNSIGNED NOT NULL` (`FK -> investment_holdings.id ON DELETE RESTRICT`)
+- `purchase_transaction_id BIGINT UNSIGNED NULL` (`FK -> transactions.id ON DELETE RESTRICT`)
+- `lot_date DATE NOT NULL`, `quantity DECIMAL(24,10) NOT NULL`, `remaining_quantity DECIMAL(24,10) NOT NULL`, `unit_cost DECIMAL(24,8) NOT NULL`, `fees_amount DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, investment_holding_id, lot_date ASC, id ASC)`
+
+#### 56. `net_worth_snapshots`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `snapshot_date DATE NOT NULL`, `base_currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`)
+- `total_assets DECIMAL(19,4) NOT NULL`, `total_liabilities DECIMAL(19,4) NOT NULL`, `net_worth DECIMAL(19,4) NOT NULL`, `liquid_net_worth DECIMAL(19,4) NOT NULL`
+- `breakdown_json JSON NOT NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `UNIQUE(user_id, snapshot_date)`, `INDEX(user_id, snapshot_date DESC)`
+
+---
+
+### 3.3 Recurring Payments & Financial Calendar (`Module 10` — Phase 15)
+
+#### 57. `recurring_schedules`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `title VARCHAR(150) NOT NULL`, `schedule_type ENUM('income','expense','transfer','loan_installment','interest_payment','subscription','insurance','tax','licensing','renewal','maturity','one_time_event') NOT NULL`
+- `financial_account_id BIGINT UNSIGNED NULL` (`FK -> financial_accounts.id ON DELETE SET NULL`), `category_id BIGINT UNSIGNED NULL` (`FK -> categories.id ON DELETE RESTRICT`)
+- `currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`), `auto_post BOOLEAN NOT NULL DEFAULT FALSE`
+- `remind_days_before TINYINT UNSIGNED NOT NULL DEFAULT 3`, `status ENUM('active','paused','ended','deleted') NOT NULL DEFAULT 'active'`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, status, schedule_type)`
+
+#### 58. `recurring_schedule_versions` *(Immutable Prospective Versioning)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `recurring_schedule_id BIGINT UNSIGNED NOT NULL` (`FK -> recurring_schedules.id ON DELETE CASCADE`), `version_number SMALLINT UNSIGNED NOT NULL`
+- `effective_from_date DATE NOT NULL`, `effective_to_date DATE NULL`, `expected_amount DECIMAL(19,4) NOT NULL`
+- `recurrence_rule_json JSON NOT NULL` *(cadence, interval, day_of_month, weekend_shift)*, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `UNIQUE(recurring_schedule_id, version_number)`, `INDEX(user_id, effective_from_date)`
+
+#### 59. `schedule_occurrences`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `recurring_schedule_id BIGINT UNSIGNED NOT NULL` (`FK -> recurring_schedules.id ON DELETE CASCADE`)
+- `schedule_version_id BIGINT UNSIGNED NOT NULL` (`FK -> recurring_schedule_versions.id ON DELETE RESTRICT`)
+- `due_date DATE NOT NULL`, `expected_amount DECIMAL(19,4) NOT NULL`, `actual_amount DECIMAL(19,4) NULL`
+- `status ENUM('upcoming','due','overdue','completed','skipped','cancelled') NOT NULL DEFAULT 'upcoming'`
+- `linked_transaction_id BIGINT UNSIGNED NULL` (`FK -> transactions.id ON DELETE RESTRICT`), `skip_reason VARCHAR(255) NULL`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, due_date, status)`, `INDEX(recurring_schedule_id, due_date)`
+
+---
+
+### 3.4 Savings & Financial Goals (`Module 11` — Phase 16)
+
+#### 60. `financial_goals`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `name VARCHAR(150) NOT NULL`, `goal_type ENUM('emergency_fund','short_term','long_term','purchase','education','vehicle','property','retirement','debt_free') NOT NULL`
+- `currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`), `target_amount DECIMAL(19,4) NOT NULL`, `current_amount DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `target_date DATE NULL`, `priority TINYINT UNSIGNED NOT NULL DEFAULT 3`, `linked_liability_id BIGINT UNSIGNED NULL` (`FK -> liabilities.id ON DELETE SET NULL`)
+- `status ENUM('active','completed','paused','archived') NOT NULL DEFAULT 'active'`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, status, priority)`
+
+#### 61. `goal_funding_accounts`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `financial_goal_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_goals.id ON DELETE CASCADE`)
+- `financial_account_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_accounts.id ON DELETE RESTRICT`)
+- `earmarked_amount DECIMAL(19,4) NOT NULL DEFAULT 0.0000`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `UNIQUE(financial_goal_id, financial_account_id)`, `INDEX(user_id, financial_account_id)`
+
+#### 62. `goal_contributions`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `financial_goal_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_goals.id ON DELETE CASCADE`), `financial_account_id BIGINT UNSIGNED NULL` (`FK -> financial_accounts.id ON DELETE SET NULL`)
+- `linked_transaction_id BIGINT UNSIGNED NULL` (`FK -> transactions.id ON DELETE SET NULL`)
+- `contribution_type ENUM('deposit','withdrawal','auto_rule','envelope_sweep') NOT NULL`, `amount DECIMAL(19,4) NOT NULL`, `contribution_date DATE NOT NULL`
+- `notes VARCHAR(255) NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, financial_goal_id, contribution_date DESC)`
+
+#### 63. `goal_milestones`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `financial_goal_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_goals.id ON DELETE CASCADE`)
+- `title VARCHAR(120) NOT NULL`, `target_amount DECIMAL(19,4) NOT NULL`, `achieved_at TIMESTAMP NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, financial_goal_id)`
