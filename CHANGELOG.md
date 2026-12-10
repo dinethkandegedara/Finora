@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 + TypeScript + Vite SPA Scaffold (`FIN-P04-S06`, 2026-12-10)
+- Scaffolded `frontend/` with Vue 3 (`^3.5.13`), TypeScript (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`), Vite 6 (dev proxy for `/api` & `/sanctum`), Pinia 3, Vue Router 4, Axios, Tailwind CSS, self-hosted `@fontsource/roboto`, ESLint (`vue/no-v-html: error`, `no-explicit-any: error`), Prettier, and Vitest + Vue Test Utils.
+- Created modular `frontend/src/` skeleton, `types/money.ts` (`DecimalString`, `MonetaryValue`, `ExperienceMode`, `ThemeId`), `stores/ui.ts`, `router/index.ts`, `App.vue`, and `tests/unit/smoke.spec.ts` (`npm run quality` passing: `vue-tsc`, `eslint`, `3/3` Vitest, `vite build`).
+- Updated `README.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S07`).
+
 ### Added — Private Storage, Queue Lanes, Distributed Locks & Health Endpoint (`FIN-P04-S05`, 2026-12-10)
 - Configured 6 named queue lanes (`critical-ledger`, `notifications`, `imports`, `exports`, `ai`, `default`) with `after_commit => true` and MySQL `job_batches`/`failed_jobs` defaults in `backend/config/queue.php`, plus `backend/storage/app/private/.gitkeep`.
 - Created `App\Shared\Services\DistributedLockService` (`finora:lock:` prefix + `ledgerKeyForUser` helper) and `App\Shared\Http\Controllers\HealthController` (`GET /api/v1/health` checking DB + private storage without leaking sensitive internals, returning `200` or `503`).

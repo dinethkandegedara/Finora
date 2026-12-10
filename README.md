@@ -162,8 +162,9 @@ php artisan queue:work
 # 2. Frontend (Vue 3 + TypeScript SPA)
 cd ../frontend
 npm install
-Copy-Item .env.example .env
-npm run dev
+Copy-Item .env.example .env.local
+npm run dev          # Vite dev server on http://localhost:5173 (proxies /api & /sanctum -> :8000)
+npm run quality      # Runs vue-tsc --noEmit, eslint, vitest run, and vite build
 ```
 
 ---
