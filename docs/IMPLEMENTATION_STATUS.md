@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-10  
-**Current Project Stage:** Phase 01 In Progress — Complete Financial Rules Specification Authored  
-**Next Recommended Prompt:** `FIN-P01-S07`  
+**Current Project Stage:** Phase 01 In Progress — Temporal Immutability & Scenario Isolation Specified  
+**Next Recommended Prompt:** `FIN-P01-S08`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 0 (Phase 01 in progress) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 6 |
-| **Pending Mini-Steps** | 253 |
+| **Completed Mini-Steps** | 7 |
+| **Pending Mini-Steps** | 252 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Governance, 16-module cross-check, 29 financial math vectors & 18 double-entry templates verified (App harnesses in `PHASE 04`) |
-| **Next Recommended Prompt** | `FIN-P01-S07` — Define Historical Immutability, Schedule Versioning & Scenario Isolation Rules |
+| **Current Test Status** | Governance, 16-module cross-check, 29 math vectors, 18 ledger templates & 6 negative isolation tests specified (App harnesses in `PHASE 04`) |
+| **Next Recommended Prompt** | `FIN-P01-S08` — Define Internationalization, Regional Financial Year & Non-Hardcoding Rules |
 
 ---
 
@@ -26,7 +26,7 @@
 
 | Phase | Title | Step Range | Total Steps | Completed | Status |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| **01** | Product Requirements, Domain Scope & Context Governance | `FIN-P01-S01` – `S10` | 10 | 6 | In Progress (`Next: FIN-P01-S07`) |
+| **01** | Product Requirements, Domain Scope & Context Governance | `FIN-P01-S01` – `S10` | 10 | 7 | In Progress (`Next: FIN-P01-S08`) |
 | **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 0 | Pending |
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 0 | Pending |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 0 | Pending |
@@ -64,12 +64,13 @@
 | `FIN-P01-S04` | 01 | Define Double-Entry Ledger Posting Rules Across All Financial Event Types (`docs/FINANCIAL_RULES.md` Part 2) | 2026-12-10 | Passed (All 18 posting templates verified to `0.0000` balance delta) |
 | `FIN-P01-S05` | 01 | Define Loan, Lease & Gold Pawn Interest Calculation Specifications (`docs/FINANCIAL_RULES.md` Part 3) | 2026-12-10 | Passed (All 9 conventions & 9 numerical vectors `TV-13`–`TV-21` verified) |
 | `FIN-P01-S06` | 01 | Define Asset Valuation, Anti-Double-Counting Net Worth & Cost-Center Formulas (`docs/FINANCIAL_RULES.md` Part 4) | 2026-12-10 | Passed (All 8 vectors `TV-22`–`TV-29` & zero-denominator guards verified) |
+| `FIN-P01-S07` | 01 | Define Historical Immutability, Schedule Versioning & Scenario Isolation Rules (`docs/FINANCIAL_RULES.md` Part 5) | 2026-12-10 | Passed (All temporal rules, state machine & `NT-01`–`NT-06` verified) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `253` (`FIN-P01-S07` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `252` (`FIN-P01-S08` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---

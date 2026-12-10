@@ -1,8 +1,8 @@
 # FINORA — AUTHORITATIVE FINANCIAL CALCULATION & LEDGER RULES
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Complete — Part 1 (Sections 1–3 — `FIN-P01-S03`), Part 2 (Sections 4–5 — `FIN-P01-S04`), Part 3 (Sections 6–7 — `FIN-P01-S05`), Part 4 (Sections 8–10 — `FIN-P01-S06`)  
-**Status:** Authoritative Financial Specification Complete (`FIN-P01-S03` – `FIN-P01-S06`)  
+**Current Coverage:** Complete — Part 1 (Sections 1–3 — `FIN-P01-S03`), Part 2 (Sections 4–5 — `FIN-P01-S04`), Part 3 (Sections 6–7 — `FIN-P01-S05`), Part 4 (Sections 8–10 — `FIN-P01-S06`), Part 5 (Section 11 — `FIN-P01-S07`)  
+**Status:** Authoritative Financial & Temporal Integrity Specification Complete (`FIN-P01-S03` – `FIN-P01-S07`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`FINORA_FINANCIAL_DOMAIN_MODEL.md`](../FINORA_FINANCIAL_DOMAIN_MODEL.md) | [`FINORA_PROJECT_GLOSSARY.md`](../FINORA_PROJECT_GLOSSARY.md)
 
 ---
@@ -554,3 +554,74 @@ Phase 14, 18, and 20 Pest unit tests MUST assert all 8 vectors (`TV-22` – `TV-
 | **`TV-27`** | Ride-Hailing Weekly Summary & Vehicle Unit Econ | Gross `35,000`, Tips `2,000`, Fee `5,250`, `500 km`, `40 hrs`; Fuel `6,500`, Oil `1,500`, Reserve `5.00/km` (`2,500`), Dep `1,500` | Net Payout `31,750.00`; Total Ops Cost `12,000.00`; **Cost/km = `24.00 LKR`**; **Net Profit = `19,750.00 LKR`**; **Net/hr = `493.75 LKR`** |
 | **`TV-28`** | Executive Financial Health Ratios | Gross `200k`, Net `160k`, Exp `120k`, Debt Pmt `30k`, Assets `2,000k`, Liquid `450k`, Debt `500k`, Essential Exp `90k` | Savings Rate = **`25.00%`**; Debt-to-Asset = **`25.00%`**; DTI = **`15.00%`**; Liquid Runway = **`5.00 months`** |
 | **`TV-29`** | Zero-Denominator Guardrails | `Net Income = 0`, `Delta km = 0`, `Working Hours = 0`, `Total Assets = 0` | All return **`null`** (`"N/A"` in UI); zero division-by-zero exceptions |
+
+---
+
+## 11. Historical Immutability, Schedule Versioning & Scenario Isolation Rules (Part 5)
+
+To uphold **Product Principles #5 (Historical Preservation) & #6 (Current Estimates Never Overwrite Historical Facts)**, Finora enforces strict temporal immutability and sandbox isolation boundaries across recurring schedules, budgets, what-if planning, and AI services.
+
+### 11.1 Recurring Schedule Versioning & Occurrence State Machine
+Every `recurring_schedules` rule generates dated `schedule_occurrences`. Historical occurrences are **strictly immutable** once resolved.
+
+#### Occurrence State Machine
+```text
+upcoming ──▶ due ──▶ overdue ──▶ completed (linked to posted transaction_id)
+   │          │         │
+   │          │         └──▶ skipped (explicit user skip with optional reason)
+   │          └──▶ completed | skipped | cancelled (only if parent schedule deleted)
+   └──▶ completed (early payment) | skipped | cancelled (only if parent schedule deleted)
+```
+
+| Current State | Allowed Transitions | Forbidden Transitions |
+| :--- | :--- | :--- |
+| **`upcoming`** | `due`, `completed` (early pay), `skipped`, `cancelled` | — |
+| **`due`** | `overdue`, `completed`, `skipped`, `cancelled` | `upcoming` |
+| **`overdue`** | `completed` (late pay), `skipped` | `upcoming`, `due` |
+| **`completed`** *(Terminal)* | None via schedule edits (linked transaction uses Section 4.4 void/reversal) | Any mutation by schedule edit or schedule deletion |
+| **`skipped`** *(Terminal)* | `completed` (only via explicit user "Undo Skip & Pay") | Silent overwrite by schedule edit |
+
+#### Edit Modes & Mandatory UX Confirmation Semantics
+Whenever a user edits a recurring schedule's amount, category, account, or cadence, the UI MUST present an explicit two-option confirmation dialog:
+1. **`single_occurrence_override` ("Update only this occurrence"):** Modifies only the selected `upcoming`/`due`/`overdue` occurrence row; does not alter the parent schedule or sibling occurrences.
+2. **`prospective_version_split` ("Update this and all future occurrences"):** Sets `effective_to_date = effective_from_date - 1 day` on the prior `recurring_schedule_versions` row, inserts a new version starting at `effective_from_date`, and regenerates only unposted occurrences `>= effective_from_date`. **Retroactive modification of `completed` or `skipped` occurrences is strictly prohibited (`HTTP 422 HISTORICAL_OCCURRENCE_IMMUTABLE`).**
+
+#### Schedule Deletion Law
+Deleting or deactivating a `recurring_schedule` cancels **only** unposted `upcoming` and `due` occurrences (`status = 'cancelled'`). All past `completed` occurrences and their linked posted `transactions` remain intact permanently.
+
+### 11.2 Budget Period Closure & Backdated Transaction Policy
+- When a `budget_period` closes and its configured rollover rule (`reset`, `carry_surplus`, `carry_deficit_and_surplus`, `sweep_surplus_to_goal`) settles, its closed planned/actual summary is stored as an immutable `closed` snapshot.
+- If a user later posts an explicit backdated transaction inside a closed period, Finora **does not** silently overwrite the original closure record: it triggers a deterministic `budget_period_recalculation` job, appends an `audit_logs` trace capturing original vs. revised variance and rollover delta, and surfaces a clear recalculation notice.
+
+### 11.3 Historical Valuations, FX & Ledger Immutability Cross-Reference
+- **FX Snapshots (Section 3.3):** Newer `exchange_rates` never alter posted `transactions.base_amount` or `journal_lines.base_amount`.
+- **Ledger Entries (Section 4.4):** Posted `journal_lines` are never `UPDATE`d or `DELETE`d; corrections post mirror reversals (`reversal_of_entry_id`) + replacement entries linked via `transaction_revisions`.
+- **Asset Valuations (Section 9.1):** `assets.acquisition_cost` is immutable; market updates append dated rows to `asset_valuations`.
+
+### 11.4 What-If Scenario Sandbox Isolation Contract (`Module 12`)
+What-If simulations (`financial_scenarios` + `scenario_adjustments`) execute strictly inside an isolated, read-only projection layer:
+
+| Boundary | Binding Specification |
+| :--- | :--- |
+| **Allowed Read-Only Inputs** | Live `financial_accounts` balances, `recurring_schedules`, `liabilities` / `pawn_pledges` schedules, `budgets`, and `financial_goals` (read via immutable snapshot DTOs). |
+| **Strictly Forbidden Write Paths** | **Zero write paths** to `journal_entries`, `journal_lines`, `transactions`, `financial_accounts`, `liabilities`, `pawn_pledges`, `assets`, `budgets`, or `financial_goals`. |
+| **Scenario Lifecycle Freedom** | Scenarios may be created, edited, duplicated, compared side-by-side, or deleted freely with **zero side effects** on real financial records. |
+| **UX Visual Boundary Rule** | Every scenario view, projection chart, comparison table, and exported summary MUST render a persistent **"SANDBOX SIMULATION"** badge/banner clearly distinguishing simulated balances from live Cash-Flow forecasts. |
+| **Service Architecture Enforcement** | `App\Domains\Planning\Services\ScenarioSimulatorService` MUST receive strictly read-only repository interfaces and MUST NEVER inject, instantiate, or invoke `LedgerPostingService`. |
+
+### 11.5 AI Authority Boundary & Read-Only Contract (`Module 16`)
+- All services under `App\Domains\Intelligence\*` MUST receive strictly read-only repository interfaces with **zero write access** to `LedgerPostingService` or any financial domain table.
+- AI prompts consume **only** pre-computed, backend-verified PHP `bcmath` decimal DTOs (after PII redaction per Section 7.1).
+- AI outputs are strictly explanatory narratives and are **never** authoritative for monetary balances, interest payoffs, net worth, or tax/budget totals.
+
+### 11.6 Authoritative Negative Test Scenarios (Phases 15, 17 & 22)
+Pest feature and architecture tests MUST assert all 6 negative invariants below:
+
+| Test ID | Invariant Tested | Scenario & Required Assertion |
+| :--- | :--- | :--- |
+| **`NT-01`** | Prospective schedule split | Editing rent from `45,000.00` to `50,000.00` effective `2027-01-01` leaves `2026-12-01` (`completed`) at `45,000.00` and updates `2027-01-01`+ (`upcoming`) to `50,000.00`. |
+| **`NT-02`** | Non-destructive schedule deletion | Deleting a recurring schedule cancels `upcoming`/`due` occurrences while leaving all historical `completed` occurrences and linked `transactions` intact. |
+| **`NT-03`** | Completed occurrence guard | Attempting to overwrite a `completed` occurrence via schedule-edit API returns `HTTP 422` (`HISTORICAL_OCCURRENCE_IMMUTABLE`). |
+| **`NT-04`** | Scenario zero-write guarantee | Executing a 24-month What-If purchase + lease simulation leaves `journal_entries`, `journal_lines`, `transactions`, and `financial_accounts` row counts and balances 100% identical before and after. |
+| **`NT-05`** | Scenario deletion isolation | Deleting a `financial_scenarios` record leaves all live accounts, liabilities, and schedules untouched. |
+| **`NT-06`** | DI / Architecture boundary check | Pest architecture test (`arch()`) asserts `ScenarioSimulatorService` and `App\Domains\Intelligence\*` have zero dependency on `LedgerPostingService`. |

@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Historical Immutability, Schedule Versioning & Scenario Isolation (`FIN-P01-S07`, 2026-12-10)
+- Appended Part 5 (Section 11) to `docs/FINANCIAL_RULES.md` defining the `schedule_occurrences` state machine (`upcoming -> due -> overdue -> completed | skipped`), `single_occurrence_override` vs. `prospective_version_split` edit confirmation semantics, non-destructive schedule deletion, closed budget period recalculation audit policy, strict read-only What-If Scenario Sandbox & `"SANDBOX SIMULATION"` UX contract, read-only AI authority boundary (`ScenarioSimulatorService` and `App\Domains\Intelligence\*` isolated from `LedgerPostingService`), and 6 negative test scenarios (`NT-01`–`NT-06`).
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S07` complete and advancing Next Recommended Prompt to `FIN-P01-S08`).
+
 ### Added — Net Worth, Asset Valuation & Cost-Center Formulas (`FIN-P01-S06`, 2026-12-10)
 - Appended Part 4 (Sections 8–10) to `docs/FINANCIAL_RULES.md`, completing the authoritative financial rules specification with Anti-Double-Counting Net Worth & Liquid Net Worth formulas, historical point-in-time reconstruction, non-destructive `asset_valuations`, Straight-Line & Declining-Balance depreciation with salvage floor, `FIFO` & `Weighted Average` investment cost basis, anti-double-counting Vehicle/Activity Cost-Center unit economics (`cost/km`, `maintenance reserve/km`, `net profit/hr`), executive financial health ratios with zero-denominator guardrails, and 8 verified numerical test vectors (`TV-22`–`TV-29`).
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S06` complete and advancing Next Recommended Prompt to `FIN-P01-S07`).
