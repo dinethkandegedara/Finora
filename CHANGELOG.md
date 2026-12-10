@@ -4,6 +4,12 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Laravel Modular Monolith Backend Scaffold (`FIN-P04-S02`, 2026-12-10)
+- Scaffolded `backend/` with `laravel/laravel v13.11.0` (`laravel/framework v13.46.0`), `laravel/sanctum v4.5.0`, and `brick/money 0.15.2` (zero security advisories).
+- Configured PSR-4 autoloading for `App\Domains\` and `App\Shared\`, strict InnoDB/UTF8mb4 MySQL config, UTC timezone, private non-public disk (`Storage::disk('private')`), credentialed CORS bound to `FRONTEND_URL`, `Model::shouldBeStrict(!isProduction())`, Sanctum stateful API middleware, `/api/v1/health` probe, and MySQL `finora_testing` PHPUnit configuration.
+- Created local `finora` and `finora_testing` databases, ran baseline migrations (`users`, `cache`, `jobs`, `personal_access_tokens`), and verified `php artisan test` (`3` tests, `10` assertions passing).
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S03`).
+
 ### Added — Monorepo Workspace Layout & Editor Standards (`FIN-P04-S01`, 2026-12-10)
 - Created `.editorconfig` enforcing UTF-8, LF line endings, 4-space PHP indentation, and 2-space TypeScript/Vue/JSON/YAML indentation.
 - Created monorepo workspace placeholders (`backend/.gitkeep`, `frontend/.gitkeep`, `scripts/.gitkeep`) and added `*.sql` / `*.sql.gz` local dump exclusions to `.gitignore`.
