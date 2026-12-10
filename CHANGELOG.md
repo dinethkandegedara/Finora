@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Personas & Progressive Disclosure Matrix (`FIN-P01-S02`, 2026-12-10)
+- Created `docs/PROGRESSIVE_DISCLOSURE_MATRIX.md` defining 5 primary user personas (plus Future Household Collaborator architectural readiness), 9 Core User Questions mapping, non-destructive `experience_mode` (`essential`, `balanced`, `advanced`) rules, Data-Presence Visibility Rule, Privacy-Blur Toggle specification, summary-first Gig Worker entry law, and the complete 16-module progressive disclosure matrix.
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S02` complete and advancing Next Recommended Prompt to `FIN-P01-S03`).
+
 ### Added — Living Context Governance (`FIN-P01-S01`, 2026-12-10)
 - Created `docs/PROJECT_CONTEXT.md` establishing product identity, locked stack, 15 product principles, repository layout, living documentation index, Fresh-Session Reading Order, and Conflict Escalation Protocol.
 - Created `docs/DECISION_LOG.md` with standard ADR template, conflict escalation rules, and baseline accepted ADRs (`ADR-001` through `ADR-005`).
