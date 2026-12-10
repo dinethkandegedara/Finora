@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 7 (Chart.js v4 & FullCalendar Vue 3 — `FIN-P03-S07`)  
+**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 8 (Interaction States & Confirmations — `FIN-P03-S08`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -254,3 +254,22 @@ Charts are disciplined visual summaries of authoritative backend series—never 
 - **Mobile Auto-Switch:** Automatically defaults to **List/Agenda** view below `640px` viewport while preserving manual view switcher buttons.
 - **Color + Icon Event Chips (Escaped Plain Text):**
   - Income (`--fin-income` + arrow-up), Recurring Bills (`--fin-expense` + receipt), Loan Installments (`--fin-transfer` + bank), **Gold Pawn Maturities** (`--fin-gold-accent` + gem/shield), Document Expirations (`--fin-warning` + document).
+
+---
+
+## PART 8 — INTERACTION STATES, FEEDBACK & DESTRUCTIVE CONFIRMATIONS (`FIN-P03-S08`)
+
+Every view across Phases 05–23 MUST implement all 5 non-happy-path and confirmation primitives uniformly; **silent API failures are strictly prohibited**.
+
+### 8.1 Interaction-State Component Contracts (TypeScript Interfaces)
+| Component / Composable | Key Props / API | Behavioral & Security Rules |
+| :--- | :--- | :--- |
+| **`FinSkeleton`** | `variant: 'card' \| 'kpi-strip' \| 'table-rows' \| 'text'`, `rows?: number` | Subtle shimmer placeholders matching card/table geometry; zero blocking full-screen `pace.js` spinners after initial boot |
+| **`FinEmptyState`** | `variant: 'first-time' \| 'filtered' \| 'completed-queue'`, `icon`, `title`, `description`, `actionLabel?` | Distinct variants: (a) First-Time CTA (*"Add your first cash or bank account"*), (b) Filtered (*"Reset Filters"*), (c) Completed Queue (*"All caught up — No overdue bills"*) |
+| **`FinErrorBanner`** | `message: string`, `requestId?: string`, `retryable?: boolean`, `@retry` | Surfaces sanitized user-facing error + `X-Request-Id` reference code (**never** raw SQL or stack traces); includes safe **"Retry"** button for failed reads; handles `422` summary & `409` conflict recovery |
+| **`FinToastStack` / `useToast()`** | `toast.{success,info,warning,error}(msg, opts?)` | Non-intrusive top-right glass toasts with auto-dismiss (`4s`–`6s`), pause-on-hover, and manual close |
+| **`FinConfirmDialog`** | `open: boolean`, `tier: 'standard' \| 'high-risk'`, `title`, `impactSummary: string`, `confirmPhrase?`, `loading: boolean` | **Standard Tier:** Archive account, void transaction, delete schedule. **High-Risk Tier:** Data reset/purge requiring exact typed `confirmPhrase` before enabling confirm button |
+
+### 8.2 Plain-Language Financial Impact Confirmation Law
+Every destructive confirmation dialog involving money MUST populate `impactSummary` with the exact downstream accounting effect in plain language—for example:
+> *"Voiding this expense will post a reversal journal entry and restore LKR 4,500.00 to HNB Savings."*

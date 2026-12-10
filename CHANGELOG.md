@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Interaction States & Destructive Confirmations (`FIN-P03-S08`, 2026-12-10)
+- Appended Part 8 to `docs/DESIGN_SYSTEM.md` specifying `FinSkeleton` (no blocking `pace.js`), `FinEmptyState` (3 variants), `FinErrorBanner` (`X-Request-Id` + safe Retry, zero raw traces), `FinToastStack` / `useToast()`, and two-tier `FinConfirmDialog` with mandatory plain-language financial/ledger reversal impact summaries.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S09`).
+
 ### Added — Chart.js v4 & FullCalendar Vue 3 Visual Guidelines (`FIN-P03-S07`, 2026-12-10)
 - Appended Part 7 to `docs/DESIGN_SYSTEM.md` defining `FinLineChart`, `FinBarChart`, `FinDoughnutChart` (strict Top-6 + "Other" cap), theme-reactive colorblind-safe palettes, Privacy-Blur & empty-state handling, and `FinFinancialCalendar` (`@fullcalendar/vue3`, auto List/Agenda `< 640px`, escaped event chips).
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S08`).
