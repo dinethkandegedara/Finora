@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — WCAG 2.1 AA Accessibility Standard (`FIN-P03-S09`, 2026-12-10)
+- Appended Part 9 to `docs/DESIGN_SYSTEM.md` remediating Dashtreme's `:focus { outline: 0 }` defect with `:focus-visible` rings, defining bright-gradient dark glass scrims, skip-link & semantic landmarks, `useFocusTrap()` composable, `aria-live` polite/assertive regions, Privacy-Blur `"Balance hidden"` screen-reader law, `prefers-reduced-motion` support, and keyboard/Vitest ARIA checklists.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S10`).
+
 ### Added — Interaction States & Destructive Confirmations (`FIN-P03-S08`, 2026-12-10)
 - Appended Part 8 to `docs/DESIGN_SYSTEM.md` specifying `FinSkeleton` (no blocking `pace.js`), `FinEmptyState` (3 variants), `FinErrorBanner` (`X-Request-Id` + safe Retry, zero raw traces), `FinToastStack` / `useToast()`, and two-tier `FinConfirmDialog` with mandatory plain-language financial/ledger reversal impact summaries.
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S09`).

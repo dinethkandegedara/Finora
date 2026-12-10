@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 8 (Interaction States & Confirmations — `FIN-P03-S08`)  
+**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 9 (`WCAG 2.1 AA` Accessibility — `FIN-P03-S09`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -273,3 +273,28 @@ Every view across Phases 05–23 MUST implement all 5 non-happy-path and confirm
 ### 8.2 Plain-Language Financial Impact Confirmation Law
 Every destructive confirmation dialog involving money MUST populate `impactSummary` with the exact downstream accounting effect in plain language—for example:
 > *"Voiding this expense will post a reversal journal entry and restore LKR 4,500.00 to HNB Savings."*
+
+---
+
+## PART 9 — `WCAG 2.1 AA` ACCESSIBILITY, KEYBOARD & SCREEN-READER STANDARD (`FIN-P03-S09`)
+
+Accessibility is a non-negotiable acceptance criterion across Phases 04–24 (`Cross-Cutting System I`).
+
+### 9.1 Remediation of Legacy Dashtreme Accessibility Defects
+1. **Focus Ring Restoration:** Dashtreme's `:focus { outline: 0 !important }` is **strictly removed**. All interactive elements (`button`, `a`, `input`, `select`, `textarea`, `[tabindex]`) display `:focus-visible { outline: none; box-shadow: var(--fin-focus-ring); }`.
+2. **Bright-Gradient Contrast Scrim:** On vibrant gradient themes (`bg-theme13`, `bg-theme14`, `bg-theme15`), card surfaces enforce a minimum dark glass scrim (`rgba(0, 0, 0, 0.34)`) so all text sustains `>= 4.5:1` contrast (`>= 3:1` for large headings/icons).
+
+### 9.2 Semantic Landmarks, Keyboard Operability & `useFocusTrap()`
+- **Landmarks & Skip Link:** First focusable element on every page is `<a href="#main-content" class="sr-only focus:not-sr-only">Skip to main content</a>`; layout uses `<header>`, `<nav aria-label="Main navigation">`, `<main id="main-content">`, and `<footer>`, with exactly **one `<h1>`** per route.
+- **100% Keyboard Operability:** Every core workflow (add transaction, filter table, switch theme, reconcile account, confirm void) is operable via `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, and Arrow keys.
+- **`useFocusTrap(containerRef, isOpen, onClose)` Composable:** Used by `FinModal`, `FinDrawer`, `FinConfirmDialog`, and mobile `AppSidebar`; traps `Tab`/`Shift+Tab` inside the active container, closes on `Escape`, and restores focus to the exact triggering button upon close.
+
+### 9.3 ARIA Live Regions, Icon Labels, Privacy Blur & Reduced Motion
+- **Live Announcements:** `FinToastStack` and loading status banners use `aria-live="polite"`; critical form submission and destructive error alerts use `role="alert"` / `aria-live="assertive"`.
+- **Icon-Only Buttons:** Every icon-only control (sidebar toggle, privacy blur eye, theme gear, row edit/delete) MUST carry a localized `aria-label`.
+- **Privacy-Blur Screen-Reader Law:** When `privacyBlurEnabled === true`, `FinMoneyDisplay` renders `aria-label="Balance hidden"` (localized) and `aria-hidden="true"` on visual mask bullets—preventing screen readers from speaking masked monetary totals aloud in public.
+- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` disables drawer slide animations, toast transitions, and skeleton shimmer keyframes.
+
+### 9.4 Accessibility Verification Checklist (Paired with `docs/TESTING_STRATEGY.md`)
+- **Automated Vitest ARIA Checks:** Verify `aria-invalid`, `aria-describedby`, `aria-label`, `role="dialog"`, `aria-modal="true"`, and `"Balance hidden"` privacy mode announcements on all `Fin*` primitives.
+- **Manual Keyboard Walkthrough:** Tab through header → sidebar → main KPI/table → open drawer → submit/escape → verify focus returns cleanly to trigger.
