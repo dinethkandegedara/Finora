@@ -75,8 +75,10 @@ Finora serves beginners, intermediate planners, and advanced analysts within **o
 
 ```text
 Finora/
-├── backend/                          # Laravel 11+ Modular Monolith REST API (initialized in Phase 04)
-├── frontend/                         # Vue 3 + TypeScript + Vite SPA (initialized in Phase 04)
+├── .editorconfig                     # Cross-IDE UTF-8, LF, 4-space PHP / 2-space TS/Vue rules
+├── backend/                          # Laravel 11+ Modular Monolith REST API (scaffolded in FIN-P04-S02)
+├── frontend/                         # Vue 3 + TypeScript + Vite SPA (scaffolded in FIN-P04-S06)
+├── scripts/                          # Local dev, verification & operational helper scripts
 ├── docs/                             # Living lifecycle & context governance documents
 │   ├── PROJECT_CONTEXT.md            # Active product & architectural summary (Phase 01+)
 │   ├── ARCHITECTURE.md               # Domain module boundaries & ADRs (Phase 02+)
@@ -121,20 +123,29 @@ Start here to understand the Finora specification before executing any developme
 
 ## 6. Prerequisites
 
-Before beginning Phase 04 (Project Setup and Development Infrastructure), ensure your development workstation has:
+Before scaffolding and running the application (`FIN-P04-S02` onward), ensure your development workstation has:
 
-- **PHP** `>= 8.3` with extensions: `bcmath`, `intl`, `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `redis`, `zip`, `gd`
+- **PHP** `>= 8.3` (XAMPP `C:\xampp\php` added to `PATH`) with extensions enabled in `php.ini`: `bcmath`, `intl`, `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`, `gd` (and `redis` if using phpredis; `predis/predis` is also supported)
+  - *Windows XAMPP note:* Uncomment `extension=intl` (and `extension=gd`, `extension=zip`) in `C:\xampp\php\php.ini` if not yet enabled.
 - **Composer** `>= 2.7`
-- **MySQL** `>= 8.0` (XAMPP MySQL 8+ or standalone MySQL 8.0+ with InnoDB & time-zone tables loaded)
+- **MySQL** `>= 8.0` (or XAMPP MariaDB `10.11+` with `InnoDB`, `utf8mb4`, and strict SQL mode)
 - **Redis** `>= 7.0` (local service, WSL2, or Docker container for queues/cache)
 - **Node.js** `>= 20.11 LTS` and **npm** `>= 10`
 - **Git** `>= 2.40`
+
+### Local Database Provisioning (`finora` & `finora_testing`)
+Create both the primary development database and the dedicated test database (never use SQLite for Finora tests — see [`docs/TESTING_STRATEGY.md`](docs/TESTING_STRATEGY.md)):
+
+```sql
+CREATE DATABASE IF NOT EXISTS finora CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS finora_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
 ---
 
 ## 7. Development Setup & Commands (Phase 04+)
 
-> **Note:** Currently, the repository is at the **Master Planning & Prompt Engineering Baseline** (pre-Phase 01 execution). Application scaffolding in `backend/` and `frontend/` is initialized during **Phase 04 (`FIN-P04-S01` – `FIN-P04-S11`)**, at which point `README.md` is updated with verified concrete scripts.
+> **Current Stage:** Phases 01–03 (Requirements, Financial Rules, Architecture, 89-Table Schema, `/api/v1` Spec & Dashtreme Design System) are **complete and signed off**. **Phase 04** monorepo scaffolding is in progress (`FIN-P04-S01` complete; Laravel backend scaffolds in `FIN-P04-S02`, Vue 3 SPA in `FIN-P04-S06`).
 
 Once Phase 04 is executed, the standard local workflow will be:
 

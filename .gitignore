@@ -1,5 +1,5 @@
 ﻿# ==============================================================================
-# Finora â€” Master Git Ignore Configuration
+# Finora — Master Git Ignore Configuration
 # ==============================================================================
 
 # 1. Private Execution Manual & UI Reference Template (NEVER COMMIT)
@@ -13,6 +13,8 @@ INSTRUCTION_PROMPTS.md
 !.env.example
 *.pem
 *.key
+*.sql
+*.sql.gz
 auth.json
 
 # 3. Laravel / PHP Backend

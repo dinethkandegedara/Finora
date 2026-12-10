@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Monorepo Workspace Layout & Editor Standards (`FIN-P04-S01`, 2026-12-10)
+- Created `.editorconfig` enforcing UTF-8, LF line endings, 4-space PHP indentation, and 2-space TypeScript/Vue/JSON/YAML indentation.
+- Created monorepo workspace placeholders (`backend/.gitkeep`, `frontend/.gitkeep`, `scripts/.gitkeep`) and added `*.sql` / `*.sql.gz` local dump exclusions to `.gitignore`.
+- Updated `README.md` with verified local toolchain prerequisites, XAMPP `php.ini` (`extension=intl`) note, and `finora` / `finora_testing` database provisioning SQL; updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S02`).
+
 ### Completed — PHASE 03 Sign-Off & Complete Vue Route Map (`FIN-P03-S10`, 2026-12-10)
 - Appended Part 10 to `docs/DESIGN_SYSTEM.md` defining the complete Vue Router 4 route hierarchy (`requiresAuth`, `guestOnly`, `requiresFreshAuth`) covering all 16 product modules + Auth/Onboarding/Ledger/Portability, 13 primary screen wireframe summaries, and the canonical shared `Fin*` UI component inventory.
 - Signed off **PHASE 03 (`10 / 10` steps complete, `30 / 259` cumulative)** in `docs/IMPLEMENTATION_STATUS.md` and advanced Next Recommended Prompt to `FIN-P04-S01` (Monorepo Code Scaffolding).
