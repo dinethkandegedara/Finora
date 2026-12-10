@@ -26,6 +26,7 @@
 ### 2.1 Single Resource (`200 OK` / `201 Created`)
 ```json
 {
+  "success": true,
   "data": { "id": 101, "amount": "12500.50", "currency_code": "LKR" },
   "meta": { "request_id": "9f2a7b4c-..." }
 }
@@ -35,6 +36,7 @@
 Supports standard `page=1&per_page=25` (max `100`) plus `cursor=<token>` for high-volume transaction feeds, alongside universal query parameters: `filter[field]=value`, `sort=-transaction_date,id`, `date_from=YYYY-MM-DD`, `date_to=YYYY-MM-DD`, and `search=<query>`.
 ```json
 {
+  "success": true,
   "data": [],
   "meta": { "current_page": 1, "per_page": 25, "total": 142, "last_page": 6, "request_id": "..." },
   "links": { "next": "/api/v1/transactions?page=2", "prev": null }
@@ -45,6 +47,7 @@ Supports standard `page=1&per_page=25` (max `100`) plus `cursor=<token>` for hig
 Used for CSV imports, PDF/CSV report exports, full portability ZIP archives, and async AI digests:
 ```json
 {
+  "success": true,
   "data": { "job_id": 55, "status": "queued", "poll_url": "/api/v1/exports/55" },
   "meta": { "request_id": "..." }
 }
@@ -53,12 +56,13 @@ Used for CSV imports, PDF/CSV report exports, full portability ZIP archives, and
 ### 2.4 Structured Error Envelope (`400`, `401`, `403`, `404`, `409`, `422`, `429`, `500`)
 ```json
 {
+  "success": false,
   "error": {
     "code": "FX_RATE_UNAVAILABLE",
     "message": "No exchange rate found for EUR -> LKR on 2026-12-10. Please supply a manual rate.",
-    "details": { "fx_rate_to_base": ["A manual exchange rate is required."] },
-    "request_id": "9f2a7b4c-..."
-  }
+    "details": { "fx_rate_to_base": ["A manual exchange rate is required."] }
+  },
+  "meta": { "request_id": "9f2a7b4c-..." }
 }
 ```
 

@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Base `/api/v1` Envelopes, RequestId Middleware & Exception Handler (`FIN-P04-S04`, 2026-12-10)
+- Created `App\Shared\Enums\ErrorCode` (18 canonical domain & HTTP error codes), `App\Shared\Exceptions\FinoraDomainException`, `App\Shared\Http\Middleware\AttachRequestId` (strict header sanitization preventing log injection + `Log::withContext`), and `App\Shared\Http\ApiResponder` (`ok`, `created`, `accepted`, `paginated`, `error`).
+- Wired `AttachRequestId` globally to `api` middleware and registered structured JSON renderers in `backend/bootstrap/app.php` for `FinoraDomainException`, `ValidationException` (`422`), `AuthenticationException` (`401`), `AuthorizationException` (`403`), `ModelNotFoundException`/`NotFoundHttpException` (`404`), `ThrottleRequestsException` (`429`), and sanitized fallback `500` when `APP_DEBUG=false`.
+- Added 7 Pest feature tests in `backend/tests/Feature/Shared/ApiEnvelopeTest.php` (`composer quality`: Pint pass, Larastan L6 0 errors, 12/12 Pest tests / 73 assertions); aligned `docs/API_SPECIFICATION.md` and updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S05`).
+
 ### Added — Backend Quality Suite & Pest Harness (`FIN-P04-S03`, 2026-12-10)
 - Installed `pestphp/pest v4.7.8`, `pestphp/pest-plugin-laravel v4.1.0`, `pestphp/pest-plugin-arch v4.0.2`, and `larastan/larastan v3.16.0` (`phpstan 2.4.0`) in `backend/`.
 - Configured `backend/pint.json` (`declare_strict_types`, ordered imports, strict comparison), `backend/phpstan.neon` (Level 6), `backend/tests/Pest.php` (`RefreshDatabase` on Feature tests against MySQL `finora_testing`), `backend/.env.testing`, and `composer lint` / `lint:fix` / `analyse` / `test` / `quality` scripts.
