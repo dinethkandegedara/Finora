@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Categories, Transactions, Income, Expenses & Budgets Schema (`FIN-P02-S05`, 2026-12-10)
+- Appended Part 2 (25 tables, #20–#44) to `docs/DATABASE_SCHEMA.md` covering Categories/Tags/Rules, Transactions/Splits/Templates/Revisions/CSV Imports, Gross-to-Net Income, Merchants/Expenses/Subscriptions/Shared Reimbursements/Limits, and decoupled virtual Budgeting/Envelopes.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S06`).
+
 ### Added — Identity, Ledger & Financial Accounts MySQL Blueprint (`FIN-P02-S04`, 2026-12-10)
 - Created `docs/DATABASE_SCHEMA.md` (Part 1) specifying 19 MySQL 8.0 `InnoDB` tables across Reference/Identity, Multi-Currency/Ledger, and Financial Accounts with strict `DECIMAL(19,4)`/`DECIMAL(24,10)` types, check constraints, `ON DELETE RESTRICT` financial history protection, and tenant-leading composite indexes.
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S05`).
