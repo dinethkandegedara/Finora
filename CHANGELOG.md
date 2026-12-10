@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Data Display Primitives Specification (`FIN-P03-S06`, 2026-12-10)
+- Appended Part 6 to `docs/DESIGN_SYSTEM.md` specifying `FinCard`, `FinMetricStrip` (Dashtreme `.row-group`), `FinDataTable` (right-aligned `tabular-nums`, sticky headers, mobile scroll/card modes, zero `v-html`), `FinMoneyDisplay` (exact `DecimalString` + foreign subtitle + Privacy-Blur), `FinBadge`, `FinProgressBar` (80%/100% overflow), `FinTabs`, and `FinAccordion`.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S07`).
+
 ### Added — Financial Form Controls Specification (`FIN-P03-S05`, 2026-12-10)
 - Appended Part 5 to `docs/DESIGN_SYSTEM.md` specifying `FinInput`, `FinTextarea`, `FinSelect`, `FinCheckbox`/`FinRadio` (Dashtreme `.icheck-material-*`), `FinMoneyInput` (`DecimalString` + paste sanitizer + ISO scale), `FinCurrencySelect`, `FinSplitBalancer`, timezone-safe `FinDatePicker` (`YYYY-MM-DD`), `FinRecurrencePicker`, `422` error binding, security `autocomplete` attributes, and mandatory Vitest cases.
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S06`).

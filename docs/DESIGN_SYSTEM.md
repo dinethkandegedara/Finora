@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 5 (Financial Form Controls — `FIN-P03-S05`)  
+**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 6 (Data Display Primitives — `FIN-P03-S06`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -208,3 +208,24 @@ Styled faithfully to Dashtreme `forms.html` while eliminating `<input type="numb
 2. `FinMoneyInput` with `JPY` (`decimalDigits: 0`) blocks decimal point entry and emits integer string `"2369"`.
 3. `FinMoneyInput` rejects `"1e4"`, `"--5"`, and `"abc"` without mutating to invalid numeric strings.
 4. `FinSplitBalancer` updates live `Remaining Unallocated` badge accurately and **"Assign Remainder"** closes any exact minor-unit delta (`"0.00"` remaining).
+
+---
+
+## PART 6 — DATA DISPLAY PRIMITIVES (`FIN-P03-S06`)
+
+Preserves Dashtreme's glassmorphic card, `.row-group` metric strip, and responsive table aesthetics across Transactions, Accounts, Amortization Schedules, Asset Holdings, and Vehicle Services.
+
+### 6.1 Primitive Component Contracts (TypeScript Props & Slots)
+| Component | Key Props | Slots / Behavior |
+| :--- | :--- | :--- |
+| **`FinCard`** | `title?: string`, `subtitle?: string`, `noPadding?: boolean` | `#actions` (Dashtreme `.card-action` slot), `default`, `#footer`; adapts `--fin-bg-card` across dark glass & `theme-light` |
+| **`FinMetricStrip`** | `items: MetricStripItem[]` (`label`, `amount`, `currencyCode`, `icon`, `progressPct?`, `deltaPct?`, `tone?`) | 4-col responsive Dashtreme `.row-group` KPI strip (2-col tablet, 1-col mobile) with `3px` progress bar & delta badge |
+| **`FinDataTable`** | `columns: TableColumn[]`, `rows: T[]`, `loading: boolean`, `selectable?: boolean`, `stickyHeader?: boolean`, `mobileMode?: 'scroll' \| 'cards'`, `pagination?: PaginationMeta` | Sortable headers, multi-select checkboxes, right-aligned `tabular-nums` numeric columns, inline row `#actions` menu, server-side pagination bar; `< 768px` switches to sticky-first-column horizontal scroll or stacked card rows |
+| **`FinMoneyDisplay`** | `amount: DecimalString`, `currencyCode: string`, `decimalDigits: number`, `baseAmount?: DecimalString`, `baseCurrencyCode?: string`, `tone?: 'auto' \| 'income' \| 'expense' \| 'neutral'` | Formats exact server `DecimalString` without `parseFloat()` truncation; renders native + muted base-currency subtitle when foreign; integrates `useUiStore().privacyBlurEnabled` (`••••••`) |
+| **`FinBadge`** | `label: string`, `tone: 'neutral' \| 'income' \| 'expense' \| 'warning' \| 'danger' \| 'gold'`, `icon?: string` | Pill status indicator pairing color with text/icon |
+| **`FinProgressBar`** | `valuePct: number`, `heightPx?: number` (default `6`), `showOverflow?: boolean` | Normal (`< 80%`), Caution (`80%–99%`, `--fin-warning`), Overspent (`>= 100%`, `--fin-danger` overflow bar + badge) |
+| **`FinTabs` / `FinAccordion`** | `modelValue: string`, `items: TabItem[]` | Keyboard-navigable tabs & collapsible panels (`Profile`, `Reports`, `Liabilities/Gold Pawn`) |
+
+### 6.2 Security & Alignment Invariants
+- **Zero `v-html` in Tables:** Every cell renders exclusively via Vue text interpolation (`{{ }}`) or typed cell slots, preventing stored XSS from imported CSV descriptions or payee names.
+- **Vertical Decimal Alignment:** All monetary, quantity, rate, and percentage columns apply `text-end font-tabular` (`font-variant-numeric: tabular-nums`) so decimal points align cleanly down every table.
