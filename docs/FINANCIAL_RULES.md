@@ -1,8 +1,8 @@
 # FINORA — AUTHORITATIVE FINANCIAL CALCULATION & LEDGER RULES
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Sections 1–3 — `FIN-P01-S03`)  
-**Planned Expansions:** Part 2 Double-Entry Posting Matrices (`FIN-P01-S04`), Part 3 Liability & Gold Pawn Math (`FIN-P01-S05`), Part 4 Net Worth, Envelopes & Cost-Center Math (`FIN-P01-S06`)  
+**Current Coverage:** Part 1 (Sections 1–3 — `FIN-P01-S03`), Part 2 (Sections 4–5 — `FIN-P01-S04`)  
+**Planned Expansions:** Part 3 Liability & Gold Pawn Math (`FIN-P01-S05`), Part 4 Net Worth, Envelopes & Cost-Center Math (`FIN-P01-S06`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`FINORA_FINANCIAL_DOMAIN_MODEL.md`](../FINORA_FINANCIAL_DOMAIN_MODEL.md) | [`FINORA_PROJECT_GLOSSARY.md`](../FINORA_PROJECT_GLOSSARY.md)
 
 ---
@@ -130,7 +130,7 @@ If a user changes `financial_profiles.base_currency_code` (e.g., relocating from
 
 ---
 
-## 4. Authoritative Worked Numerical Test Vectors (Phase 06 Pest Assertions)
+### 3.6 Authoritative Worked Numerical Test Vectors (Part 1: Precision, Rounding & FX)
 
 Phase 06 unit tests (`MoneyMathServiceTest` and `ExchangeRateServiceTest`) MUST assert all 12 test vectors below verbatim:
 
@@ -148,3 +148,198 @@ Phase 06 unit tests (`MoneyMathServiceTest` and `ExchangeRateServiceTest`) MUST 
 | **`TV-10`** | Single-step FX rounding | `19.99 USD` × `301.2575000000 LKR/USD`, target scale `2` | `6022.1374250000` → round once `HALF_UP` to scale `2` | `"6022.14"` (`LKR`) |
 | **`TV-11`** | Inverse FX rate fallback | `15000.00 LKR` → `USD`; stored `USD->LKR = 300.0000000000` | `inv = 0.0033333333`; `15000.00 × 0.0033333333 = 49.9999995000` → `HALF_UP` scale `2` | `"50.00"` (`USD`) |
 | **`TV-12`** | Cross-currency `EUR->USD` on `LKR` base | Out `100.00 EUR` (`EUR->LKR = 325.00`), In `108.50 USD` (`USD->LKR = 300.00`) | `CR EUR = 32500.00 LKR`, `DR USD = 32550.00 LKR`, `Δ = +50.00 LKR` → `CR FXRealizedVariance 50.00` | `DR = "32550.00"`, `CR = "32500.00" + "50.00" = "32550.00"` (`LKR`) |
+
+---
+
+## 4. Double-Entry Ledger Architecture, Classifications & Posting Invariants (Part 2)
+
+Every money-moving module in Finora (Accounts, Transactions, Income, Expenses, Shared Reimbursements, Loans, Gold Pawn, Assets, Investments, and Vehicle Operations) posts exclusively through `LedgerPostingService` inside an atomic MySQL `DB::transaction()`.
+
+### 4.1 The Five Canonical Ledger Classifications
+
+| Classification | Normal Balance | Debit (`DR`) Effect | Credit (`CR`) Effect | Finora Domain Mapping |
+| :--- | :---: | :---: | :---: | :--- |
+| **`ASSET`** | Debit (`DR`) | Increases (`+`) | Decreases (`-`) | Cash, Bank, Savings, Current, FD, Digital Wallet, Investment Cash, `SharedExpenseReceivable`, `MoneyLentReceivable`, Capitalized Physical & Financial Assets |
+| **`LIABILITY`** | Credit (`CR`) | Decreases (`-`) | Increases (`+`) | Credit Cards, Personal Loans, Vehicle Leases, Gold Pawn Loans, Mortgages, Informal Borrowed Money |
+| **`EQUITY`** | Credit (`CR`) | Decreases (`-`) | Increases (`+`) | `OpeningBalanceEquity`, `ReconciliationAdjustmentEquity` (non-income/non-expense balance sheet anchors) |
+| **`INCOME`** | Credit (`CR`) | Decreases (`-`) | Increases (`+`) | Gross Salary, Freelance, Gig, Business, Rental, Dividends/Interest, Gifts, `RealizedCapitalGain`, positive `FXRealizedVariance` |
+| **`EXPENSE`** | Debit (`DR`) | Increases (`+`) | Decreases (`-`) | Personal/Household Categories, Tax/Pension Deductions, `LoanInterestExpense`, `LateFeeExpense`, `TransferFeeExpense`, `RealizedCapitalLoss`, negative `FXRealizedVariance` |
+
+### 4.2 Auto-Provisioned Per-User System Ledger Accounts
+When a user's `financial_profile` is created, Finora automatically provisions 10 immutable system ledger accounts (scoped strictly to that `user_id`, `is_system = true`, non-deletable):
+
+| System Account Slug | Display Name | Classification | Primary Purpose |
+| :--- | :--- | :---: | :--- |
+| `system:opening_balance_equity` | `Opening Balance Equity` | `EQUITY` | Balancing counter-entry for initial account/debt/asset opening balances |
+| `system:reconciliation_equity` | `Reconciliation Adjustment Equity` | `EQUITY` | Balancing counter-entry for statement reconciliation discrepancies |
+| `system:shared_expense_receivable` | `Shared Expense Receivable` | `ASSET` | Isolates third-party reimbursable shares of shared expenses |
+| `system:money_lent_receivable` | `Money Lent Receivable` | `ASSET` | Tracks principal owed to the user from informal/personal lending |
+| `system:transfer_fee_expense` | `Transfer Fee Expense` | `EXPENSE` | Captures bank/wallet transfer fees without polluting transfer principal |
+| `system:fx_realized_variance` | `FX Realized Variance` | `INCOME` / `EXPENSE` | Balances cross-currency non-base transfer base-currency rounding/rate deltas (`CR` gain / `DR` loss) |
+| `system:realized_capital_gain` | `Realized Capital Gain` | `INCOME` | Captures positive `Sale Proceeds - Carrying Cost` on asset/investment disposal |
+| `system:realized_capital_loss` | `Realized Capital Loss` | `EXPENSE` | Captures negative `Sale Proceeds - Carrying Cost` on asset/investment disposal |
+| `system:loan_interest_expense` | `Loan Interest Expense` | `EXPENSE` | Isolates interest component of loan, lease, mortgage, and gold pawn payments |
+| `system:late_fee_penalty_expense` | `Late Fee & Penalty Expense` | `EXPENSE` | Isolates overdue penalties, pawn renewal/ticket fees, and late charges |
+
+### 4.3 Binding Ledger Posting Invariants & Security Controls
+1. **Zero-Sum Base-Currency Law:** For every posted `journal_entry`, `SUM(debit_base_amount) - SUM(credit_base_amount) == 0.0000`.
+2. **Same-Currency Native Integrity:** If all lines in a `journal_entry` share the same `currency_code`, `SUM(debit_native_amount) - SUM(credit_native_amount) == 0.0000` must also hold.
+3. **Line Structure Constraints:**
+   - Minimum `2` `journal_lines` per `journal_entry`.
+   - Zero-amount lines (`debit == 0.0000 AND credit == 0.0000`) are rejected.
+   - Dual-sided lines (`debit > 0 AND credit > 0` on the same row) are rejected.
+4. **Archival Posting Guard:** Posting any new event referencing an archived `financial_account` or archived `category` MUST be rejected (`HTTP 422`) until the entity is explicitly unarchived.
+5. **Reconciled / Locked Transaction Guard:** Voiding or editing a transaction marked `reconciliation_status = 'reconciled'` is blocked by default (`HTTP 409`). Proceeding requires explicit user override (`force_reconciled_override = true`), writes an `audit_logs` warning, and flags the linked `account_reconciliations` record as `needs_review`.
+6. **Strict Tenant Isolation (`user_id` Boundary):** Every `journal_entry` and `journal_line` belongs strictly to one `user_id`. `LedgerPostingService` MUST verify that every referenced `ledger_account_id` belongs to the exact same `user_id` before insert—making cross-user ledger references impossible at both service and database query layers.
+
+### 4.4 Immutable Void, Reversal & Edit-Replacement Mechanics
+Posted `journal_entries` (`status = 'posted'`) have **strictly immutable** monetary lines (`journal_lines` are never `UPDATE`d or `DELETE`d):
+- **Voiding a Posted Transaction:** Atomically within `DB::transaction()`:
+  1. Update original `journal_entry.status = 'reversed'`.
+  2. Insert an exact mirror reversal `journal_entry` (`reversal_of_entry_id = original.id`, `status = 'posted'`) swapping `debit` ↔ `credit` on every line while preserving original `currency_code`, `fx_rate_to_base`, and `base_amount`.
+  3. Set `transactions.status = 'voided'` and append an immutable `transaction_revisions` audit snapshot.
+- **Editing a Posted Transaction:** Atomically within `DB::transaction()`:
+  1. Perform the mirror reversal of the prior `journal_entry` (Steps 1–2 above).
+  2. Post a new replacement `journal_entry` (`status = 'posted'`) reflecting the edited attributes.
+  3. Link both the reversal and replacement entries to the same `transaction_id` revision chain, storing full before/after JSON deltas, actor `user_id`, and timestamp in `transaction_revisions`.
+
+---
+
+## 5. Complete 18-Event Double-Entry Posting Matrix
+
+All examples below use `LKR` as `base_currency_code` (scale `2`) unless noted otherwise. Every template strictly satisfies `SUM(DR_base) - SUM(CR_base) == 0.0000`.
+
+### Event 01 — Positive Account Opening Balance
+- **Scenario:** Initialize Bank Savings with `50,000.00 LKR`.
+- **Journal Lines:** `DR Asset:BankSavings 50,000.00` | `CR Equity:OpeningBalanceEquity 50,000.00`
+- **Balance Proof:** `DR 50,000.00 == CR 50,000.00` (Δ `0.0000`)
+- **Statement Impact:** Account Balance `+50,000.00` | Income Statement `0.00` | Cash Flow `0.00` (Opening Balance) | Net Worth `+50,000.00` (initial baseline).
+
+### Event 02 — Credit Card / Loan Opening Balance
+- **Scenario:** Initialize Credit Card with `15,000.00 LKR` pre-existing debt.
+- **Journal Lines:** `DR Equity:OpeningBalanceEquity 15,000.00` | `CR Liability:CreditCard 15,000.00`
+- **Balance Proof:** `DR 15,000.00 == CR 15,000.00` (Δ `0.0000`)
+- **Statement Impact:** Credit Card Debt `+15,000.00` | Income Statement `0.00` | Cash Flow `0.00` | Net Worth `-15,000.00` (initial baseline).
+
+### Event 03 — Standard Income
+- **Scenario:** Freelance payment of `40,000.00 LKR` deposited to Bank Current.
+- **Journal Lines:** `DR Asset:BankCurrent 40,000.00` | `CR Income:Freelance 40,000.00`
+- **Balance Proof:** `DR 40,000.00 == CR 40,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `+40,000.00` | Income `+40,000.00` | Operating Cash Flow `+40,000.00` | Net Worth `+40,000.00`.
+
+### Event 04 — Gross-to-Net Salary with Tax & Pension Deductions
+- **Scenario:** Gross salary `200,000.00`, Income Tax withheld `25,000.00`, Pension deduction `15,000.00`, Net bank deposit `160,000.00`.
+- **Journal Lines:**
+  - `DR Asset:BankSalary 160,000.00`
+  - `DR Expense:IncomeTaxDeduction 25,000.00`
+  - `DR Expense:PensionDeduction 15,000.00` *(or `DR Asset:RetirementAccount 15,000.00` if user tracks pension as a personal asset)*
+  - `CR Income:GrossSalary 200,000.00`
+- **Balance Proof:** `DR (160,000 + 25,000 + 15,000) = 200,000.00 == CR 200,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `+160,000.00` | Gross Income `+200,000.00`, Deductions/Expenses `+40,000.00` (Net `+160,000.00`) | Cash Flow `+160,000.00` | Net Worth `+160,000.00` (or `+175,000.00` if pension capitalized).
+
+### Event 05 — Standard Expense (Bank / Cash)
+- **Scenario:** Groceries paid `8,500.00 LKR` from Cash Wallet.
+- **Journal Lines:** `DR Expense:Groceries 8,500.00` | `CR Asset:CashWallet 8,500.00`
+- **Balance Proof:** `DR 8,500.00 == CR 8,500.00` (Δ `0.0000`)
+- **Statement Impact:** Cash `-8,500.00` | Expense `+8,500.00` | Operating Cash Flow `-8,500.00` | Net Worth `-8,500.00`.
+
+### Event 06 — Credit Card Purchase
+- **Scenario:** Electronics bought for `24,000.00 LKR` on Credit Card.
+- **Journal Lines:** `DR Expense:Electronics 24,000.00` | `CR Liability:CreditCard 24,000.00`
+- **Balance Proof:** `DR 24,000.00 == CR 24,000.00` (Δ `0.0000`)
+- **Statement Impact:** Credit Card Debt `+24,000.00` | Expense `+24,000.00` | Cash Flow `0.00` (accrual on credit; cash moves on Event 07) | Net Worth `-24,000.00`.
+
+### Event 07 — Credit Card Bill Payment
+- **Scenario:** Pay `24,000.00 LKR` Credit Card bill from Bank Current.
+- **Journal Lines:** `DR Liability:CreditCard 24,000.00` | `CR Asset:BankCurrent 24,000.00`
+- **Balance Proof:** `DR 24,000.00 == CR 24,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `-24,000.00`, Card Debt `-24,000.00` | Income Statement `0.00` (no double expense!) | Financing Cash Flow `-24,000.00` | Net Worth `0.00`.
+
+### Event 08 — Multi-Category Split Expense
+- **Scenario:** Supermarket bill `10,000.00 LKR` split into Groceries `6,500.00`, Household `2,500.00`, Personal Care `1,000.00`.
+- **Journal Lines:**
+  - `DR Expense:Groceries 6,500.00`
+  - `DR Expense:Household 2,500.00`
+  - `DR Expense:PersonalCare 1,000.00`
+  - `CR Asset:BankCurrent 10,000.00`
+- **Balance Proof:** `DR (6,500 + 2,500 + 1,000) = 10,000.00 == CR 10,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `-10,000.00` | Expenses `+10,000.00` across 3 categories | Operating Cash Flow `-10,000.00` | Net Worth `-10,000.00`.
+
+### Event 09 — Same-Currency Transfer (Without Fee & With Fee)
+- **9a — Without Fee (`20,000.00 LKR` Bank A → Bank B):**
+  - `DR Asset:BankB 20,000.00` | `CR Asset:BankA 20,000.00` → `DR 20,000.00 == CR 20,000.00` (Δ `0.0000`).
+  - **Impact:** Bank A `-20,000.00`, Bank B `+20,000.00` | Income Statement `0.00` | Net Cash Flow `0.00` | Net Worth `0.00`.
+- **9b — With Transfer Fee (`20,000.00 LKR` Bank A → Bank B + `50.00 LKR` fee):**
+  - `DR Asset:BankB 20,000.00`, `DR Expense:TransferFeeExpense 50.00` | `CR Asset:BankA 20,050.00` → `DR 20,050.00 == CR 20,050.00` (Δ `0.0000`).
+  - **Impact:** Bank A `-20,050.00`, Bank B `+20,000.00` | Expense `+50.00` (transfer principal excluded) | Cash Flow `-50.00` | Net Worth `-50.00`.
+
+### Event 10 — Cross-Currency Transfer (With FX Variance Check)
+- **Scenario (`TV-12`):** Transfer `100.00 EUR` (`EUR->LKR = 325.00`) from EUR Account → `108.50 USD` (`USD->LKR = 300.00`) into USD Account on an `LKR` base profile.
+- **Journal Lines:**
+  - `DR Asset:USD_Account` (`108.50 USD`, base `32,550.00 LKR`)
+  - `CR Asset:EUR_Account` (`100.00 EUR`, base `32,500.00 LKR`)
+  - `CR Income:FXRealizedVariance` (`50.00 LKR`, base `50.00 LKR`)
+- **Balance Proof:** `DR_base 32,550.00 == CR_base (32,500.00 + 50.00) = 32,550.00` (Δ `0.0000`)
+- **Statement Impact:** EUR `-100.00 EUR`, USD `+108.50 USD` | FX Realized Gain `+50.00 LKR` (principal excluded from Income/Expense) | Net Cash Flow `0.00` (FX revaluation `+50.00`) | Net Worth `+50.00 LKR`.
+
+### Event 11 — Expense Refund (Contra-Expense)
+- **Scenario:** Merchant refunds `3,000.00 LKR` to Bank Current against a prior Electronics expense.
+- **Journal Lines:** `DR Asset:BankCurrent 3,000.00` | `CR Expense:Electronics 3,000.00` *(linked via `parent_transaction_id`)*
+- **Balance Proof:** `DR 3,000.00 == CR 3,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `+3,000.00` | Electronics Expense `-3,000.00` (**zero fake Income!**) | Operating Cash Flow `+3,000.00` | Net Worth `+3,000.00`.
+
+### Event 12 — Shared Expense (Personal Share + Third-Party Receivable)
+- **Scenario:** User pays `12,000.00 LKR` group dinner (`4,000.00` personal share, `8,000.00` owed by friends).
+- **Journal Lines:**
+  - `DR Expense:Dining 4,000.00`
+  - `DR Asset:SharedExpenseReceivable 8,000.00`
+  - `CR Asset:BankCurrent 12,000.00`
+- **Balance Proof:** `DR (4,000 + 8,000) = 12,000.00 == CR 12,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `-12,000.00`, Receivable `+8,000.00` | Dining Expense `+4,000.00` (never inflated to `12,000.00`) | Cash Flow `-12,000.00` | Net Worth `-4,000.00`.
+
+### Event 13 — Shared Expense Reimbursement
+- **Scenario:** Friends reimburse `8,000.00 LKR` into Bank Current.
+- **Journal Lines:** `DR Asset:BankCurrent 8,000.00` | `CR Asset:SharedExpenseReceivable 8,000.00`
+- **Balance Proof:** `DR 8,000.00 == CR 8,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `+8,000.00`, Receivable `-8,000.00` | Income Statement `0.00` (never fake Income!) | Cash Flow `+8,000.00` | Net Worth `0.00`.
+
+### Event 14 — Statement Reconciliation Adjustment (Surplus & Deficit)
+- **14a — Surplus (`+250.00 LKR` statement higher than book):**
+  - `DR Asset:BankCurrent 250.00` | `CR Equity:ReconciliationAdjustmentEquity 250.00` → `DR 250.00 == CR 250.00` (Δ `0.0000`).
+  - **Impact:** Bank `+250.00` | Income Statement `0.00` (isolated in Equity unless user recategorizes) | Cash Flow `0.00` (Reconciliation Adj.) | Net Worth `+250.00`.
+- **14b — Deficit (`-250.00 LKR` statement lower than book):**
+  - `DR Equity:ReconciliationAdjustmentEquity 250.00` | `CR Asset:BankCurrent 250.00` → `DR 250.00 == CR 250.00` (Δ `0.0000`).
+  - **Impact:** Bank `-250.00` | Income Statement `0.00` | Cash Flow `0.00` (Reconciliation Adj.) | Net Worth `-250.00`.
+
+### Event 15 — Loan / Gold Pawn Cash Disbursement
+- **Scenario:** Gold Pawn loan of `150,000.00 LKR` disbursed in cash.
+- **Journal Lines:** `DR Asset:CashWallet 150,000.00` | `CR Liability:GoldPawnLoan 150,000.00`
+- **Balance Proof:** `DR 150,000.00 == CR 150,000.00` (Δ `0.0000`)
+- **Statement Impact:** Cash `+150,000.00`, Pawn Liability `+150,000.00` | Income Statement `0.00` (borrowed money is not income!) | Financing Cash Flow `+150,000.00` | Net Worth `0.00`.
+
+### Event 16 — Loan / Gold Pawn Repayment (Principal + Interest + Late Fee)
+- **Scenario:** Repay `18,500.00 LKR` (`15,000.00` principal, `3,000.00` interest, `500.00` late fee) from Bank Current.
+- **Journal Lines:**
+  - `DR Liability:GoldPawnLoan 15,000.00`
+  - `DR Expense:LoanInterestExpense 3,000.00`
+  - `DR Expense:LateFeeExpense 500.00`
+  - `CR Asset:BankCurrent 18,500.00`
+- **Balance Proof:** `DR (15,000 + 3,000 + 500) = 18,500.00 == CR 18,500.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `-18,500.00`, Pawn Principal `-15,000.00` | Expenses `+3,500.00` (interest + fee only) | Cash Flow `-18,500.00` (`-15,000` financing, `-3,500` operating) | Net Worth `-3,500.00`.
+
+### Event 17 — Asset / Investment Purchase (Cash + Financed)
+- **Scenario:** Purchase motorcycle for `600,000.00 LKR` (`150,000.00` bank down payment + `450,000.00` vehicle lease).
+- **Journal Lines:**
+  - `DR Asset:VehicleMotorcycle 600,000.00`
+  - `CR Asset:BankCurrent 150,000.00`
+  - `CR Liability:VehicleLease 450,000.00`
+- **Balance Proof:** `DR 600,000.00 == CR (150,000 + 450,000) = 600,000.00` (Δ `0.0000`)
+- **Statement Impact:** Bank `-150,000.00`, Vehicle Asset `+600,000.00`, Lease Liability `+450,000.00` | Income Statement `0.00` | Investing Cash Flow `-150,000.00` | Net Worth `0.00` (Liquid Net Worth `-150,000.00`).
+
+### Event 18 — Asset / Investment Disposal (Realized Gain & Realized Loss)
+- **18a — Realized Gain (Carrying Cost `100,000.00`, Sale Proceeds `125,000.00`):**
+  - `DR Asset:BankCurrent 125,000.00` | `CR Asset:InvestmentHolding 100,000.00`, `CR Income:RealizedCapitalGain 25,000.00` → `DR 125,000.00 == CR 125,000.00` (Δ `0.0000`).
+  - **Impact:** Bank `+125,000.00`, Asset `-100,000.00` | Realized Gain Income `+25,000.00` | Investing Cash Flow `+125,000.00` | Net Worth `+25,000.00`.
+- **18b — Realized Loss (Carrying Cost `100,000.00`, Sale Proceeds `85,000.00`):**
+  - `DR Asset:BankCurrent 85,000.00`, `DR Expense:RealizedCapitalLoss 15,000.00` | `CR Asset:InvestmentHolding 100,000.00` → `DR 100,000.00 == CR 100,000.00` (Δ `0.0000`).
+  - **Impact:** Bank `+85,000.00`, Asset `-100,000.00` | Realized Loss Expense `+15,000.00` | Investing Cash Flow `+85,000.00` | Net Worth `-15,000.00`.

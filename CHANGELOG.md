@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Double-Entry Ledger Posting Matrix (`FIN-P01-S04`, 2026-12-10)
+- Appended Part 2 (Sections 4–5) to `docs/FINANCIAL_RULES.md` defining the 5 canonical ledger classifications, 10 auto-provisioned per-user system ledger accounts, zero-sum & tenant-isolation posting invariants, archival/reconciled guards, immutable void/reversal/edit-replacement mechanics, and complete balanced Debit/Credit posting templates for all 18 financial event types (with Account Balance, Income Statement, Cash Flow, and Net Worth impacts).
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S04` complete and advancing Next Recommended Prompt to `FIN-P01-S05`).
+
 ### Added — Monetary Precision, Rounding & Multi-Currency FX Specification (`FIN-P01-S03`, 2026-12-10)
 - Created `docs/FINANCIAL_RULES.md` (Part 1: Sections 1–4) defining MySQL decimal storage standards (`DECIMAL(19,4)`, `DECIMAL(24,10)`, `DECIMAL(10,6)`), backend-only `bcmath` computation rules, canonical string-backed JSON monetary contract, strict input validation security rules, Commercial `HALF_UP` rounding, Largest Remainder Method split allocation, deterministic 6-step FX lookup fallback order (never defaulting to `1.0`), frozen historical FX snapshots, cross-currency transfer FX variance handling, base-currency change workflow, and 12 verified numerical test vectors (`TV-01`–`TV-12`).
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S03` complete and advancing Next Recommended Prompt to `FIN-P01-S04`).
