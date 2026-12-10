@@ -1,0 +1,70 @@
+﻿# ==============================================================================
+# Finora â€” Master Git Ignore Configuration
+# ==============================================================================
+
+# 1. Private Execution Manual & UI Reference Template (NEVER COMMIT)
+INSTRUCTION_PROMPTS.md
+/design-reference/
+/dashtreme-master/
+
+# 2. Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# 3. Laravel / PHP Backend
+/backend/vendor/
+/backend/node_modules/
+/backend/public/build/
+/backend/public/hot
+/backend/public/storage
+/backend/storage/*.key
+/backend/storage/app/private/*
+!/backend/storage/app/private/.gitkeep
+/backend/storage/app/public/*
+!/backend/storage/app/public/.gitkeep
+/backend/storage/framework/cache/*
+!/backend/storage/framework/cache/.gitkeep
+/backend/storage/framework/sessions/*
+!/backend/storage/framework/sessions/.gitkeep
+/backend/storage/framework/testing/*
+!/backend/storage/framework/testing/.gitkeep
+/backend/storage/framework/views/*
+!/backend/storage/framework/views/.gitkeep
+/backend/storage/logs/*
+!/backend/storage/logs/.gitkeep
+/backend/bootstrap/cache/*
+!/backend/bootstrap/cache/.gitkeep
+.phpunit.result.cache
+.phpunit.cache/
+/vendor/
+
+# 4. Vue 3 / TypeScript / Vite Frontend
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+/frontend/coverage/
+/frontend/.vite/
+/node_modules/
+*.local
+
+# 5. Testing, Coverage & Static Analysis Artifacts
+/coverage/
+playwright-report/
+test-results/
+phpstan.resultCache
+
+# 6. OS, Editor & IDE Files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*.log
