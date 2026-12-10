@@ -1,8 +1,8 @@
 # FINORA — AUTHORITATIVE FINANCIAL CALCULATION & LEDGER RULES
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Sections 1–3 — `FIN-P01-S03`), Part 2 (Sections 4–5 — `FIN-P01-S04`), Part 3 (Sections 6–7 — `FIN-P01-S05`)  
-**Planned Expansions:** Part 4 Net Worth, Envelopes & Cost-Center Math (`FIN-P01-S06`)  
+**Current Coverage:** Complete — Part 1 (Sections 1–3 — `FIN-P01-S03`), Part 2 (Sections 4–5 — `FIN-P01-S04`), Part 3 (Sections 6–7 — `FIN-P01-S05`), Part 4 (Sections 8–10 — `FIN-P01-S06`)  
+**Status:** Authoritative Financial Specification Complete (`FIN-P01-S03` – `FIN-P01-S06`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`FINORA_FINANCIAL_DOMAIN_MODEL.md`](../FINORA_FINANCIAL_DOMAIN_MODEL.md) | [`FINORA_PROJECT_GLOSSARY.md`](../FINORA_PROJECT_GLOSSARY.md)
 
 ---
@@ -443,3 +443,114 @@ Phase 13 Pest unit tests MUST assert all 9 vectors (`TV-13` – `TV-21`) verbati
 | **`TV-19`** | 22K Gold Pawn — Partial-Principal Renewal + Cycle 2 Redemption | `22K` Chain (`gross 18.50g`, `stone 0.50g`, `net 18.00g`), `P = 200,000.00`, `r = 18%` (`ACT/365`). Cycle 1: Renew Day `90` paying `50,000.00` prin + `500.00` fee. Cycle 2: Redeem Day `30`. | Cycle 1 Int = `8,876.71`, Renewal Cash = `59,376.71`, New Prin = `150,000.00`. Cycle 2 Int = `2,219.18`, Redemption Payoff = `152,219.18 LKR`; Asset `pledge_status -> 'free'` |
 | **`TV-20`** | Gold Pawn Overdue Tiered Rate Escalation | `P = 100,000.00`, Days `1..90` at `18%`, Days `> 90` at `24%` (`ACT/365`), redeemed Day `110` | `I_reg = 4438.3561643836` + `I_overdue = 1315.0684931507` = `5753.4246575342` → `5,753.42`; Redemption Payoff = `105,753.42 LKR` |
 | **`TV-21`** | Money Lent to Others (`0%` Informal Loan) | Lent `30,000.00 LKR` (`0%`), repayments `12,500.00` then `10,000.00` | Remaining `Money Lent Receivable = 7,500.00 LKR`; `Interest Income = 0.00 LKR` |
+
+---
+
+## 8. Anti-Double-Counting Net Worth & Liquid Net Worth Specification (Part 4)
+
+All Net Worth snapshots, asset aggregations, and financial health ratios are strictly scoped to the authenticated `user_id` and converted to `financial_profiles.base_currency_code` at the evaluation date $E$'s FX rate.
+
+### 8.1 Strict Source-of-Value Partition (Anti-Double-Counting Law)
+To eliminate double counting across Modules 02, 08, and 09, every store of value belongs to **exactly one** partition:
+
+1. **Liquid & Deposit Accounts (`financial_accounts`):** Cash, Bank, Savings, Current, Fixed Deposits, and Digital Wallets. Their ledger balance contributes directly to Total Assets and is **never** duplicated as rows in `assets`.
+2. **Investment / Brokerage Accounts (`financial_accounts` of type `investment`):**
+   - Uninvested cash sits in the `financial_accounts` cash ledger balance (**Brokerage Cash Sleeve**).
+   - Securities/ETF/mutual-fund/crypto holdings sit in `investment_holdings` / `assets` (`linked_financial_account_id = account.id`) valued at `quantity × unit_price × (ownership_percentage / 100)`.
+   - Total Investment Value = `Brokerage Cash Sleeve + SUM(Linked Holdings)`. Finora **never** counts both a lump-sum portfolio balance and its constituent holdings.
+3. **Standalone Physical & Direct Assets (`assets` with `linked_financial_account_id = NULL`):** Real property, vehicles, gold & jewellery, business ownership, equipment, and valuables. Each contributes:
+   $$\text{Personal Asset Share} = \text{round}_{\text{HALF\_UP}}\!\left(\text{Current Valuation}(E) \times \frac{\text{ownership\_percentage}}{100}\right)$$
+   where `ownership_percentage` (`DECIMAL(6,3)`) lies in `[0.001, 100.000]` (default `100.000`).
+4. **Pledged Gold Asset ↔ Gold Pawn Liability Pairing:** A Gold Asset linked to an active Gold Pawn Loan (`pledge_status = 'pledged'`) remains in Total Assets at its current market valuation, while the Gold Pawn Liability (`outstanding_principal + accrued_unpaid_interest + fees`) enters Total Liabilities. Net Worth contribution equals `Gold Market Value - Pawn Debt` (true net equity, zero double counting).
+5. **Personal Receivables:** Ledger balances of `SharedExpenseReceivable` and `MoneyLentReceivable` enter Total Assets.
+
+### 8.2 Total Net Worth & Liquid Net Worth Formulas
+$$\text{Total Assets}(E) = \sum \text{Liquid/Deposit Accounts}(E) + \sum \text{Brokerage Cash Sleeves}(E) + \sum \text{Receivables}(E) + \sum \text{Personal Asset Shares}(E)$$
+
+$$\text{Total Liabilities}(E) = \sum |\text{Credit Card Balances}(E)| + \sum \text{Loan/Lease/Mortgage/Pawn Principal}(E) + \sum \text{Accrued Unpaid Interest/Fees}(E)$$
+
+$$\text{Net Worth}(E) = \text{Total Assets}(E) - \text{Total Liabilities}(E)$$
+
+#### Liquid Net Worth Inclusion / Exclusion Matrix
+| Category | Included in Liquid Net Worth? | Rule |
+| :--- | :---: | :--- |
+| Physical Cash, Bank, Savings, Current, Digital Wallets | **Yes** | 100% of ledger balance at evaluation date $E$ |
+| Brokerage Uninvested Cash & Marketable Liquid Securities (`is_liquid = true`) | **Yes** | Listed stocks, ETFs, liquid mutual funds, major crypto |
+| Fixed Deposits (FDs) | **Conditional** | Included net of configured `early_withdrawal_penalty` (or excluded if non-breakable) |
+| Real Estate, Vehicles, Equipment, Private Business Equity | **No** | Illiquid physical/private assets |
+| **Pledged Gold (`pledge_status = 'pledged'`)** | **No** | Encumbered collateral cannot be liquidated without settling pawn debt |
+| Credit Cards & Short-Term / Revolving Liabilities (due ≤ 12m, incl. active Pawn) | **Subtracted** | Deducted directly from Liquid Assets |
+
+### 8.3 Historical Point-in-Time Net Worth Reconstruction
+To compute Net Worth at any past date $D$:
+- Resolve every account and liability ledger balance by summing posted `journal_lines` where `entry_date <= D`.
+- Resolve every asset's valuation from the latest `asset_valuations` row where `valuation_date <= D` (falling back to `assets.acquisition_cost` if `acquisition_date <= D` and no valuation record exists yet).
+- Convert foreign balances using `ExchangeRateService::resolveRate(currency, base_currency, D)`.
+
+---
+
+## 9. Asset Depreciation, Non-Destructive Valuations & Investment Cost Basis
+
+### 9.1 Immutable Acquisition Cost & Valuation History
+- `assets.acquisition_cost` and `assets.acquisition_date` are **immutable historical facts**—never overwritten by appraisals or depreciation runs.
+- Every appraisal, market quote, or depreciation calculation appends a dated record to `asset_valuations` (`valuation_date`, `valued_amount`, `valuation_method`).
+
+### 9.2 Depreciation Formulas & Salvage Floor Law
+For any depreciable asset with `acquisition_cost` $C$, `salvage_value` $S \ge 0$ (default `0.0000`), and `useful_life_years` $L > 0$:
+1. **Straight-Line (`straight_line`):**
+   $$\text{Annual Dep} = \frac{C - S}{L}, \quad \text{Book Value}(t) = \max\!\big(S,\; C - \text{Annual Dep} \times t\big)$$
+2. **Declining Balance (`declining_balance`, annual rate $d \in (0, 1)$):**
+   $$\text{Dep}_k = \text{round}_{\text{HALF\_UP}}(\text{Book Value}_{k-1} \times d), \quad \text{Book Value}_k = \max\!\big(S,\; \text{Book Value}_{k-1} - \text{Dep}_k\big)$$
+3. **Salvage Floor Invariant:** Depreciated book value **must never fall below `salvage_value`**.
+
+### 9.3 Investment Cost Basis (`FIFO` & `WEIGHTED_AVERAGE`) & Disposal Gain/Loss
+When disposing $Q$ units of a security or crypto holding:
+- **`FIFO` (First-In, First-Out):** Consume oldest open `investment_lots` (`remaining_qty > 0`, ordered by `purchase_date ASC, id ASC`); `Cost Basis Sold = SUM(consumed_qty × lot_unit_cost)`.
+- **`WEIGHTED_AVERAGE`:** `Avg Unit Cost = Total Open Cost Basis / Total Open Quantity` (internal scale `10`); `Cost Basis Sold = round_HALF_UP(Q × Avg Unit Cost)`.
+- **Realized Gain / Loss:** $\text{Realized Gain/Loss} = (\text{Gross Sale Proceeds} - \text{Selling Fees}) - \text{Cost Basis Sold}$, posted via Event 18 (`RealizedCapitalGain` / `RealizedCapitalLoss`).
+
+---
+
+## 10. Income Activity, Vehicle Cost-Center Economics & Financial Health Ratios
+
+### 10.1 Anti-Double-Counting Expense Attribution
+Direct vehicle and activity operating expenses (fuel, engine oil, filters, tyres, chain/sprockets, brake pads, bearings, cables, servicing, repairs, insurance, licensing) are recorded as **standard Expense Transactions** tagged with `income_activity_id` and/or `vehicle_id`:
+- They post to the double-entry ledger **once** (no duplicate personal cash-flow outflow).
+- Cost-Center P&L aggregates those tagged transactions alongside non-cash economic allocations (**Maintenance Reserve** and **Vehicle Depreciation**).
+
+### 10.2 Vehicle & Activity Unit-Economics Formulas
+1. **Maintenance Reserve per km:**
+   $$\text{Maintenance Reserve per km} = \sum_{c \in \text{components}} \frac{\text{Estimated Replacement Cost}_c}{\text{Expected Lifespan km}_c}$$
+2. **Operating Cost per km:**
+   $$\text{Operating Cost per km} = \frac{\text{Direct Cash Vehicle Expenses} + (\text{Reserve/km} \times \Delta \text{km}) + \text{Period Depreciation}}{\Delta \text{Odometer km}}$$
+3. **True Net Activity Profit:**
+   $$\text{Net Activity Profit} = (\text{Gross Revenue} + \text{Tips} - \text{Platform Commissions}) - \text{Direct Activity/Vehicle Expenses} - \text{Maintenance Reserve} - \text{Allocated Depreciation}$$
+4. **Net Earnings per Working Hour:**
+   $$\text{Net Earnings per Hour} = \frac{\text{Net Activity Profit}}{\text{Total Working Hours}}$$
+
+### 10.3 Executive Financial Health Ratios & Zero-Denominator Guardrails
+Every ratio and unit-economics service MUST test `bccomp($denominator, '0', 10) <= 0` and return `null` (rendered as `"N/A"` in UI)—**never** throwing `DivisionByZeroError` or returning `Infinity`/`NaN`:
+
+| Metric | Formula | Zero-Denominator Guard (`return null`) |
+| :--- | :--- | :--- |
+| **Savings Rate (%)** | $\frac{\text{Net Income} - \text{Total Expenses}}{\text{Net Income}} \times 100$ | `Net Income <= 0` |
+| **Debt-to-Asset Ratio (%)** | $\frac{\text{Total Liabilities}}{\text{Total Assets}} \times 100$ | `Total Assets <= 0` |
+| **Debt-to-Income Ratio (DTI, %)** | $\frac{\text{Monthly Scheduled Debt Payments}}{\text{Monthly Gross Income}} \times 100$ | `Monthly Gross Income <= 0` |
+| **Liquid Runway (Months)** | $\frac{\text{Liquid Assets}}{\text{Average Monthly Essential Expenses}}$ | `Avg Monthly Essential Expenses <= 0` |
+| **Operating Cost per km** | $\frac{\text{Total Vehicle Operating Cost}}{\Delta \text{Odometer km}}$ | `Delta Odometer km <= 0` |
+| **Net Earnings per Hour** | $\frac{\text{Net Activity Profit}}{\text{Total Working Hours}}$ | `Total Working Hours <= 0` |
+
+### 10.4 Authoritative Worked Numerical Test Vectors (Part 4: Net Worth, Assets & Cost Centers)
+
+Phase 14, 18, and 20 Pest unit tests MUST assert all 8 vectors (`TV-22` – `TV-29`) verbatim:
+
+| Vector ID | Rule / Formula Tested | Inputs | Exact Authoritative Expected Output |
+| :--- | :--- | :--- | :--- |
+| **`TV-22`** | Anti-Double-Counting Investment Account | Brokerage cash `$2,000.00` + linked ETF holdings `$8,000.00` | Total Investment Assets = **`$10,000.00`** (never `$18,000.00`) |
+| **`TV-23`** | Co-Owned Property + Mortgage Share | Property `10,000,000.00 LKR` (`50.000%` owned) + `3,000,000.00 LKR` (`50%` share of `6M` mortgage) | Personal Asset Share = `5,000,000.00`; Net Equity = **`2,000,000.00 LKR`** |
+| **`TV-24`** | Pledged Gold Asset ↔ Gold Pawn Liability | Gold valued `500,000.00 LKR` (`pledged`), Pawn Debt `300,000.00 LKR` | Total Net Worth contribution = **`+200,000.00 LKR`**; Liquid Net Worth contribution = **`-300,000.00 LKR`** |
+| **`TV-25`** | Depreciation & Salvage Floor | Cost `600,000.00`, Salvage `100,000.00`, Life `5 yrs`, DB rate `20%` | SL: `100,000/yr`, Yr 3 = `300,000.00`, Yr 6 = **`100,000.00`** (salvage floor). DB: Yr 1 = `480,000.00`, Yr 2 = `384,000.00` |
+| **`TV-26`** | Investment Disposal (`FIFO` vs `Weighted Avg`) | Buy `10 @ $100` + `10 @ $120`; Sell `12 @ $130` (`$1,560.00`, `$0` fee) | `FIFO`: Cost `$1,240.00`, Gain **`$320.00`**; `Weighted Avg`: Cost `$1,320.00`, Gain **`$240.00`** |
+| **`TV-27`** | Ride-Hailing Weekly Summary & Vehicle Unit Econ | Gross `35,000`, Tips `2,000`, Fee `5,250`, `500 km`, `40 hrs`; Fuel `6,500`, Oil `1,500`, Reserve `5.00/km` (`2,500`), Dep `1,500` | Net Payout `31,750.00`; Total Ops Cost `12,000.00`; **Cost/km = `24.00 LKR`**; **Net Profit = `19,750.00 LKR`**; **Net/hr = `493.75 LKR`** |
+| **`TV-28`** | Executive Financial Health Ratios | Gross `200k`, Net `160k`, Exp `120k`, Debt Pmt `30k`, Assets `2,000k`, Liquid `450k`, Debt `500k`, Essential Exp `90k` | Savings Rate = **`25.00%`**; Debt-to-Asset = **`25.00%`**; DTI = **`15.00%`**; Liquid Runway = **`5.00 months`** |
+| **`TV-29`** | Zero-Denominator Guardrails | `Net Income = 0`, `Delta km = 0`, `Working Hours = 0`, `Total Assets = 0` | All return **`null`** (`"N/A"` in UI); zero division-by-zero exceptions |

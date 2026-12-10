@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Net Worth, Asset Valuation & Cost-Center Formulas (`FIN-P01-S06`, 2026-12-10)
+- Appended Part 4 (Sections 8–10) to `docs/FINANCIAL_RULES.md`, completing the authoritative financial rules specification with Anti-Double-Counting Net Worth & Liquid Net Worth formulas, historical point-in-time reconstruction, non-destructive `asset_valuations`, Straight-Line & Declining-Balance depreciation with salvage floor, `FIFO` & `Weighted Average` investment cost basis, anti-double-counting Vehicle/Activity Cost-Center unit economics (`cost/km`, `maintenance reserve/km`, `net profit/hr`), executive financial health ratios with zero-denominator guardrails, and 8 verified numerical test vectors (`TV-22`–`TV-29`).
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S06` complete and advancing Next Recommended Prompt to `FIN-P01-S07`).
+
 ### Added — Loan, Lease & Gold Pawn Interest Specifications (`FIN-P01-S05`, 2026-12-10)
 - Appended Part 3 (Sections 6–7) to `docs/FINANCIAL_RULES.md` specifying all 4 day-count conventions (`ACT/365`, `ACT/360`, `30/360`, `WHOLE_MONTHS`), all 9 interest calculation conventions (Simple, Compound, Fixed/Zero, Reducing-Balance EMI with final-installment rounding adjustment, Flat-Rate with mandatory EAR/IRR disclosure, Daily, Monthly, Annual, Custom Tiered), repayment waterfall & partial-payment guard, advance prepayment modes, early settlement payoff formula, symmetrical `Money Lent to Others` rules, Gold Pawn collateral/renewal/redemption/tiered-overdue lifecycle, PII redaction notes, and 9 verified numerical test vectors (`TV-13`–`TV-21`).
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S05` complete and advancing Next Recommended Prompt to `FIN-P01-S06`).
