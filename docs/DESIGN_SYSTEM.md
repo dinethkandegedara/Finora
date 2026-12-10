@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (`FIN-P03-S01`), Part 2 (`FIN-P03-S02`), Part 3 (App Shell & Navigation — `FIN-P03-S03`)  
+**Current Coverage:** Part 1 (`FIN-P03-S01`), Part 2 (`FIN-P03-S02`), Part 3 (`FIN-P03-S03`), Part 4 (Progressive Disclosure UX — `FIN-P03-S04`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -145,3 +145,36 @@ Fixed `250px` left `#sidebar-wrapper` on desktop (`> 1024px`, collapsible via to
 | `AppTopbar.vue` | `scrolled: boolean`, `unreadCount: number` | Emits: `toggle-sidebar`, `open-quick-add`, `open-search` |
 | `ThemeSwitcherDrawer.vue` | `open: boolean`, `activeTheme: ThemeId` | Emits: `update:open`, `select-theme(themeId)` |
 | `AuthLayout.vue` | `title: string`, `subtitle?: string` | Centered `.card-authentication1` (`24rem`), default form slot + `#footer` |
+
+---
+
+## PART 4 — PROGRESSIVE DISCLOSURE UX PATTERNS (`FIN-P03-S04`)
+
+Translates [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) into concrete, non-destructive Vue 3 component patterns.
+
+### 4.1 `FinProgressiveSection.vue` & `useExperienceMode()` Contract
+- **Composable (`useExperienceMode`):** Exposes `mode` (`'essential' | 'balanced' | 'advanced'`), `isAtLeast(tier)`, `hasModuleData(moduleKey)` (Data-Presence Visibility Rule), and `setMode(tier)` (syncs via `/api/v1/financial-profile`).
+- **Component (`FinProgressiveSection.vue`):**
+  - **Props:** `sectionKey: string`, `label: string` (e.g., `"Advanced Accounting & FX Details"`), `minTier?: 'balanced' | 'advanced'` (default `'advanced'`), `hasPopulatedData?: boolean`, `rememberPreference?: boolean` (default `true`).
+  - **Slots:** `default` (collapsible body), `#summary-badge` (optional pill showing e.g. `"3 splits"` or `"FX: 301.25"` when collapsed).
+  - **Auto-Expand-on-Populated-Data Law:** When editing an existing record with `hasPopulatedData === true`, `FinProgressiveSection` MUST initialize expanded regardless of `experience_mode` so no user data is ever hidden during edits.
+  - **Zero Silent Field Drop:** Collapsing a section visually hides optional inputs only; it NEVER strips populated form values or bypasses backend Laravel `FormRequest` validation.
+
+### 4.2 Dual-Mode Entry Patterns Across High-Frequency & Complex Workflows
+| Workflow | `essential` Default Surface | Expanded `balanced` / `advanced` Drawer Section |
+| :--- | :--- | :--- |
+| **1. Transactions** | 4-field quick entry (`Amount`, `Account`, `Category`, `Date` + optional Note) | Multi-category Split Balancer, Multi-Currency FX Override, Shared Expense Reimbursement Split, Cost-Center/Vehicle Attribution, Receipt Upload |
+| **2. Income** | Simple Net Received (`Amount`, `Account`, `Source`, `Date`) | Gross-to-Net Payslip Breakdown (`Gross Amount` − itemized Tax/Pension/Insurance/Platform `Deductions` = `Net`) |
+| **3. Budgets** | Monthly Category Limits with progress bars | Zero-Based / Virtual Envelope allocations, Percentage splits, Period-End Rollover rules |
+| **4. Loans & Gold Pawn** | Simple Borrowed/Lent amount, rate & due date | 9-Convention Interest Engine selector (`day_count_basis`, prepayment mode, EAR preview) & Gold Pawn Itemized Weight/Karat/Ticket panel |
+| **5. Assets** | Asset Name, Class & Current Value | Immutable Acquisition Cost/Date, Depreciation (`straight_line`/`declining_balance` + Salvage Floor), Ownership %, Valuation History |
+| **6. Gig & Vehicle Activities** | Fast Shift / Daily / Weekly Summary (never forces per-ride logging) | Optional Odometer/Fuel logs, Vehicle Parts Maintenance intervals (`oil`, `tyres`, `chain/sprockets`, `brakes`), Maintenance Reserve/km |
+| **7. What-If Scenario Studio** | Guided single-variable affordability check | Multi-adjustment Scenario Comparator with persistent high-visibility banner: **`SANDBOX MODE — Changes here never affect real balances`** |
+
+### 4.3 Contextual Financial Help Popovers (`FinHelpPopover.vue`)
+- Renders an accessible `?` icon button (`aria-label`, keyboard `Escape` dismissible) displaying plain-English 1-sentence explanations from **static localized `vue-i18n` strings** (strictly zero `v-html` / raw HTML):
+  - **Reducing Balance vs. Flat Rate:** *"Reducing balance charges interest only on what you still owe; flat rate charges interest on your original loan amount for the entire term."*
+  - **Liquid Net Worth:** *"Your immediately accessible cash and marketable investments minus short-term debts, excluding illiquid property, vehicles, and pledged gold."*
+  - **Unallocated Funds:** *"Available liquid cash in budgetable accounts that has not yet been earmarked to budget envelopes or savings goals."*
+  - **Maintenance Reserve:** *"An estimated cost-per-kilometre allowance set aside for upcoming tyre, oil, brake, and servicing replacements."*
+  - **Effective Annual Rate (EAR):** *"The true yearly cost of a loan after accounting for compounding or flat-rate repayment timing."*

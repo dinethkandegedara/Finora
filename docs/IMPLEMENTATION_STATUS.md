@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-10  
-**Current Project Stage:** Phase 03 In Progress — Responsive Dashtreme App Shell & Navigation Designed  
-**Next Recommended Prompt:** `FIN-P03-S04`  
+**Current Project Stage:** Phase 03 In Progress — Progressive Disclosure UX Patterns Specified  
+**Next Recommended Prompt:** `FIN-P03-S05`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 2 (`PHASE 01` & `PHASE 02` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 23 |
-| **Pending Mini-Steps** | 236 |
+| **Completed Mini-Steps** | 24 |
+| **Pending Mini-Steps** | 235 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Phase 01–02 signed off; App Shell, 16-module ≤2-click IA & 360px breakpoints verified |
-| **Next Recommended Prompt** | `FIN-P03-S04` — Design Progressive Disclosure UX Patterns (Essential, Balanced & Advanced Drawers and Modes) |
+| **Current Test Status** | Phase 01–02 signed off; Phase 03 Parts 1–4 (`FIN-P03-S01`–`S04`) & all relative links verified |
+| **Next Recommended Prompt** | `FIN-P03-S05` — Specify Reusable Financial Form Controls (`FinMoneyInput`, Currency Selector, Split Balancer, Date/Recurrence Pickers) |
 
 ---
 
@@ -28,7 +28,7 @@
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | **01** | Product Requirements, Domain Scope & Context Governance | `FIN-P01-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 3 | In Progress (`Next: FIN-P03-S04`) |
+| **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 4 | In Progress (`Next: FIN-P03-S05`) |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 0 | Pending |
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 0 | Pending |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 0 | Pending |
@@ -81,12 +81,13 @@
 | `FIN-P03-S01` | 03 | Audit `design-reference/dashtreme-master/` Layouts, Stylesheets, Scripts & Licensed Assets | 2026-12-10 | Passed (9 HTML pages, MIT license, breakpoints & jQuery removal plan verified) |
 | `FIN-P03-S02` | 03 | Define Color, Glass Surface, Typography (Roboto + Tabular Numerals) & 15+1 Theme Tokens | 2026-12-10 | Passed (`--fin-*` tokens, 15+1 themes, `@fontsource/roboto` & WCAG AA ratios verified) |
 | `FIN-P03-S03` | 03 | Design Responsive App Shell, Collapsible Sidebar, Scroll-Aware Topbar & Navigation Hierarchy | 2026-12-10 | Passed (16 modules ≤2 clicks, 360px responsive matrix & Pinia logout reset verified) |
+| `FIN-P03-S04` | 03 | Design Progressive Disclosure UX Patterns (Essential, Balanced & Advanced Drawers and Modes) | 2026-12-10 | Passed (`FinProgressiveSection`, 7 Dual-Mode workflows, Sandbox banner & popovers verified) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `236` (`FIN-P03-S04` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `235` (`FIN-P03-S05` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---

@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Progressive Disclosure UX Patterns (`FIN-P03-S04`, 2026-12-10)
+- Appended Part 4 to `docs/DESIGN_SYSTEM.md` defining `FinProgressiveSection.vue` (auto-expand when editing populated records, zero silent field drop), `useExperienceMode()` composable, 7 Dual-Mode Entry patterns (Transactions, Income, Budgets, Loans/Gold Pawn, Assets, Gig/Vehicle Activities, What-If Sandbox with persistent `SANDBOX MODE` banner), and static localized `FinHelpPopover` financial explanations.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S05`).
+
 ### Added — Responsive Dashtreme App Shell & Navigation (`FIN-P03-S03`, 2026-12-10)
 - Appended Part 3 to `docs/DESIGN_SYSTEM.md` defining the collapsible 250px sidebar & 5-group 16-module IA (≤2 clicks), scroll-aware 60px topbar (`Ctrl+K`, Quick-Add, Privacy-Blur toggle, Bell, Language, Secure Logout), 260px Theme Switcher Drawer, `BackToTopButton`, responsive breakpoints down to `360px`, and Vue 3 shell component contracts.
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S04`).
