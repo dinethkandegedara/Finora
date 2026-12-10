@@ -1,7 +1,7 @@
 # FINORA — AUTHORITATIVE MYSQL 8.0 DATABASE SCHEMA BLUEPRINT
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (19 Tables — `FIN-P02-S04`), Part 2 (25 Tables — `FIN-P02-S05`), Part 3 (19 Tables — `FIN-P02-S06`) — Total `63` Tables  
+**Current Coverage:** Complete — Part 1 (19), Part 2 (25), Part 3 (19), Part 4 (26) — **Total `89` Normalized MySQL 8.0 Tables**  
 **Engine & Collation:** `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`  
 **Governing Rules:** [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | [`ADR-007`](DECISION_LOG.md#adr-007--mysql-80-innodb-strict-mode--utc-timestamps-vs-sql-date)
 
@@ -586,3 +586,219 @@
 - `financial_goal_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_goals.id ON DELETE CASCADE`)
 - `title VARCHAR(120) NOT NULL`, `target_amount DECIMAL(19,4) NOT NULL`, `achieved_at TIMESTAMP NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
 - **Indexes:** `INDEX(user_id, financial_goal_id)`
+
+---
+
+## PART 4 — PLANNING, COST CENTERS/VEHICLES, DOCUMENTS, REPORTS, AUTOMATION, AI & PORTABILITY (26 TABLES)
+
+### 4.1 Cash-Flow Planning & Isolated What-If Scenarios (`Module 12` — Phase 17)
+*(Zero outbound write links from scenario tables to `journal_entries` or `transactions`.)*
+
+#### 64. `financial_safety_rules`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL UNIQUE` (`FK -> users.id ON DELETE CASCADE`)
+- `currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`), `minimum_cash_floor DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `emergency_runway_months DECIMAL(5,2) NOT NULL DEFAULT 3.00`, `alert_on_projected_shortfall BOOLEAN NOT NULL DEFAULT TRUE`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+
+#### 65. `financial_scenarios`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `name VARCHAR(150) NOT NULL`, `description TEXT NULL`, `horizon_months SMALLINT UNSIGNED NOT NULL DEFAULT 12`
+- `base_snapshot_date DATE NOT NULL`, `cached_projection_json JSON NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, created_at DESC)`
+
+#### 66. `scenario_adjustments`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `financial_scenario_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_scenarios.id ON DELETE CASCADE`)
+- `adjustment_type ENUM('income_delta','expense_delta','one_time_purchase','new_loan','extra_debt_payment','interest_rate_shock') NOT NULL`
+- `label VARCHAR(150) NOT NULL`, `effective_date DATE NOT NULL`, `end_date DATE NULL`
+- `amount DECIMAL(19,4) NOT NULL`, `parameters_json JSON NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, financial_scenario_id, effective_date)`
+
+---
+
+### 4.2 Income Activities, Cost Centers & Vehicle Operations (`Module 13` — Phase 18)
+
+#### 67. `income_activities`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `name VARCHAR(150) NOT NULL`, `activity_type ENUM('gig_work','ride_hailing','food_delivery','freelancing','rental','personal_project','other') NOT NULL`
+- `currency_code CHAR(3) NOT NULL` (`FK -> currencies.code ON DELETE RESTRICT`), `linked_vehicle_id BIGINT UNSIGNED NULL`, `is_active BOOLEAN NOT NULL DEFAULT TRUE`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, is_active, activity_type)`
+
+#### 68. `activity_summaries` *(Summary-First Gig Logging)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `income_activity_id BIGINT UNSIGNED NOT NULL` (`FK -> income_activities.id ON DELETE RESTRICT`)
+- `period_granularity ENUM('shift','daily','weekly','monthly') NOT NULL DEFAULT 'daily'`, `period_start_date DATE NOT NULL`, `period_end_date DATE NOT NULL`
+- `gross_earnings DECIMAL(19,4) NOT NULL DEFAULT 0.0000`, `platform_fees DECIMAL(19,4) NOT NULL DEFAULT 0.0000`, `tips_amount DECIMAL(19,4) NOT NULL DEFAULT 0.0000`
+- `working_hours DECIMAL(8,2) NULL`, `trips_count INT UNSIGNED NULL`, `distance_km DECIMAL(10,2) NULL`
+- `linked_transaction_id BIGINT UNSIGNED NULL` (`FK -> transactions.id ON DELETE SET NULL`), `notes VARCHAR(255) NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, income_activity_id, period_start_date DESC)`
+
+#### 69. `vehicles`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `linked_asset_id BIGINT UNSIGNED NULL` (`FK -> assets.id ON DELETE SET NULL`), `name VARCHAR(150) NOT NULL`, `vehicle_type ENUM('motorcycle','car','tuk_tuk','van','bicycle','other') NOT NULL`
+- `make_model VARCHAR(120) NULL`, `registration_number VARCHAR(40) NULL` *(PII-redacted)*, `manufacture_year SMALLINT UNSIGNED NULL`
+- `current_odometer_km DECIMAL(12,2) NOT NULL DEFAULT 0.00`, `is_active BOOLEAN NOT NULL DEFAULT TRUE`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, is_active)`
+
+#### 70. `odometer_logs`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `vehicle_id BIGINT UNSIGNED NOT NULL` (`FK -> vehicles.id ON DELETE CASCADE`), `reading_date DATE NOT NULL`, `odometer_km DECIMAL(12,2) NOT NULL`, `notes VARCHAR(255) NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, vehicle_id, reading_date DESC)`
+
+#### 71. `fuel_logs`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `vehicle_id BIGINT UNSIGNED NOT NULL` (`FK -> vehicles.id ON DELETE CASCADE`), `linked_transaction_id BIGINT UNSIGNED NULL` (`FK -> transactions.id ON DELETE SET NULL`)
+- `fill_date DATE NOT NULL`, `odometer_km DECIMAL(12,2) NULL`, `liters DECIMAL(10,3) NOT NULL`, `price_per_liter DECIMAL(19,4) NOT NULL`, `total_cost DECIMAL(19,4) NOT NULL`, `is_full_tank BOOLEAN NOT NULL DEFAULT TRUE`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, vehicle_id, fill_date DESC)`
+
+#### 72. `vehicle_service_records`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `vehicle_id BIGINT UNSIGNED NOT NULL` (`FK -> vehicles.id ON DELETE CASCADE`), `linked_transaction_id BIGINT UNSIGNED NULL` (`FK -> transactions.id ON DELETE SET NULL`)
+- `service_type ENUM('fuel','engine_oil','oil_filter','air_filter','fuel_filter','chain_sprockets','tyres','brake_pads','bearings','cables','routine_service','major_repair','insurance','licensing','accident_repair','other') NOT NULL`
+- `service_date DATE NOT NULL`, `odometer_km DECIMAL(12,2) NULL`, `cost_amount DECIMAL(19,4) NOT NULL`
+- `next_due_km DECIMAL(12,2) NULL`, `next_due_date DATE NULL`, `service_provider VARCHAR(150) NULL`, `notes TEXT NULL`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, vehicle_id, service_date DESC)`, `INDEX(user_id, next_due_date)`
+
+#### 73. `vehicle_component_rules`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `vehicle_id BIGINT UNSIGNED NOT NULL` (`FK -> vehicles.id ON DELETE CASCADE`), `component_type VARCHAR(40) NOT NULL`
+- `expected_lifespan_km DECIMAL(12,2) NULL`, `expected_lifespan_days SMALLINT UNSIGNED NULL`, `estimated_replacement_cost DECIMAL(19,4) NOT NULL`
+- `last_replaced_km DECIMAL(12,2) NULL`, `last_replaced_date DATE NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `UNIQUE(vehicle_id, component_type)`, `INDEX(user_id, vehicle_id)`
+
+---
+
+### 4.3 Private Documents Vault (`Module 15` — Phase 19)
+
+#### 74. `financial_documents`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `title VARCHAR(200) NOT NULL`, `document_category ENUM('receipt','bank_statement','loan_agreement','lease_agreement','gold_pawn_ticket','insurance','tax_document','vehicle_service_invoice','warranty','other') NOT NULL`
+- `storage_disk VARCHAR(32) NOT NULL DEFAULT 'private'`, `storage_path VARCHAR(512) NOT NULL` *(UUID path outside webroot)*
+- `original_filename VARCHAR(255) NOT NULL`, `detected_mime_type VARCHAR(100) NOT NULL`, `file_size_bytes BIGINT UNSIGNED NOT NULL`, `sha256_checksum CHAR(64) NOT NULL`
+- `document_date DATE NULL`, `expires_at DATE NULL`, `notes TEXT NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`, `deleted_at TIMESTAMP NULL`
+- **Indexes:** `INDEX(user_id, expires_at)`, `INDEX(user_id, document_category)`, `INDEX(user_id, sha256_checksum)`
+
+#### 75. `document_attachments` *(Polymorphic Link Table)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `financial_document_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_documents.id ON DELETE CASCADE`)
+- `attachable_type VARCHAR(64) NOT NULL`, `attachable_id BIGINT UNSIGNED NOT NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `UNIQUE(user_id, financial_document_id, attachable_type, attachable_id)`, `INDEX(user_id, attachable_type, attachable_id)`
+
+#### 76. `document_access_logs` *(Append-Only Security Audit)*
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE RESTRICT`)
+- `financial_document_id BIGINT UNSIGNED NOT NULL` (`FK -> financial_documents.id ON DELETE CASCADE`)
+- `action ENUM('preview','download','delete') NOT NULL`, `ip_hash CHAR(64) NOT NULL`, `user_agent VARCHAR(512) NULL`, `accessed_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, financial_document_id, accessed_at DESC)`
+
+---
+
+### 4.4 Reports & Analytics (`Module 14` — Phase 20)
+
+#### 77. `saved_report_configs`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `name VARCHAR(150) NOT NULL`, `report_type VARCHAR(64) NOT NULL`, `filters_json JSON NOT NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, report_type)`
+
+#### 78. `report_export_jobs`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `report_type VARCHAR(64) NOT NULL`, `export_format ENUM('csv','pdf') NOT NULL`, `parameters_json JSON NOT NULL`
+- `status ENUM('queued','processing','completed','failed') NOT NULL DEFAULT 'queued'`, `storage_path VARCHAR(512) NULL`, `error_message VARCHAR(255) NULL`
+- `expires_at TIMESTAMP NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, created_at DESC)`
+
+---
+
+### 4.5 Notifications & Deterministic Automation (`Module 16.1 & System E` — Phase 21)
+
+#### 79. `notification_preferences`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `event_channel VARCHAR(64) NOT NULL`, `in_app_enabled BOOLEAN NOT NULL DEFAULT TRUE`, `email_enabled BOOLEAN NOT NULL DEFAULT FALSE`, `quiet_hours_json JSON NULL`
+- `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `UNIQUE(user_id, event_channel)`
+
+#### 80. `financial_alerts`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `alert_type VARCHAR(64) NOT NULL`, `severity ENUM('info','warning','critical') NOT NULL DEFAULT 'info'`
+- `title VARCHAR(180) NOT NULL`, `message TEXT NOT NULL`, `action_url VARCHAR(255) NULL`, `context_json JSON NULL`
+- `is_read BOOLEAN NOT NULL DEFAULT FALSE`, `read_at TIMESTAMP NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, is_read, created_at DESC)`
+
+#### 81. `automation_rules`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `name VARCHAR(150) NOT NULL`, `trigger_event VARCHAR(64) NOT NULL`, `conditions_json JSON NOT NULL`, `actions_json JSON NOT NULL`
+- `priority SMALLINT UNSIGNED NOT NULL DEFAULT 100`, `is_active BOOLEAN NOT NULL DEFAULT TRUE`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, is_active, trigger_event, priority)`
+
+#### 82. `automation_execution_logs`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `automation_rule_id BIGINT UNSIGNED NOT NULL` (`FK -> automation_rules.id ON DELETE CASCADE`)
+- `target_type VARCHAR(64) NOT NULL`, `target_id BIGINT UNSIGNED NOT NULL`, `outcome ENUM('matched','skipped','failed') NOT NULL`
+- `details_json JSON NULL`, `executed_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, automation_rule_id, executed_at DESC)`
+
+#### 83. `scheduled_report_subscriptions`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `saved_report_config_id BIGINT UNSIGNED NULL` (`FK -> saved_report_configs.id ON DELETE SET NULL`)
+- `report_type VARCHAR(64) NOT NULL`, `cadence ENUM('weekly','monthly','quarterly') NOT NULL`, `delivery_channel ENUM('in_app','email') NOT NULL DEFAULT 'email'`
+- `next_run_at TIMESTAMP NOT NULL`, `is_active BOOLEAN NOT NULL DEFAULT TRUE`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(is_active, next_run_at)`, `INDEX(user_id, is_active)`
+
+---
+
+### 4.6 Guardrailed AI & Financial Intelligence (`Module 16.2` — Phase 22)
+
+#### 84. `financial_insights`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `insight_type VARCHAR(64) NOT NULL`, `period_start DATE NULL`, `period_end DATE NULL`
+- `title VARCHAR(180) NOT NULL`, `summary TEXT NOT NULL`, `supporting_metrics_json JSON NOT NULL` *(Verified PHP decimal DTOs)*
+- `is_dismissed BOOLEAN NOT NULL DEFAULT FALSE`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, is_dismissed, created_at DESC)`
+
+#### 85. `ai_conversations`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `title VARCHAR(180) NOT NULL`, `context_scope VARCHAR(64) NOT NULL DEFAULT 'general'`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, updated_at DESC)`
+
+#### 86. `ai_messages`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `ai_conversation_id BIGINT UNSIGNED NOT NULL` (`FK -> ai_conversations.id ON DELETE CASCADE`)
+- `role ENUM('user','assistant','system') NOT NULL`, `content TEXT NOT NULL`, `redacted_context_json JSON NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(ai_conversation_id, created_at)`, `INDEX(user_id, created_at DESC)`
+
+#### 87. `ai_usage_logs`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `provider VARCHAR(64) NOT NULL`, `model_name VARCHAR(80) NOT NULL`, `prompt_tokens INT UNSIGNED NOT NULL DEFAULT 0`, `completion_tokens INT UNSIGNED NOT NULL DEFAULT 0`
+- `latency_ms INT UNSIGNED NOT NULL DEFAULT 0`, `status ENUM('success','rate_limited','error') NOT NULL`, `created_at TIMESTAMP NOT NULL`
+- **Indexes:** `INDEX(user_id, created_at DESC)`
+
+---
+
+### 4.7 Data Portability & Migration (`System B` — Phase 23)
+
+#### 88. `portability_exports`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `export_format ENUM('json_zip','csv_zip') NOT NULL DEFAULT 'json_zip'`, `include_documents BOOLEAN NOT NULL DEFAULT TRUE`
+- `status ENUM('queued','processing','completed','failed') NOT NULL DEFAULT 'queued'`, `storage_path VARCHAR(512) NULL`, `sha256_checksum CHAR(64) NULL`
+- `expires_at TIMESTAMP NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, created_at DESC)`
+
+#### 89. `migration_jobs`
+- `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`, `user_id BIGINT UNSIGNED NOT NULL` (`FK -> users.id ON DELETE CASCADE`)
+- `source_format VARCHAR(64) NOT NULL`, `storage_path VARCHAR(512) NOT NULL`, `status ENUM('uploaded','validated','processing','completed','failed','rolled_back') NOT NULL DEFAULT 'uploaded'`
+- `summary_json JSON NULL`, `error_report_json JSON NULL`, `created_at TIMESTAMP`, `updated_at TIMESTAMP`
+- **Indexes:** `INDEX(user_id, created_at DESC)`
+
+---
+
+## COMPLETE TABLE-OF-TABLES SUMMARY (89 TABLES)
+
+| Part | Implementation Phases | Modules / Systems | Table Count | Table Numbers |
+| :---: | :--- | :--- | :---: | :---: |
+| **Part 1** | Phases 05, 06, 07 | Reference, Identity (`M01`), Ledger (`Sys A/C`), Accounts (`M02`) | **19** | `#01` – `#19` |
+| **Part 2** | Phases 08–12 | Categories (`M04`), Transactions (`M03`), Income (`M05`), Expenses (`M06`), Budgets (`M07`) | **25** | `#20` – `#44` |
+| **Part 3** | Phases 13–16 | Liabilities & Gold Pawn (`M08`), Assets & Net Worth (`M09`), Calendar (`M10`), Goals (`M11`) | **19** | `#45` – `#63` |
+| **Part 4** | Phases 17–23 | Planning (`M12`), Activities/Vehicles (`M13`), Documents (`M15`), Reports (`M14`), Automation (`M16.1`), AI (`M16.2`), Portability (`Sys B`) | **26** | `#64` – `#89` |
+| **Total** | **Phases 05–23** | **All 16 Product Modules + All Cross-Cutting Persistence** | **89** | **`#01` – `#89`** |
