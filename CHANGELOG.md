@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Monetary Precision, Rounding & Multi-Currency FX Specification (`FIN-P01-S03`, 2026-12-10)
+- Created `docs/FINANCIAL_RULES.md` (Part 1: Sections 1–4) defining MySQL decimal storage standards (`DECIMAL(19,4)`, `DECIMAL(24,10)`, `DECIMAL(10,6)`), backend-only `bcmath` computation rules, canonical string-backed JSON monetary contract, strict input validation security rules, Commercial `HALF_UP` rounding, Largest Remainder Method split allocation, deterministic 6-step FX lookup fallback order (never defaulting to `1.0`), frozen historical FX snapshots, cross-currency transfer FX variance handling, base-currency change workflow, and 12 verified numerical test vectors (`TV-01`–`TV-12`).
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S03` complete and advancing Next Recommended Prompt to `FIN-P01-S04`).
+
 ### Added — Personas & Progressive Disclosure Matrix (`FIN-P01-S02`, 2026-12-10)
 - Created `docs/PROGRESSIVE_DISCLOSURE_MATRIX.md` defining 5 primary user personas (plus Future Household Collaborator architectural readiness), 9 Core User Questions mapping, non-destructive `experience_mode` (`essential`, `balanced`, `advanced`) rules, Data-Presence Visibility Rule, Privacy-Blur Toggle specification, summary-first Gig Worker entry law, and the complete 16-module progressive disclosure matrix.
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S02` complete and advancing Next Recommended Prompt to `FIN-P01-S03`).
