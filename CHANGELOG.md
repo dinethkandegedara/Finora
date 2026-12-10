@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Color, Typography & 15+1 Theme Design Tokens (`FIN-P03-S02`, 2026-12-10)
+- Appended Part 2 to `docs/DESIGN_SYSTEM.md` defining `--fin-*` CSS custom properties for Dashtreme Dark Glass (`theme1`–`theme15`) and High-Contrast Light Mode (`theme-light`) meeting WCAG 2.1 AA contrast, self-hosted `@fontsource/roboto` typography + mandatory `tabular-nums`, spacing/radii/z-index scales, and Tailwind `@layer` coexistence rules.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S03`).
+
 ### Added — Dashtreme UI Reference Audit & Asset Migration Plan (`FIN-P03-S01`, 2026-12-10)
 - Created `docs/DESIGN_SYSTEM.md` (Part 1) auditing all 9 HTML pages, MIT license (`Codervent`), layout geometry/breakpoints (`250px`/`60px`/`260px`/`24rem`), Keep/Refactor/Discard asset plan (eliminating legacy jQuery/Bootstrap 4/Chart.js v2 CVEs and external placeholder URLs), and Dashtreme-to-Vue 3 class mapping.
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S02`).

@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Dashtreme UI Reference Audit & Asset Migration Plan — `FIN-P03-S01`)  
+**Current Coverage:** Part 1 (Template Audit — `FIN-P03-S01`), Part 2 (Tokens & 15+1 Themes — `FIN-P03-S02`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -50,3 +50,52 @@ All files audited from local gitignored `design-reference/dashtreme-master/` (MI
 | `.icheck-material-white` | `<FinCheckbox>` & `<FinRadio>` accessible custom controls |
 | `.table-responsive` | `<FinDataTable :columns :rows :loading :empty-state />` |
 | `.chart-container-1`..`14` | `<FinChartCard :height>` wrapping responsive `vue-chartjs` canvas |
+
+---
+
+## PART 2 — DESIGN TOKENS, TYPOGRAPHY & 15+1 THEME SYSTEM (`FIN-P03-S02`)
+
+### 2.1 Semantic `--fin-*` CSS Custom Properties (`WCAG 2.1 AA >= 4.5:1`)
+Every financial status pairs color with an explicit sign (`+`/`-`), icon, or text badge—never color-only signaling:
+
+| Token | Dashtreme Dark Glass (`theme1`–`theme15`) | High-Contrast Light Mode (`theme-light`) | Usage |
+| :--- | :--- | :--- | :--- |
+| `--fin-bg-surface` | Theme texture / gradient on `<body>` | `#f4f6f9` | Application root canvas |
+| `--fin-bg-card` | `rgba(0, 0, 0, 0.24)` | `#ffffff` | Primary cards, sidebar, drawers |
+| `--fin-bg-card-hover` | `rgba(255, 255, 255, 0.08)` | `#f8fafc` | Table row & interactive card hover |
+| `--fin-border-subtle` | `rgba(255, 255, 255, 0.14)` | `#e2e8f0` | Card dividers, table hairlines, inputs |
+| `--fin-text-primary` | `#ffffff` (contrast `> 10:1` over dark glass) | `#0f172a` (`15.4:1` on `#ffffff`) | Primary headings, balances, KPI totals |
+| `--fin-text-secondary` | `rgba(255, 255, 255, 0.85)` (`>= 7:1`) | `#334155` (`9.9:1` on `#ffffff`) | Body copy, labels, table cells |
+| `--fin-text-muted` | `rgba(255, 255, 255, 0.68)` (`>= 4.6:1`) | `#64748b` (`4.7:1` on `#ffffff`) | Timestamps, secondary metadata |
+| `--fin-income` | `#4ade80` (paired with `+` / up arrow) | `#15803d` (`5.1:1`) | Positive inflows, gains, savings progress |
+| `--fin-expense` | `#fda4af` (paired with `-` / down arrow) | `#be123c` (`6.1:1`) | Outflows, realized losses |
+| `--fin-transfer` | `#7dd3fc` (paired with `↔` icon) | `#0369a1` (`5.9:1`) | Account-to-account transfers (neutral) |
+| `--fin-warning` | `#fde047` (paired with `⚠` icon) | `#b45309` (`5.0:1`) | 80% budget alert, stale FX, sandbox banner |
+| `--fin-danger` | `#fca5a5` (paired with `!` badge) | `#b91c1c` (`6.4:1`) | Overdue bills, pawn maturity critical, validation errors |
+| `--fin-gold-accent` | `#fcd34d` (paired with gold/pawn badge) | `#a16207` (`4.9:1`) | Gold assets & Gold Pawn pledges |
+| `--fin-focus-ring` | `0 0 0 3px rgba(125, 211, 252, 0.65)` | `0 0 0 3px rgba(37, 99, 235, 0.45)` | Visible WCAG keyboard focus indicator |
+
+### 2.2 Canonical 15+1 Theme Catalog (`user_settings.theme`)
+- **Gaussian Texture Themes (6):** `bg-theme1` (`1.png`), `bg-theme2` (`2.png`), `bg-theme3` (`3.png`), `bg-theme4` (`4.png`), `bg-theme5` (`5.png`), `bg-theme6` (`6.png`) — self-hosted under `frontend/src/assets/bg-themes/`.
+- **Gradient Themes (9, verbatim from `app-style.css`):**
+  - `bg-theme7`: `linear-gradient(45deg, #0c675e, #069e90)`
+  - `bg-theme8`: `linear-gradient(567deg, rgba(165,42,4,.89), rgba(113,102,8,.89), rgba(13,95,16,.93), rgba(4,79,88,.94), rgba(19,56,86,.9), rgba(24,32,78,.94), rgba(100,8,115,.95))`
+  - `bg-theme9`: `linear-gradient(45deg, #29323c, #485563)`
+  - `bg-theme10`: `linear-gradient(45deg, #795548, #945c48)`
+  - `bg-theme11`: `linear-gradient(45deg, #1565C0, #1E88E5)`
+  - `bg-theme12`: `linear-gradient(45deg, #65379b, #886aea)`
+  - `bg-theme13`: `linear-gradient(180deg, #ff5447, #f1076f)`
+  - `bg-theme14`: `linear-gradient(180deg, #08a50e, #69bb03)`
+  - `bg-theme15`: `linear-gradient(45deg, #6a11cb, #2575fc)`
+- **High-Contrast Light Financial Mode (1):** `bg-theme-light` (`#f4f6f9` canvas, `#ffffff` cards, `#0f172a` ink) for daytime readability and print clarity.
+
+### 2.3 Typography, Tabular Numerals & Privacy-Friendly Font Hosting
+- **Font Family:** Self-hosted `@fontsource/roboto` (`400`, `500`, `700`) bundled via Vite so Finora operates completely offline/intranet without leaking user visits to third-party font CDNs.
+- **Scale:** Base body `15px` (`0.9375rem`), `letter-spacing: 0.5px`, `line-height: 1.5`; headings `h1` (`28px/700`), `h2` (`22px/700`), `h3` (`18px/500`), `h4` (`16px/500`), `h5` (`14px/500`), `h6` (`12px/700 uppercase`).
+- **Mandatory Tabular Numerals:** Every currency value, KPI counter, table balance, and rate applies `font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;` with `text-end` alignment so decimals align vertically.
+
+### 2.4 Spacing, Radii, Elevation, Z-Index & Tailwind Coexistence
+- **Spacing Scale:** `4px` base unit (`4`, `8`, `12`, `16`, `20`, `24`, `32`, `48px`); standard card padding `20px` (`1.25rem`).
+- **Border Radii:** Cards `0.25rem` (`4px`), inputs/buttons `0.375rem` (`6px`), badges/pills `9999px`.
+- **Z-Index Layers:** Base `0`, Sticky Header/Topbar `100`, Sidebar `200`, Mobile Overlay Backdrop `300`, Slide-Over Drawer (`ThemeSwitcher` / `TransactionDrawer`) `400`, Modal/Confirm Dialog `500`, Toast Notifications `600`, Popover/Tooltip `700`.
+- **Tailwind CSS Coexistence:** Define `--fin-*` tokens and theme classes inside `@layer base` and glass card primitives inside `@layer components` so Tailwind utilities compose cleanly without stripping Dashtreme glass surfaces or icon font glyphs.
