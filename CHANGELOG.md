@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Master QA & Financial Verification Strategy (`FIN-P01-S09`, 2026-12-10)
+- Created `docs/TESTING_STRATEGY.md` establishing Finora's 5-layer test pyramid (Pure Financial Math Unit, Ledger/Concurrency Integration, API Feature & Cross-Tenant Security, Vitest Frontend Component, Playwright E2E), dedicated MySQL `finora_testing` policy (no SQLite), exact decimal string equality law, reusable financial invariant helpers (`assertLedgerBalanced`, `assertAccountMatchesLedger`, `assertScenarioZeroLedgerMutation`), 5-point Cross-Tenant IDOR Security Checklist, Pint/Larastan Level 6+/`vue-tsc`/ESLint static gates, and full `FINANCIAL_RULES.md` coverage cross-check.
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S09` complete and advancing Next Recommended Prompt to `FIN-P01-S10`).
+
 ### Added — Internationalization, Regional Financial Year & Non-Hardcoding Rules (`FIN-P01-S08`, 2026-12-10)
 - Created `docs/LOCALIZATION_SPEC.md` defining ISO-4217 / ISO-3166-1 / BCP-47 / IANA timezone standards, strict allow-list validation, zero hardcoded country financial rules (Principle #9), configurable Financial Year & Q1–Q4 resolution algorithm, UTC timestamp vs. timezone-independent `DATE` storage law, Feb 29 leap-year recurrence clamping, `Intl.NumberFormat` currency formatting, RTL CSS logical property guidelines, and 6 boundary test cases (`LOC-01`–`LOC-06`).
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S08` complete and advancing Next Recommended Prompt to `FIN-P01-S09`).

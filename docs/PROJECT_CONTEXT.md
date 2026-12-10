@@ -94,11 +94,11 @@ Finora/
 | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | 5 primary personas, user journeys, privacy-blur rules & 16-module disclosure matrix |
 | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | Complete precision, FX, ledger, loan/pawn, net worth, cost-center & temporal immutability rules (Parts 1–5) |
 | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | ISO standards, configurable Financial Year, UTC vs DATE laws, i18n & RTL readiness |
+| [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md) | 5-layer test pyramid, MySQL `finora_testing` policy, exact decimal assertions & IDOR checklist |
 | [`docs/IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) | Live progress tracker, blockers, test status, and next recommended prompt |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Unreleased and released change history |
 
-### Planned Living Specifications (Created in Phases 01–03)
-- `docs/TESTING_STRATEGY.md` (`FIN-P01-S08`)
+### Planned Living Specifications (Created in Phases 02–03)
 - `docs/ARCHITECTURE.md` (`FIN-P02-S01`)
 - `docs/DATABASE_SCHEMA.md` (`FIN-P02-S02` – `FIN-P02-S05`)
 - `docs/API_SPECIFICATION.md` (`FIN-P02-S06`)
@@ -114,10 +114,10 @@ Every fresh execution session **must** check `git status`, inspect [`docs/IMPLEM
 | :--- | :--- |
 | **Governance / Requirements** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. [`docs/IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) → 3. [`docs/DECISION_LOG.md`](DECISION_LOG.md) → 4. Relevant `FINORA_*.md` baseline doc |
 | **Schema / Migrations** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. [`docs/DECISION_LOG.md`](DECISION_LOG.md) → 3. `docs/DATABASE_SCHEMA.md` (once created) → 4. [`FINORA_FINANCIAL_DOMAIN_MODEL.md`](../FINORA_FINANCIAL_DOMAIN_MODEL.md) → 5. [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) |
-| **Backend Service / API** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. `docs/ARCHITECTURE.md` → 3. `docs/API_SPECIFICATION.md` → 4. `docs/DATABASE_SCHEMA.md` → 5. [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) → 6. `docs/TESTING_STRATEGY.md` |
-| **Financial Calculation** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) → 3. [`FINORA_FINANCIAL_DOMAIN_MODEL.md`](../FINORA_FINANCIAL_DOMAIN_MODEL.md) → 4. [`FINORA_PROJECT_GLOSSARY.md`](../FINORA_PROJECT_GLOSSARY.md) → 5. `docs/TESTING_STRATEGY.md` |
+| **Backend Service / API** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. `docs/ARCHITECTURE.md` → 3. `docs/API_SPECIFICATION.md` → 4. `docs/DATABASE_SCHEMA.md` → 5. [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) → 6. [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md) |
+| **Financial Calculation** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) → 3. [`FINORA_FINANCIAL_DOMAIN_MODEL.md`](../FINORA_FINANCIAL_DOMAIN_MODEL.md) → 4. [`FINORA_PROJECT_GLOSSARY.md`](../FINORA_PROJECT_GLOSSARY.md) → 5. [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md) |
 | **Frontend UI / UX** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. `docs/DESIGN_SYSTEM.md` → 3. [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) → 4. `docs/API_SPECIFICATION.md` → 5. Local `design-reference/dashtreme-master/` (read-only visual reference) |
-| **Security / Auth / Ops** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. [`docs/DECISION_LOG.md`](DECISION_LOG.md) → 3. [`FINORA_TECHNICAL_REQUIREMENTS.md`](../FINORA_TECHNICAL_REQUIREMENTS.md) → 4. `docs/ARCHITECTURE.md` → 5. `docs/TESTING_STRATEGY.md` |
+| **Security / Auth / Ops** | 1. [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) → 2. [`docs/DECISION_LOG.md`](DECISION_LOG.md) → 3. [`FINORA_TECHNICAL_REQUIREMENTS.md`](../FINORA_TECHNICAL_REQUIREMENTS.md) → 4. `docs/ARCHITECTURE.md` → 5. [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md) |
 
 ---
 
