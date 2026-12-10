@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-10  
-**Current Project Stage:** Phase 02 In Progress — Complete 89-Table MySQL Schema Blueprint Authored  
-**Next Recommended Prompt:** `FIN-P02-S08`  
+**Current Project Stage:** Phase 02 In Progress — Versioned `/api/v1` Specification Authored  
+**Next Recommended Prompt:** `FIN-P02-S09`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 1 (`PHASE 01` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 17 |
-| **Pending Mini-Steps** | 242 |
+| **Completed Mini-Steps** | 18 |
+| **Pending Mini-Steps** | 241 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Complete 89-table `docs/DATABASE_SCHEMA.md` authored — zero floats, full tenant indexing |
-| **Next Recommended Prompt** | `FIN-P02-S08` — Define Versioned REST API `/api/v1` Conventions, Envelopes, Pagination & Idempotency (`docs/API_SPECIFICATION.md`) |
+| **Current Test Status** | Complete 89-table schema & 16-module `/api/v1` specification verified |
+| **Next Recommended Prompt** | `FIN-P02-S09` — Define Security, Tenant Isolation, Concurrency Locking & Audit Architecture |
 
 ---
 
@@ -27,7 +27,7 @@
 | Phase | Title | Step Range | Total Steps | Completed | Status |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | **01** | Product Requirements, Domain Scope & Context Governance | `FIN-P01-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 7 | In Progress (`Next: FIN-P02-S08`) |
+| **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 8 | In Progress (`Next: FIN-P02-S09`) |
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 0 | Pending |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 0 | Pending |
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 0 | Pending |
@@ -75,12 +75,13 @@
 | `FIN-P02-S05` | 02 | Design Categories, Transactions, Income, Expenses & Budgets Schema Blueprint (`docs/DATABASE_SCHEMA.md` Part 2) | 2026-12-10 | Passed (25 tables specified; 44 cumulative; FKs & high-volume indexes verified) |
 | `FIN-P02-S06` | 02 | Design Liabilities, Gold Pawn, Assets, Calendar & Goals Schema Blueprint (`docs/DATABASE_SCHEMA.md` Part 3) | 2026-12-10 | Passed (19 tables specified; 63 cumulative; PII flags & nullable cross-links verified) |
 | `FIN-P02-S07` | 02 | Design Planning, Cost Centers/Vehicles, Documents, Automation & AI Schema Blueprint (`docs/DATABASE_SCHEMA.md` Part 4) | 2026-12-10 | Passed (26 tables specified; all 89 tables complete + Table-of-Tables summary) |
+| `FIN-P02-S08` | 02 | Define Versioned REST API `/api/v1` Conventions, Envelopes, Pagination & Idempotency (`docs/API_SPECIFICATION.md`) | 2026-12-10 | Passed (Envelopes, `Idempotency-Key`, 14 error codes, rate limits & 16-module routes verified) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `242` (`FIN-P02-S08` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `241` (`FIN-P02-S09` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---

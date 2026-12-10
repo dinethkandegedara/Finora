@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Versioned `/api/v1` REST API Specification (`FIN-P02-S08`, 2026-12-10)
+- Created `docs/API_SPECIFICATION.md` defining `/api/v1` envelopes (single, paginated/cursor, `202 Accepted` async jobs, structured error), decimal-string monetary transport, `Idempotency-Key` 24h replay/conflict contract, 14 canonical domain error codes, rate-limiting tiers, and complete 16-module route prefix catalog.
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S09`).
+
 ### Added — Planning, Vehicles, Documents, Automation, AI & Portability Schema (`FIN-P02-S07`, 2026-12-10)
 - Appended Part 4 (26 tables, #64–#89) and Complete Table-of-Tables Summary to `docs/DATABASE_SCHEMA.md` covering isolated What-If Scenarios, Income Activities & full Vehicle Maintenance/Service/Component rules, Private Documents Vault + polymorphic attachments + access logs, Saved Reports/Exports, Notifications/Automation, Guardrailed AI, and Data Portability (`89` total normalized MySQL 8.0 tables).
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S08`).
