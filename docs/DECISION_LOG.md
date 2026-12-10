@@ -117,3 +117,87 @@ If any future mini-step discovers a contradiction between an **`Accepted`** ADR 
   - Guarantees an auditable, human-reviewed Git history with zero accidental leakage of private prompts, third-party template assets, or environment secrets.
   - Requires every mini-step prompt and session to respect the manual checkpoint pause before advancing to the next prompt ID.
 - **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-006 — Decimal Arithmetic via `brick/money`, `brick/math`, and `ext-bcmath`
+- **ID:** `ADR-006`
+- **Title:** Decimal Arithmetic via `brick/money`, `brick/math`, and `ext-bcmath`
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Native IEEE-754 PHP `float` introduces binary rounding errors (e.g., `0.1 + 0.2 !== 0.3`) that violate Product Principles #1, #10, and #12. Finora requires deterministic arbitrary-precision decimal arithmetic across 0-, 2-, 3-, and 8-decimal currencies, Largest Remainder splits, and 9 loan/gold-pawn interest strategies.
+- **Decision:** Standardize all backend monetary, FX, interest, and valuation arithmetic on PHP 8.3 `ext-bcmath` wrapped cleanly by `brick/math` / `brick/money` and `App\Shared\ValueObjects\Money` / `MoneyMathService` at internal working scale `10` with single-step Commercial `HALF_UP` rounding. Native PHP `float` is banned on monetary fields and enforced via Larastan Level 6+ and Pest unit tests.
+- **Consequences:**
+  - Guarantees 100% deterministic, reproducible decimal outputs matching all 29 worked test vectors in [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md).
+  - Pure calculation services remain completely free of database or Redis side effects for fast zero-DB Pest unit tests.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-007 — MySQL 8.0 InnoDB Strict Mode & UTC Timestamps vs. SQL `DATE`
+- **ID:** `ADR-007`
+- **Title:** MySQL 8.0 InnoDB Strict Mode & UTC Timestamps vs. SQL `DATE`
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Silent column truncation, invalid zero dates (`0000-00-00`), and UTC-offset ±1 day shifts on financial dates cause severe accounting corruption.
+- **Decision:** Enforce MySQL 8.0+ `InnoDB`, `utf8mb4` / `utf8mb4_0900_ai_ci`, and strict SQL mode (`STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION,NO_ZERO_DATE`) across local, testing (`finora_testing`), and production databases. Store all system/audit timestamps in `UTC` (`TIMESTAMP`/`DATETIME`) and all business calendar dates (`transaction_date`, `due_date`, `valuation_date`, `pawn_date`, `maturity_date`) as timezone-independent SQL `DATE`.
+- **Consequences:**
+  - Eliminates silent numeric truncation and ±1 day timezone shift bugs ([`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md)).
+  - Guarantees test parity by running Pest suites against MySQL `finora_testing` rather than SQLite.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-008 — Laravel Sanctum SPA Cookie Authentication & Future Mobile Tokens
+- **ID:** `ADR-008`
+- **Title:** Laravel Sanctum SPA Cookie Authentication & Future Mobile Tokens
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Finora is web-first (Vue 3 SPA) with planned future native mobile clients. Storing raw JWTs in browser `localStorage` exposes sessions to XSS exfiltration.
+- **Decision:** Use **Laravel Sanctum** in stateful SPA cookie mode for the Vue 3 web app (`/sanctum/csrf-cookie` + CSRF protection, `HttpOnly`, `Secure` in production, `SameSite=Lax` session cookies) while supporting scoped Sanctum Personal Access Tokens (Bearer) for future native mobile clients. All external AI/FX outbound HTTP gateways require strict TLS 1.2+.
+- **Consequences:**
+  - Prevents JavaScript token theft via XSS while enabling instant server-side session revocation (`user_sessions`).
+  - Cleanly supports future native mobile apps without introducing OAuth2 server complexity in v1.0.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-009 — Dedicated Redis Queue Lanes with Exponential Backoff & Dead-Letter Handling
+- **ID:** `ADR-009`
+- **Title:** Dedicated Redis Queue Lanes with Exponential Backoff & Dead-Letter Handling
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Heavy CSV imports, PDF exports, and AI narrative calls must never starve time-sensitive ledger reconciliation snapshots, due-date alerts, or authentication emails.
+- **Decision:** Partition Redis queues into 6 prioritized lanes: `critical-ledger`, `notifications`, `imports`, `exports`, `ai`, and `default`. All financial-triggered jobs dispatch via `->afterCommit()`, implement exponential backoff (`[10, 60, 300]` seconds), enforce idempotent retry safety, and route exhausted failures to MySQL `failed_jobs` dead-letter storage with structured alerting.
+- **Consequences:**
+  - Isolates heavy batch workloads from interactive financial operations and reminders.
+  - Prevents ghost notifications or duplicate exports when a parent MySQL transaction rolls back.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-010 — Tenant-Namespaced Read-Model Caching & Deterministic Ledger Invalidation
+- **ID:** `ADR-010`
+- **Title:** Tenant-Namespaced Read-Model Caching & Deterministic Ledger Invalidation
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Dashboard KPIs, Net Worth summaries, and monthly category rollups are read-heavy, while stale or cross-tenant cached financial balances are unacceptable.
+- **Decision:** Namespace all user read-model cache keys strictly as `finora:u:{user_id}:{domain}:v{ledger_version}:{hash}`. Incrementing `finora:u:{user_id}:ledger_version` in an `afterCommit()` listener deterministically invalidates every stale summary for that user in $O(1)$ time. Cache misses or Redis unavailability on read-only dashboard caches MUST degrade gracefully to direct MySQL queries without failing user requests.
+- **Consequences:**
+  - Guarantees zero cross-tenant cache leakage and immediate post-commit balance freshness.
+  - Keeps Redis optional for read availability while delivering sub-50ms warm dashboard latency.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-011 — Private Non-Public File Storage with Magic-Byte Verification & Policy Streaming
+- **ID:** `ADR-011`
+- **Title:** Private Non-Public File Storage with Magic-Byte Verification & Policy Streaming
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Receipts, bank statements, loan agreements, gold pawn tickets, and tax documents contain highly sensitive PII and financial proof. Exposing them under `public/storage` allows unauthenticated URL guessing.
+- **Decision:** Store all user documents and generated export archives exclusively on `Storage::disk('private')` (outside webroot) using randomized UUID filenames (`storage_path`), verifying true MIME type via magic-byte inspection (`finfo`), recording `sha256_checksum` for deduplication, and serving downloads exclusively through policy-authorized Laravel streaming controllers (`X-Content-Type-Options: nosniff`, `Content-Disposition`) logged in `document_access_logs`.
+- **Consequences:**
+  - Eliminates direct-URL leaks and spoofed-extension uploads.
+  - Creates a complete audit trail of every sensitive financial document preview and download.
+- **Supersedes / Superseded-by:** `None`

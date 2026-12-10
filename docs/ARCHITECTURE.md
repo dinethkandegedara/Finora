@@ -1,7 +1,7 @@
 # FINORA — SYSTEM ARCHITECTURE & MODULAR MONOLITH SPECIFICATION
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Modular Monolith Domain Boundaries — `FIN-P02-S01`)  
+**Current Coverage:** Part 1 (Domain Boundaries — `FIN-P02-S01`), Part 2 (Backend Runtime, Queues & Caching — `FIN-P02-S02`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`FINORA_TECHNICAL_REQUIREMENTS.md`](../FINORA_TECHNICAL_REQUIREMENTS.md)
 
 ---
@@ -109,3 +109,28 @@ Every HTTP controller under `App\Domains\*\Http\Controllers` MUST follow a unifo
 1. Validate input exclusively via a dedicated `FormRequest` (never `$request->all()`).
 2. Enforce authorization via Laravel Policies (`$this->authorize(...)`).
 3. Delegate business logic to a domain `Action` / `Service` and format output through `ApiResponder` + a domain `JsonResource`.
+
+---
+
+## 4. Backend Runtime, Redis Queue Topology & Caching Architecture (Part 2)
+
+Governed by [`ADR-006`](DECISION_LOG.md#adr-006--decimal-arithmetic-via-brickmoney-brickmath-and-ext-bcmath) through [`ADR-011`](DECISION_LOG.md#adr-011--private-non-public-file-storage-with-magic-byte-verification--policy-streaming).
+
+### 4.1 Redis Queue Lanes & Retry Policy
+| Queue Lane | Priority | Workloads | Max Tries / Backoff |
+| :--- | :---: | :--- | :--- |
+| `critical-ledger` | 1 (Highest) | Post-commit balance snapshot updates, closed budget period recalculation | `3` / `[10s, 30s, 60s]` |
+| `notifications` | 2 | Due-date reminders, pawn maturity alerts, auth & digest emails | `3` / `[15s, 60s, 300s]` |
+| `imports` | 3 | Large CSV transaction ingestion & duplicate fingerprinting | `2` / `[30s, 120s]` |
+| `exports` | 4 | PDF/CSV financial statement generation & full ZIP portability archives | `2` / `[30s, 120s]` |
+| `ai` | 5 | Non-authoritative AI insight generation & narrative summaries | `2` / `[15s, 60s]` |
+| `default` | 6 | Cleanup jobs, stale idempotency pruning, housekeeping | `3` / `[30s, 120s, 300s]` |
+
+### 4.2 Tenant-Scoped Cache Keys & Graceful Fallback
+- **Key Namespace:** `finora:u:{user_id}:{domain}:v{ledger_version}:{params_hash}` (e.g., `finora:u:42:networth:v17:2026-12`).
+- **Invalidation Trigger:** Every committed `LedgerPostingService` write dispatches `LedgerCommittedEvent` (`afterCommit()`), incrementing `finora:u:{user_id}:ledger_version` atomically so all stale dashboard/report caches expire in $O(1)$ without wildcard `KEYS` scans.
+- **Graceful Degradation:** Read-model cache wrappers catch Redis connection exceptions, log a structured warning, and fall back transparently to direct MySQL queries.
+
+### 4.3 Distributed Ledger Lock Naming & Budgets
+- **Lock Key:** `finora:lock:ledger:u:{user_id}` (TTL `10s`, wait timeout `5s`), complementing MySQL InnoDB `SELECT ... FOR UPDATE` row locks on involved `financial_accounts` (always sorted `ORDER BY id ASC` to prevent deadlocks).
+- **Transport & Cookie Security:** Stateful SPA routes enforce CSRF verification and `HttpOnly`, `SameSite=Lax`, `Secure` (production) cookies; outbound FX and AI HTTP clients enforce TLS 1.2+ with strict timeouts.

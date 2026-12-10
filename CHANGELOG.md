@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Backend Stack, Decimal Math, Queue & Storage ADRs (`FIN-P02-S02`, 2026-12-10)
+- Appended `ADR-006` through `ADR-011` (`Accepted`) to `docs/DECISION_LOG.md` locking `brick/money` + `ext-bcmath`, MySQL 8.0 strict mode, Sanctum SPA cookie + mobile token auth, 6 Redis queue lanes, tenant-namespaced versioned caching, and private non-public document storage.
+- Appended Part 2 (Section 4) to `docs/ARCHITECTURE.md` detailing queue lanes, `finora:u:{user_id}:...` cache invalidation, and `finora:lock:ledger:u:{user_id}` lock budgets.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S03`).
+
 ### Added — Modular Monolith Domain Boundaries (`FIN-P02-S01`, 2026-12-10)
 - Created `docs/ARCHITECTURE.md` (Part 1) defining the canonical monorepo directory tree, 20 backend `App\Domains\*` namespaces mapping all 16 modules and 12 cross-cutting systems, `App\Shared\` primitives, strict inter-domain dependency matrix (read-only `Planning` & `Intelligence`), synchronous ACID vs. `afterCommit()` rules, and mandatory 3-step controller security pipeline.
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S02`).
