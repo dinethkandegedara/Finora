@@ -17,7 +17,7 @@ test('api v1 success response includes success true, meta.request_id and X-Reque
         ->assertJsonPath('data.status', 'ok')
         ->assertJsonStructure([
             'success',
-            'data' => ['status', 'app', 'timezone', 'timestamp_utc'],
+            'data' => ['status', 'checks' => ['database', 'storage'], 'version', 'timezone', 'timestamp_utc'],
             'meta' => ['request_id'],
         ]);
 

@@ -132,3 +132,19 @@ All financial `POST` mutation endpoints (transactions, transfers, loan/pawn repa
 | **15. Documents Vault** | `/api/v1/documents`, `/api/v1/documents/{id}/{download,attachments}` | Private uploads, polymorphic attach/detach, policy-authorized streaming |
 | **16. Automation & AI** | `/api/v1/alerts`, `/api/v1/notification-preferences`, `/api/v1/automation-rules`, `/api/v1/ai/{insights,conversations}` | Alerts, IF/THEN rules, scheduled digests, guardrailed read-only AI |
 | **System B & F (Portability/Ops)** | `/api/v1/portability/{exports,migrations}`, `/api/v1/health` | Full JSON/ZIP archive export, multi-entity import, liveness/readiness probes |
+
+### 6.1 Public Readiness Probe (`GET /api/v1/health`)
+Unauthenticated readiness endpoint returning `200 OK` (or `503 Service Unavailable` if any critical dependency is degraded), strictly omitting hostnames, credentials, PHP version, and internal paths:
+```json
+{
+  "success": true,
+  "data": {
+    "status": "ok",
+    "checks": { "database": "up", "storage": "up" },
+    "version": "1.0.0-dev",
+    "timezone": "UTC",
+    "timestamp_utc": "2026-12-10T06:12:00+00:00"
+  },
+  "meta": { "request_id": "..." }
+}
+```

@@ -16,10 +16,13 @@ class HealthCheckTest extends TestCase
         $response = $this->getJson('/api/v1/health');
 
         $response->assertOk()
+            ->assertJsonPath('success', true)
             ->assertJsonPath('data.status', 'ok')
             ->assertJsonPath('data.timezone', 'UTC')
             ->assertJsonStructure([
-                'data' => ['status', 'app', 'timezone', 'timestamp_utc'],
+                'success',
+                'data' => ['status', 'checks' => ['database', 'storage'], 'version', 'timezone', 'timestamp_utc'],
+                'meta' => ['request_id'],
             ]);
     }
 }

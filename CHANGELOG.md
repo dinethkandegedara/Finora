@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Private Storage, Queue Lanes, Distributed Locks & Health Endpoint (`FIN-P04-S05`, 2026-12-10)
+- Configured 6 named queue lanes (`critical-ledger`, `notifications`, `imports`, `exports`, `ai`, `default`) with `after_commit => true` and MySQL `job_batches`/`failed_jobs` defaults in `backend/config/queue.php`, plus `backend/storage/app/private/.gitkeep`.
+- Created `App\Shared\Services\DistributedLockService` (`finora:lock:` prefix + `ledgerKeyForUser` helper) and `App\Shared\Http\Controllers\HealthController` (`GET /api/v1/health` checking DB + private storage without leaking sensitive internals, returning `200` or `503`).
+- Added `HealthEndpointTest.php` and `DistributedLockServiceTest.php` (`composer quality`: Pint pass, Larastan L6 0 errors, 16/16 Pest tests / 103 assertions); documented `/api/v1/health` in `docs/API_SPECIFICATION.md` and updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S06`).
+
 ### Added — Base `/api/v1` Envelopes, RequestId Middleware & Exception Handler (`FIN-P04-S04`, 2026-12-10)
 - Created `App\Shared\Enums\ErrorCode` (18 canonical domain & HTTP error codes), `App\Shared\Exceptions\FinoraDomainException`, `App\Shared\Http\Middleware\AttachRequestId` (strict header sanitization preventing log injection + `Log::withContext`), and `App\Shared\Http\ApiResponder` (`ok`, `created`, `accepted`, `paginated`, `error`).
 - Wired `AttachRequestId` globally to `api` middleware and registered structured JSON renderers in `backend/bootstrap/app.php` for `FinoraDomainException`, `ValidationException` (`422`), `AuthenticationException` (`401`), `AuthorizationException` (`403`), `ModelNotFoundException`/`NotFoundHttpException` (`404`), `ThrottleRequestsException` (`429`), and sanitized fallback `500` when `APP_DEBUG=false`.
