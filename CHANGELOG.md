@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Identity, Ledger & Financial Accounts MySQL Blueprint (`FIN-P02-S04`, 2026-12-10)
+- Created `docs/DATABASE_SCHEMA.md` (Part 1) specifying 19 MySQL 8.0 `InnoDB` tables across Reference/Identity, Multi-Currency/Ledger, and Financial Accounts with strict `DECIMAL(19,4)`/`DECIMAL(24,10)` types, check constraints, `ON DELETE RESTRICT` financial history protection, and tenant-leading composite indexes.
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S05`).
+
 ### Added — Vue 3 + TypeScript SPA Architecture ADRs (`FIN-P02-S03`, 2026-12-10)
 - Appended `ADR-012` through `ADR-016` (`Accepted`) to `docs/DECISION_LOG.md` locking `<script setup lang="ts">` + strict `DecimalString` typing, Pinia store topology, Vue Router 4 guards + lazy chunks, typed Axios `/api/v1` client with Sanctum CSRF & automatic `Idempotency-Key`, and pure Vue 3 Dashtreme adaptation without jQuery (`vue-chartjs`, `@fullcalendar/vue3`, zero `v-html`).
 - Appended Part 3 (Section 5) to `docs/ARCHITECTURE.md` documenting `frontend/src/` structure, theme/privacy-blur sync, and interceptor contracts.

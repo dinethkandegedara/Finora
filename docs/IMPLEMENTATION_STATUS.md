@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-10  
-**Current Project Stage:** Phase 02 In Progress — Vue 3 + TypeScript SPA Architecture Locked  
-**Next Recommended Prompt:** `FIN-P02-S04`  
+**Current Project Stage:** Phase 02 In Progress — Core Identity, Ledger & Accounts Schema Designed  
+**Next Recommended Prompt:** `FIN-P02-S05`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 1 (`PHASE 01` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 13 |
-| **Pending Mini-Steps** | 246 |
+| **Completed Mini-Steps** | 14 |
+| **Pending Mini-Steps** | 245 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Phase 01 signed off; `ADR-001`–`ADR-016` & backend/frontend architecture specs verified |
-| **Next Recommended Prompt** | `FIN-P02-S04` — Design Core Identity, Currency, Ledger & Account MySQL Schema Blueprint (`docs/DATABASE_SCHEMA.md` Part 1) |
+| **Current Test Status** | `docs/DATABASE_SCHEMA.md` Part 1 (19 tables) audited — zero floats, full `ON DELETE RESTRICT` |
+| **Next Recommended Prompt** | `FIN-P02-S05` — Design Categories, Transactions, Income, Expenses & Budgets Schema Blueprint (Part 2) |
 
 ---
 
@@ -27,7 +27,7 @@
 | Phase | Title | Step Range | Total Steps | Completed | Status |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | **01** | Product Requirements, Domain Scope & Context Governance | `FIN-P01-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 3 | In Progress (`Next: FIN-P02-S04`) |
+| **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 4 | In Progress (`Next: FIN-P02-S05`) |
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 0 | Pending |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 0 | Pending |
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 0 | Pending |
@@ -71,12 +71,13 @@
 | `FIN-P02-S01` | 02 | Define Modular Monolith Domain Boundaries & Directory Architecture (`docs/ARCHITECTURE.md` Part 1) | 2026-12-10 | Passed (20 domain namespaces mapped to all 16 modules & 12 systems) |
 | `FIN-P02-S02` | 02 | Lock Backend Stack, Decimal Math Strategy, Queue Topology & Caching ADRs | 2026-12-10 | Passed (`ADR-006`–`ADR-011` locked; queue lanes & lock/cache namespaces verified) |
 | `FIN-P02-S03` | 02 | Lock Vue 3 + TypeScript SPA Architecture, Pinia Store Topology & Router Guard ADRs | 2026-12-10 | Passed (`ADR-012`–`ADR-016` locked; `DecimalString` & Axios contracts verified) |
+| `FIN-P02-S04` | 02 | Design Core Identity, Currency, Ledger & Account MySQL Schema Blueprint (`docs/DATABASE_SCHEMA.md` Part 1) | 2026-12-10 | Passed (19 tables specified, zero floats, `ON DELETE RESTRICT` & tenant indexes verified) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `246` (`FIN-P02-S04` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `245` (`FIN-P02-S05` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
