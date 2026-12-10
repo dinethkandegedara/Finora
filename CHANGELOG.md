@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Completed — PHASE 01 Sign-Off & Consistency Audit (`FIN-P01-S10`, 2026-12-10)
+- Completed formal cross-document consistency audit across all 16 root and `docs/` Markdown files (`110/110` relative links valid, `0` broken; `29` verified financial math test vectors `TV-01`–`TV-29`; `18` balanced double-entry event templates; `6` negative temporal/isolation scenarios `NT-01`–`NT-06`; `6` localization boundary cases `LOC-01`–`LOC-06`; `5` baseline ADRs `ADR-001`–`ADR-005`).
+- Resolved `Budget Rollover` enum alignment in `FINORA_PROJECT_GLOSSARY.md` (`reset`, `carry_surplus`, `carry_deficit_and_surplus`, `sweep_surplus_to_goal`) to match `FINORA_MASTER_MODULES.md`, `docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`, and `docs/FINANCIAL_RULES.md`.
+- Signed off **PHASE 01 (`10 / 10` steps complete)** in `docs/IMPLEMENTATION_STATUS.md` and advanced Next Recommended Prompt to `FIN-P02-S01`.
+
 ### Added — Master QA & Financial Verification Strategy (`FIN-P01-S09`, 2026-12-10)
 - Created `docs/TESTING_STRATEGY.md` establishing Finora's 5-layer test pyramid (Pure Financial Math Unit, Ledger/Concurrency Integration, API Feature & Cross-Tenant Security, Vitest Frontend Component, Playwright E2E), dedicated MySQL `finora_testing` policy (no SQLite), exact decimal string equality law, reusable financial invariant helpers (`assertLedgerBalanced`, `assertAccountMatchesLedger`, `assertScenarioZeroLedgerMutation`), 5-point Cross-Tenant IDOR Security Checklist, Pint/Larastan Level 6+/`vue-tsc`/ESLint static gates, and full `FINANCIAL_RULES.md` coverage cross-check.
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S09` complete and advancing Next Recommended Prompt to `FIN-P01-S10`).

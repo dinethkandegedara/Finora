@@ -51,7 +51,7 @@ This glossary establishes **one canonical ubiquitous language** across database 
 | **Income Deduction (`income_deductions`)** | Withholdings subtracted from Gross Income prior to deposit (taxes, EPF/ETF/401k, health insurance, platform fees), explicitly recorded so `Gross - Deductions = Net Deposited`. |
 | **Zero-Based Budgeting (ZBB)** | A budgeting methodology where every unit of expected/available period income is explicitly assigned across expense categories, debt payments, and savings goals (`Unassigned = 0`). |
 | **Envelope Budgeting** | Virtual earmarking of available liquid funds into category spending buckets (`budget_envelopes`) with configurable period rollover, strictly decoupled from physical bank balances. |
-| **Budget Rollover** | The rule governing how unspent (or overspent) category budget variance at period close carries forward into the next budget period (`none`, `carry_positive`, `carry_both`, `sweep_to_savings`). |
+| **Budget Rollover** | The rule governing how unspent (or overspent) category budget variance at period close carries forward into the next budget period (`reset`, `carry_surplus`, `carry_deficit_and_surplus`, `sweep_surplus_to_goal`). |
 | **Unallocated Funds** | Liquid budgetable account money that has not yet been earmarked into active budget envelopes or account-linked savings goals. |
 | **Recurring Schedule (`recurring_schedules`)** | A versioned recurrence rule generating dated `schedule_occurrences`. Editing a schedule creates/updates future occurrences from an effective date without altering past occurrences. |
 | **Financial Safety Margin** | The user-configured minimum cash buffer (fixed amount or days of expenses) below which forecasted daily cash balances trigger a shortfall warning. |
