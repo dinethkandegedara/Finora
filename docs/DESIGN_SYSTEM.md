@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (`FIN-P03-S01`), Part 2 (`FIN-P03-S02`), Part 3 (`FIN-P03-S03`), Part 4 (Progressive Disclosure UX — `FIN-P03-S04`)  
+**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 5 (Financial Form Controls — `FIN-P03-S05`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -178,3 +178,33 @@ Translates [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATR
   - **Unallocated Funds:** *"Available liquid cash in budgetable accounts that has not yet been earmarked to budget envelopes or savings goals."*
   - **Maintenance Reserve:** *"An estimated cost-per-kilometre allowance set aside for upcoming tyre, oil, brake, and servicing replacements."*
   - **Effective Annual Rate (EAR):** *"The true yearly cost of a loan after accounting for compounding or flat-rate repayment timing."*
+
+---
+
+## PART 5 — REUSABLE FINANCIAL FORM CONTROLS (`FIN-P03-S05`)
+
+Styled faithfully to Dashtreme `forms.html` while eliminating `<input type="number">` float bugs, mobile keyboard issues, and accidental mouse-wheel increments.
+
+### 5.1 Universal Form Field Contracts & Security Attributes
+- **Validation & `422` Mapping:** Every form control accepts `error?: string` (mapped directly from Laravel `422` validation bags), sets `aria-invalid="true"` + `aria-describedby`, and renders an accessible inline error message below the input.
+- **Double-Click Prevention:** Submit buttons accept `loading: boolean`, lock `disabled` with an inline spinner while requests are in flight (paired with backend `Idempotency-Key`).
+- **Security `autocomplete` Policy:** Explicitly bind `autocomplete="current-password"`, `"new-password"`, `"one-time-code"` (2FA), and `"off"` on sensitive financial reference/ticket/amount fields.
+
+### 5.2 Financial Form Control Library (TypeScript Prop/Emit Contracts)
+
+| Component | Key Props & Emits | Behavioral & Precision Rules |
+| :--- | :--- | :--- |
+| **`FinInput` / `FinTextarea`** | `modelValue: string`, `label`, `type`, `autocomplete?`, `error?`, `disabled?` | Supports Dashtreme `.form-control-rounded` & prefix/suffix icon slots |
+| **`FinSelect`** | `modelValue: string \| number \| null`, `options: SelectOption[]`, `searchable?: boolean`, `error?` | Keyboard-navigable dropdown with empty-search feedback |
+| **`FinCheckbox` / `FinRadio`** | `modelValue: boolean \| string`, `label`, `variant?: 'white' \| 'primary' \| 'success'` | Recreates Dashtreme `.icheck-material-white` / `primary` / `success` cleanly without jQuery |
+| **`FinMoneyInput`** | `modelValue: DecimalString`, `currencyCode: string`, `decimalDigits: 0 \| 2 \| 3 \| 4`, `allowNegative?: boolean`, `error?` | `type="text" inputmode="decimal"`; emits exact `DecimalString` (never JS `number`); dynamic currency prefix/suffix badge; paste sanitizer strips currency symbols & commas (`"LKR 12,500.50"` → `"12500.50"`); zero wheel increments; rejects `"1e5"`, `"--5"`, `"abc"` |
+| **`FinCurrencySelect`** | `modelValue: string`, `currencies: CurrencyDto[]`, `error?` | Instant search by `ISO-4217` code, currency name, or symbol |
+| **`FinSplitBalancer`** | `targetTotal: DecimalString`, `rows: SplitRow[]`, `currencyCode`, `decimalDigits` | Multi-row editor (Splits, Shared Expenses, Payslip Deductions, Budget Allocations) showing live `Target Total`, `Allocated Sum`, `Remaining Unallocated` badge + one-click **"Assign Remainder"** button |
+| **`FinDatePicker`** | `modelValue: string` (`YYYY-MM-DD`), `min?`, `max?`, `error?` | Pure `YYYY-MM-DD` string emission—**never** calls `Date.toISOString()` so users in `UTC+05:30` or `UTC-08:00` never suffer ±1 day shifts |
+| **`FinRecurrencePicker`** | `modelValue: RecurrenceRuleDto`, `error?` | Visual cadence builder (daily/weekly/biweekly/monthly/quarterly/annual/custom N-interval + weekend shift rule) |
+
+### 5.3 Mandatory Vitest Unit Scenarios (Enforced in Phase 04/06/09)
+1. `FinMoneyInput` pasting `"LKR 12,500.50"` sanitizes cleanly to `"12500.50"`.
+2. `FinMoneyInput` with `JPY` (`decimalDigits: 0`) blocks decimal point entry and emits integer string `"2369"`.
+3. `FinMoneyInput` rejects `"1e4"`, `"--5"`, and `"abc"` without mutating to invalid numeric strings.
+4. `FinSplitBalancer` updates live `Remaining Unallocated` badge accurately and **"Assign Remainder"** closes any exact minor-unit delta (`"0.00"` remaining).

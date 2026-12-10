@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Financial Form Controls Specification (`FIN-P03-S05`, 2026-12-10)
+- Appended Part 5 to `docs/DESIGN_SYSTEM.md` specifying `FinInput`, `FinTextarea`, `FinSelect`, `FinCheckbox`/`FinRadio` (Dashtreme `.icheck-material-*`), `FinMoneyInput` (`DecimalString` + paste sanitizer + ISO scale), `FinCurrencySelect`, `FinSplitBalancer`, timezone-safe `FinDatePicker` (`YYYY-MM-DD`), `FinRecurrencePicker`, `422` error binding, security `autocomplete` attributes, and mandatory Vitest cases.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S06`).
+
 ### Added — Progressive Disclosure UX Patterns (`FIN-P03-S04`, 2026-12-10)
 - Appended Part 4 to `docs/DESIGN_SYSTEM.md` defining `FinProgressiveSection.vue` (auto-expand when editing populated records, zero silent field drop), `useExperienceMode()` composable, 7 Dual-Mode Entry patterns (Transactions, Income, Budgets, Loans/Gold Pawn, Assets, Gig/Vehicle Activities, What-If Sandbox with persistent `SANDBOX MODE` banner), and static localized `FinHelpPopover` financial explanations.
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S05`).
