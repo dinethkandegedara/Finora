@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Template Audit — `FIN-P03-S01`), Part 2 (Tokens & 15+1 Themes — `FIN-P03-S02`)  
+**Current Coverage:** Part 1 (`FIN-P03-S01`), Part 2 (`FIN-P03-S02`), Part 3 (App Shell & Navigation — `FIN-P03-S03`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -99,3 +99,49 @@ Every financial status pairs color with an explicit sign (`+`/`-`), icon, or tex
 - **Border Radii:** Cards `0.25rem` (`4px`), inputs/buttons `0.375rem` (`6px`), badges/pills `9999px`.
 - **Z-Index Layers:** Base `0`, Sticky Header/Topbar `100`, Sidebar `200`, Mobile Overlay Backdrop `300`, Slide-Over Drawer (`ThemeSwitcher` / `TransactionDrawer`) `400`, Modal/Confirm Dialog `500`, Toast Notifications `600`, Popover/Tooltip `700`.
 - **Tailwind CSS Coexistence:** Define `--fin-*` tokens and theme classes inside `@layer base` and glass card primitives inside `@layer components` so Tailwind utilities compose cleanly without stripping Dashtreme glass surfaces or icon font glyphs.
+
+---
+
+## PART 3 — RESPONSIVE APP SHELL, NAVIGATION & COMPONENT CONTRACTS (`FIN-P03-S03`)
+
+### 3.1 Grouped Sidebar Information Architecture (All 16 Modules in ≤ 2 Clicks)
+Fixed `250px` left `#sidebar-wrapper` on desktop (`> 1024px`, collapsible via topbar toggle), transitioning to a slide-over drawer with `.overlay` backdrop on `<= 1024px` using native CSS thin scrollbars (zero jQuery SimpleBar):
+
+| Group | Navigation Items | Modules Covered | `essential` Mode Behavior |
+| :--- | :--- | :--- | :--- |
+| **Core** | Dashboard, Accounts, Transactions, Calendar | `M02`, `M03`, `M10` | Always expanded |
+| **Cash Flow & Control** | Income, Expenses & Subscriptions, Budgets, Goals | `M05`, `M06`, `M07`, `M11` | Budgets & Goals visible; Income/Expenses under "More Tools" unless data exists |
+| **Wealth & Debt** | Liabilities & Gold Pawn, Assets & Net Worth, Cash-Flow & What-If Planner | `M08`, `M09`, `M12` | Collapsed under "More Tools" (auto-pinned if active debt/asset exists) |
+| **Work & Records** | Income Activities & Vehicles, Reports & Analytics, Document Vault | `M13`, `M14`, `M15` | Reports visible; Activities/Vault auto-pinned if active data exists |
+| **Intelligence & System** | Automation & Rules, AI Assistant, Categories & Tags, Import/Export & Settings | `M01`, `M04`, `M16`, `Sys B/C` | Categories & Settings always visible; Automation/AI under "More Tools" |
+
+### 3.2 Scroll-Aware Topbar (`.topbar-nav`), Theme Switcher & Logout Security
+- **Fixed `60px` Topbar:** Transparent glass at top of page, transitioning smoothly to solid dark glass (`rgba(0,0,0,0.82)` or `#ffffff` with shadow in `bg-theme-light`) when `window.scrollY > 60`.
+- **Topbar Controls (Left → Right):**
+  1. Sidebar Toggle button (`aria-expanded`, `aria-controls="sidebar-wrapper"`).
+  2. Global Command Search (`Ctrl+K` / `⌘K` searching transactions, accounts, documents, and modules).
+  3. Primary Quick-Add **`+ Transaction`** CTA button (opens `TransactionDrawer`).
+  4. **Privacy Balance Blur** toggle (`Alt+Shift+H` eye icon) — immediately masks all `FinMoneyDisplay` values across the app (`••••••`) via `useUiStore().togglePrivacyBlur()` without mutating backend data.
+  5. Notification Bell dropdown with live unread count badge.
+  6. Language Flag selector (`BCP-47` switcher).
+  7. User Avatar dropdown (`Profile`, `Financial Settings`, `Sessions`, **`Logout`**).
+- **Secure Logout Flow:** Clicking **Logout** invokes `POST /api/v1/auth/logout`, resets **all** Pinia stores (`$reset()`) so sensitive financial figures are purged from client memory, and redirects to `/login`.
+- **Right Theme Switcher Drawer (`.right-sidebar`, `260px`):** Displays 6 Gaussian Textures (`bg-theme1`–`6`), 9 Gradients (`bg-theme7`–`15`), and High-Contrast Light Mode (`bg-theme-light`), persisted immediately to `localStorage` and synced to `/api/v1/settings`.
+- **`BackToTopButton`:** Floating corner button fading in when `window.scrollY > 300`, performing smooth scroll to top.
+
+### 3.3 Responsive Breakpoint Matrix (Zero Overflow Down to `360px`)
+| Viewport | Sidebar | Topbar Layout | Main Content Grid |
+| :--- | :--- | :--- | :--- |
+| **Desktop (`>= 1200px`)** | Fixed `250px` left (`collapsible`) | Full search input, `+ Transaction` label + icon, all utility icons | 4-col `.row-group` KPI strip, 12-col grid |
+| **Tablet (`<= 1024px`)** | Hidden off-canvas; slide-over drawer + `.overlay` | Compact search input, `+ Add` button, utility icons | 2-col KPI strip, 2-col forms |
+| **Mobile (`<= 575px`)** | Full-height slide-over drawer (`260px`) | Search icon button (opens modal), `+` icon CTA, Blur + Bell + Avatar | 1-col stacked KPI cards, horizontal scroll tables |
+| **Compact Phone (`<= 480px` / `360px`)** | Full-height slide-over drawer | Language flag moves into Avatar menu; zero clipping on 360px width | `12px` outer gutter, stacked action bars |
+
+### 3.4 Shell Vue 3 Component Contracts
+| Component | Key Props | Emits / Slots |
+| :--- | :--- | :--- |
+| `AppShell.vue` | `pageTitle?: string`, `sandboxBanner?: boolean` | Slots: `default`, `#header-actions` |
+| `AppSidebar.vue` | `collapsed: boolean`, `mobileOpen: boolean`, `experienceMode` | Emits: `close-mobile`; auto-highlights active Vue Router route & submenu |
+| `AppTopbar.vue` | `scrolled: boolean`, `unreadCount: number` | Emits: `toggle-sidebar`, `open-quick-add`, `open-search` |
+| `ThemeSwitcherDrawer.vue` | `open: boolean`, `activeTheme: ThemeId` | Emits: `update:open`, `select-theme(themeId)` |
+| `AuthLayout.vue` | `title: string`, `subtitle?: string` | Centered `.card-authentication1` (`24rem`), default form slot + `#footer` |

@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Responsive Dashtreme App Shell & Navigation (`FIN-P03-S03`, 2026-12-10)
+- Appended Part 3 to `docs/DESIGN_SYSTEM.md` defining the collapsible 250px sidebar & 5-group 16-module IA (≤2 clicks), scroll-aware 60px topbar (`Ctrl+K`, Quick-Add, Privacy-Blur toggle, Bell, Language, Secure Logout), 260px Theme Switcher Drawer, `BackToTopButton`, responsive breakpoints down to `360px`, and Vue 3 shell component contracts.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S04`).
+
 ### Added — Color, Typography & 15+1 Theme Design Tokens (`FIN-P03-S02`, 2026-12-10)
 - Appended Part 2 to `docs/DESIGN_SYSTEM.md` defining `--fin-*` CSS custom properties for Dashtreme Dark Glass (`theme1`–`theme15`) and High-Contrast Light Mode (`theme-light`) meeting WCAG 2.1 AA contrast, self-hosted `@fontsource/roboto` typography + mandatory `tabular-nums`, spacing/radii/z-index scales, and Tailwind `@layer` coexistence rules.
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S03`).
