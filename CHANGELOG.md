@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Internationalization, Regional Financial Year & Non-Hardcoding Rules (`FIN-P01-S08`, 2026-12-10)
+- Created `docs/LOCALIZATION_SPEC.md` defining ISO-4217 / ISO-3166-1 / BCP-47 / IANA timezone standards, strict allow-list validation, zero hardcoded country financial rules (Principle #9), configurable Financial Year & Q1–Q4 resolution algorithm, UTC timestamp vs. timezone-independent `DATE` storage law, Feb 29 leap-year recurrence clamping, `Intl.NumberFormat` currency formatting, RTL CSS logical property guidelines, and 6 boundary test cases (`LOC-01`–`LOC-06`).
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S08` complete and advancing Next Recommended Prompt to `FIN-P01-S09`).
+
 ### Added — Historical Immutability, Schedule Versioning & Scenario Isolation (`FIN-P01-S07`, 2026-12-10)
 - Appended Part 5 (Section 11) to `docs/FINANCIAL_RULES.md` defining the `schedule_occurrences` state machine (`upcoming -> due -> overdue -> completed | skipped`), `single_occurrence_override` vs. `prospective_version_split` edit confirmation semantics, non-destructive schedule deletion, closed budget period recalculation audit policy, strict read-only What-If Scenario Sandbox & `"SANDBOX SIMULATION"` UX contract, read-only AI authority boundary (`ScenarioSimulatorService` and `App\Domains\Intelligence\*` isolated from `LedgerPostingService`), and 6 negative test scenarios (`NT-01`–`NT-06`).
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S07` complete and advancing Next Recommended Prompt to `FIN-P01-S08`).

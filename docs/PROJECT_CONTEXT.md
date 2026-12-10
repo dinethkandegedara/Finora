@@ -93,6 +93,7 @@ Finora/
 | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | Approved ADRs (`ADR-001`+) and architectural conflict records |
 | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | 5 primary personas, user journeys, privacy-blur rules & 16-module disclosure matrix |
 | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | Complete precision, FX, ledger, loan/pawn, net worth, cost-center & temporal immutability rules (Parts 1–5) |
+| [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | ISO standards, configurable Financial Year, UTC vs DATE laws, i18n & RTL readiness |
 | [`docs/IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) | Live progress tracker, blockers, test status, and next recommended prompt |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Unreleased and released change history |
 
