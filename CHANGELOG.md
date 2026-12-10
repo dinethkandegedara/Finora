@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Living Context Governance (`FIN-P01-S01`, 2026-12-10)
+- Created `docs/PROJECT_CONTEXT.md` establishing product identity, locked stack, 15 product principles, repository layout, living documentation index, Fresh-Session Reading Order, and Conflict Escalation Protocol.
+- Created `docs/DECISION_LOG.md` with standard ADR template, conflict escalation rules, and baseline accepted ADRs (`ADR-001` through `ADR-005`).
+- Updated `docs/IMPLEMENTATION_STATUS.md` with completed/pending/blocked tracking sections, marking `FIN-P01-S01` complete and advancing Next Recommended Prompt to `FIN-P01-S02`.
+
 ### Added — Master Planning Baseline (2026-12-10)
 - Configured workspace repository structure, moving Dashtreme HTML/CSS reference template into `design-reference/dashtreme-master/` and adding `.gitignore` exclusions for `INSTRUCTION_PROMPTS.md` and `design-reference/`.
 - Authored master planning suite:
