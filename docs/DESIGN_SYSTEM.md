@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 9 (`WCAG 2.1 AA` Accessibility — `FIN-P03-S09`)  
+**Current Coverage:** Complete — Parts 1–10 (`FIN-P03-S01` – `FIN-P03-S10`, Phase 03 Signed Off)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -298,3 +298,55 @@ Accessibility is a non-negotiable acceptance criterion across Phases 04–24 (`C
 ### 9.4 Accessibility Verification Checklist (Paired with `docs/TESTING_STRATEGY.md`)
 - **Automated Vitest ARIA Checks:** Verify `aria-invalid`, `aria-describedby`, `aria-label`, `role="dialog"`, `aria-modal="true"`, and `"Balance hidden"` privacy mode announcements on all `Fin*` primitives.
 - **Manual Keyboard Walkthrough:** Tab through header → sidebar → main KPI/table → open drawer → submit/escape → verify focus returns cleanly to trigger.
+
+---
+
+## PART 10 — COMPLETE VUE ROUTER 4 MAP, WIREFRAME SPECS & COMPONENT INVENTORY (`FIN-P03-S10`)
+
+### 10.1 Authoritative Vue Router 4 Route Table (All 16 Modules + Auth, Onboarding & Portability)
+Every authenticated route enforces `meta: { requiresAuth: true }`; sensitive security/export routes additionally enforce `requiresFreshAuth: true` (fresh password or 2FA verification). Every route maps cleanly to a `/api/v1` prefix in [`docs/API_SPECIFICATION.md`](API_SPECIFICATION.md).
+
+| Module / Area | Path | Route Name | Guard Meta | Tier | Lazy View Path (`frontend/src/modules/...`) | API Prefix |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| **Auth (`M01`)** | `/login`, `/register`, `/forgot-password`, `/reset-password` | `auth.*` | `guestOnly` | all | `auth/views/{Login,Register,ForgotPassword,ResetPassword}View.vue` | `/api/v1/auth/*` |
+| **Onboarding (`M01`)** | `/onboarding` | `onboarding` | `requiresAuth` | all | `identity/views/OnboardingWizardView.vue` | `/api/v1/onboarding` |
+| **Dashboard (`M02/M03`)** | `/` | `dashboard` | `requiresAuth`, `onboarding` | `essential` | `dashboard/views/DashboardView.vue` | `/api/v1/accounts`, `/reports` |
+| **Accounts (`M02`)** | `/accounts`, `/accounts/:id`, `/accounts/:id/reconcile` | `accounts.*` | `requiresAuth` | `essential` / `advanced` | `accounts/views/{AccountsList,AccountDetail,Reconciliation}View.vue` | `/api/v1/accounts` |
+| **Transactions (`M03`)** | `/transactions`, `/transactions/import` | `transactions.*` | `requiresAuth` | `essential` / `balanced` | `transactions/views/{TransactionsLedger,CsvImportWizard}View.vue` | `/api/v1/transactions`, `/imports` |
+| **Categories (`M04`)** | `/categories` | `categories.index` | `requiresAuth` | `essential` | `categories/views/CategoriesAndTagsView.vue` | `/api/v1/categories`, `/tags` |
+| **Income (`M05`)** | `/income` | `income.index` | `requiresAuth` | `balanced` | `income/views/IncomeManagementView.vue` | `/api/v1/income-*`, `/expected-incomes` |
+| **Expenses (`M06`)** | `/expenses`, `/subscriptions`, `/shared-expenses` | `expenses.*` | `requiresAuth` | `balanced` | `expenses/views/{ExpensesAnalysis,Subscriptions,SharedExpenses}View.vue` | `/api/v1/subscriptions`, `/shared-expenses` |
+| **Budgets (`M07`)** | `/budgets`, `/budgets/envelopes` | `budgets.*` | `requiresAuth` | `essential` / `advanced` | `budgets/views/{BudgetsOverview,Envelopes}View.vue` | `/api/v1/budgets`, `/envelopes` |
+| **Liabilities & Pawn (`M08`)** | `/liabilities`, `/liabilities/:id`, `/gold-pawn` | `liabilities.*` | `requiresAuth` | `balanced` / `advanced` | `liabilities/views/{LiabilitiesList,LiabilityDetail,GoldPawnVault}View.vue` | `/api/v1/liabilities`, `/pawn-pledges` |
+| **Assets & Net Worth (`M09`)** | `/assets`, `/assets/:id`, `/investments`, `/net-worth` | `assets.*` | `requiresAuth` | `balanced` / `advanced` | `assets/views/{AssetsPortfolio,AssetDetail,Investments,NetWorth}View.vue` | `/api/v1/assets`, `/investments`, `/net-worth` |
+| **Calendar (`M10`)** | `/calendar`, `/recurring` | `calendar.*` | `requiresAuth` | `essential` | `calendar/views/{FinancialCalendar,RecurringSchedules}View.vue` | `/api/v1/calendar`, `/recurring-schedules` |
+| **Goals (`M11`)** | `/goals`, `/goals/:id` | `goals.*` | `requiresAuth` | `essential` | `goals/views/{GoalsOverview,GoalDetail}View.vue` | `/api/v1/goals` |
+| **Cash Flow & What-If (`M12`)** | `/planning/cash-flow`, `/planning/scenarios`, `/planning/debt-payoff` | `planning.*` | `requiresAuth` | `balanced` / `advanced` | `planning/views/{CashFlowForecast,WhatIfStudio,DebtPayoffOptimizer}View.vue` | `/api/v1/planning/*`, `/scenarios` |
+| **Activities & Vehicles (`M13`)** | `/activities`, `/vehicles`, `/vehicles/:id` | `activities.*` | `requiresAuth` | `advanced` | `activities/views/{ActivitiesHub,VehiclesGarage,VehicleDetail}View.vue` | `/api/v1/activities`, `/vehicles` |
+| **Reports (`M14`)** | `/reports`, `/reports/:type` | `reports.*` | `requiresAuth` | `essential` / `advanced` | `reports/views/{ReportsCenter,ReportStatement}View.vue` | `/api/v1/reports/*` |
+| **Documents Vault (`M15`)** | `/documents` | `documents.index` | `requiresAuth` | `balanced` | `documents/views/DocumentVaultView.vue` | `/api/v1/documents` |
+| **Automation & AI (`M16`)** | `/automation`, `/alerts`, `/ai-assistant` | `intelligence.*` | `requiresAuth` | `balanced` / `advanced` | `intelligence/views/{AutomationRules,AlertsCenter,AiAssistant}View.vue` | `/api/v1/automation-rules`, `/alerts`, `/ai/*` |
+| **Ledger Inspector (`Sys A`)** | `/ledger` | `ledger.inspector` | `requiresAuth` | `advanced` | `ledger/views/LedgerInspectorView.vue` | `/api/v1/ledger/*` |
+| **Profile, Security & Portability (`M01/Sys B`)** | `/settings/profile`, `/settings/security`, `/settings/data` | `settings.*` | `requiresAuth`, `requiresFreshAuth` | `essential` | `identity/views/{ProfileSettings,Security2fa,DataPortability}View.vue` | `/api/v1/profile`, `/settings`, `/portability/*` |
+
+### 10.2 Primary Screen Structural Wireframe Summaries (13 Core Views)
+1. **Dashboard:** `FinMetricStrip` (Total Liquid, Monthly Net, Net Worth, Upcoming Bills) → 2-col row (`FinBarChart` Income vs. Expense + `FinDoughnutChart` Top-6 Spending) → Recent Transactions `FinDataTable`.
+2. **Accounts:** Filterable account cards grouped by class (Cash/Bank, Credit Cards, FDs, Investment, Foreign) + "Add Account" / "Transfer" / "Reconcile" actions.
+3. **Transactions + Entry Drawer:** Sticky filter bar (date, account, category, tag, search) → `FinDataTable` with bulk action bar → Right slide-over `TransactionDrawer` (4-field `essential` + `FinProgressiveSection` for splits/FX/shared/receipts).
+4. **Budgets:** Period selector + Unallocated Funds banner → Category `FinProgressBar` list (`80%`/`100%` states) + Envelopes tab.
+5. **Liabilities & Gold Pawn Vault:** Tabs (`All Debts`, `Gold Pawn`, `Money Lent`) → KPI summary (Total Debt, Monthly Servicing, Next Maturity) → Pawn cards showing net grams, karat, days elapsed, renewal & exact redemption payoff actions.
+6. **Assets & Net Worth:** Total vs. Liquid Net Worth `FinLineChart` → Anti-double-counting partition breakdown → Asset cards with ownership %, valuation history & disposal modal.
+7. **Financial Calendar:** `FinFinancialCalendar` (Month/Week/Agenda) + Upcoming Overdue/Due sidebar queue with one-click "Mark Paid" / "Skip".
+8. **Goals:** Priority-sorted goal cards (`FinProgressBar`, target date, required monthly pace, milestones, multi-account earmarking drawer).
+9. **Cash-Flow & What-If Studio:** Persistent `SANDBOX MODE` warning banner → Left scenario adjustment builder + Right side-by-side `FinLineChart` runway comparison vs. Safety Margin floor.
+10. **Activities & Vehicle Garage:** Summary-first shift/week logger → Profitability KPIs (`Cost/km`, `Net Profit`, `Net/hr`) → Vehicle component wear trackers (`oil`, `tyres`, `chain/sprockets`, `brakes`).
+11. **Document Vault:** Category filter chips + Expiring Soon strip → Private document grid/table with secure preview/download & polymorphic entity links.
+12. **Reports Center:** Statement selector tabs (Income, Expense, Cash Flow, Net Worth, Debt, Budget, Cost Center, Ratios) + Date/FY preset bar + async CSV/PDF export button.
+13. **Automation & AI Assistant:** IF/THEN rules table + execution logs; Opt-in AI Assistant chat pane displaying verified PHP decimal metric cards alongside plain-language explanations.
+
+### 10.3 Canonical Shared Component Inventory (`frontend/src/components/ui/`)
+Zero duplicate primitives may be invented across modules; all 16 modules compose these 25 canonical components:
+- **Layout & Shell (5):** `AppShell`, `AppSidebar`, `AppTopbar`, `ThemeSwitcherDrawer`, `AuthLayout`.
+- **Forms & Progressive UX (10):** `FinInput`, `FinTextarea`, `FinSelect`, `FinCheckbox`, `FinRadio`, `FinMoneyInput`, `FinCurrencySelect`, `FinSplitBalancer`, `FinDatePicker`, `FinRecurrencePicker`, `FinProgressiveSection`, `FinHelpPopover`.
+- **Data Display & Viz (10):** `FinCard`, `FinMetricStrip`, `FinDataTable`, `FinMoneyDisplay`, `FinBadge`, `FinProgressBar`, `FinTabs`, `FinAccordion`, `FinLineChart`, `FinBarChart`, `FinDoughnutChart`, `FinFinancialCalendar`.
+- **States & Feedback (5):** `FinSkeleton`, `FinEmptyState`, `FinErrorBanner`, `FinToastStack`, `FinConfirmDialog`.
