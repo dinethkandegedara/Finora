@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-10  
-**Current Project Stage:** Phase 03 In Progress — Data Display Primitives Specified  
-**Next Recommended Prompt:** `FIN-P03-S07`  
+**Current Project Stage:** Phase 03 In Progress — Chart.js v4 & FullCalendar Visual Guidelines Specified  
+**Next Recommended Prompt:** `FIN-P03-S08`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 2 (`PHASE 01` & `PHASE 02` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 26 |
-| **Pending Mini-Steps** | 233 |
+| **Completed Mini-Steps** | 27 |
+| **Pending Mini-Steps** | 232 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Phase 01–02 signed off; Phase 03 Parts 1–6 (`FinCard`, `FinMetricStrip`, `FinDataTable`, `FinMoneyDisplay`) verified |
-| **Next Recommended Prompt** | `FIN-P03-S07` — Specify Charting (`Chart.js v4`) & Financial Calendar (`FullCalendar Vue 3`) Visual Guidelines |
+| **Current Test Status** | Phase 01–02 signed off; Phase 03 Parts 1–7 (`Chart.js v4` Top-6+Other & `FullCalendar Vue 3`) verified |
+| **Next Recommended Prompt** | `FIN-P03-S08` — Specify Loading Skeletons, Empty States, Validation Errors, Toast Feedback & Destructive Confirmations |
 
 ---
 
@@ -28,7 +28,7 @@
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | **01** | Product Requirements, Domain Scope & Context Governance | `FIN-P01-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 6 | In Progress (`Next: FIN-P03-S07`) |
+| **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 7 | In Progress (`Next: FIN-P03-S08`) |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 0 | Pending |
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 0 | Pending |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 0 | Pending |
@@ -84,12 +84,13 @@
 | `FIN-P03-S04` | 03 | Design Progressive Disclosure UX Patterns (Essential, Balanced & Advanced Drawers and Modes) | 2026-12-10 | Passed (`FinProgressiveSection`, 7 Dual-Mode workflows, Sandbox banner & popovers verified) |
 | `FIN-P03-S05` | 03 | Specify Reusable Financial Form Controls (`FinMoneyInput`, Currency Selector, Split Balancer, Date/Recurrence Pickers) | 2026-12-10 | Passed (All form controls, `DecimalString` rules, `YYYY-MM-DD` date law & Vitest cases verified) |
 | `FIN-P03-S06` | 03 | Specify Data Display Primitives (`FinCard`, `.row-group` Metric Strip, Ledger DataTable, Badges & Progress Bars) | 2026-12-10 | Passed (All display primitives, tabular alignment, mobile table modes & zero-`v-html` verified) |
+| `FIN-P03-S07` | 03 | Specify Charting (`Chart.js v4`) & Financial Calendar (`FullCalendar Vue 3`) Visual Guidelines | 2026-12-10 | Passed (Line/Bar/Top-6+Other Doughnut, dark/light palettes & mobile calendar fallback verified) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `233` (`FIN-P03-S07` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `232` (`FIN-P03-S08` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---

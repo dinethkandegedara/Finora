@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Chart.js v4 & FullCalendar Vue 3 Visual Guidelines (`FIN-P03-S07`, 2026-12-10)
+- Appended Part 7 to `docs/DESIGN_SYSTEM.md` defining `FinLineChart`, `FinBarChart`, `FinDoughnutChart` (strict Top-6 + "Other" cap), theme-reactive colorblind-safe palettes, Privacy-Blur & empty-state handling, and `FinFinancialCalendar` (`@fullcalendar/vue3`, auto List/Agenda `< 640px`, escaped event chips).
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S08`).
+
 ### Added — Data Display Primitives Specification (`FIN-P03-S06`, 2026-12-10)
 - Appended Part 6 to `docs/DESIGN_SYSTEM.md` specifying `FinCard`, `FinMetricStrip` (Dashtreme `.row-group`), `FinDataTable` (right-aligned `tabular-nums`, sticky headers, mobile scroll/card modes, zero `v-html`), `FinMoneyDisplay` (exact `DecimalString` + foreign subtitle + Privacy-Blur), `FinBadge`, `FinProgressBar` (80%/100% overflow), `FinTabs`, and `FinAccordion`.
 - Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P03-S07`).

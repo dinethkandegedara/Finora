@@ -1,7 +1,7 @@
 # FINORA — UX ARCHITECTURE & DASHTREME-FAITHFUL DESIGN SYSTEM
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 6 (Data Display Primitives — `FIN-P03-S06`)  
+**Current Coverage:** Part 1 (`FIN-P03-S01`) – Part 7 (Chart.js v4 & FullCalendar Vue 3 — `FIN-P03-S07`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`ADR-004`](DECISION_LOG.md#adr-004--dashtreme-ui-reference-adaptation-without-legacy-jquery) | [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene)
 
 ---
@@ -229,3 +229,28 @@ Preserves Dashtreme's glassmorphic card, `.row-group` metric strip, and responsi
 ### 6.2 Security & Alignment Invariants
 - **Zero `v-html` in Tables:** Every cell renders exclusively via Vue text interpolation (`{{ }}`) or typed cell slots, preventing stored XSS from imported CSV descriptions or payee names.
 - **Vertical Decimal Alignment:** All monetary, quantity, rate, and percentage columns apply `text-end font-tabular` (`font-variant-numeric: tabular-nums`) so decimal points align cleanly down every table.
+
+---
+
+## PART 7 — CHARTING (`Chart.js v4`) & FINANCIAL CALENDAR (`@fullcalendar/vue3`) (`FIN-P03-S07`)
+
+Charts are disciplined visual summaries of authoritative backend series—never derive totals from canvas pixels or rounded ticks, and never clutter every screen with decorative charts.
+
+### 7.1 `Chart.js v4` (`vue-chartjs`) Wrapper Contracts & Presets
+| Wrapper Component | Primary Finora Use Cases | Visual & Accessibility Rules |
+| :--- | :--- | :--- |
+| **`FinLineChart.vue`** | Cash-Flow Runway (with horizontal **Safety Margin** dashed reference line), Net Worth vs. Liquid Net Worth trend | Smooth subtle fill (`0.12` alpha), crisp point hover, `aria-label` summary + collapsible tabular data toggle |
+| **`FinBarChart.vue`** | Monthly Income vs. Expense, MoM/YoY Comparisons, Budget Planned vs. Actual | Grouped or stacked bars, rounded top corners (`4px`), locale-formatted currency tooltips |
+| **`FinDoughnutChart.vue`** | Expense Category Distribution, Asset Class Allocation | **Strict Top-6 + "Other" Cap:** Slices beyond the top 6 aggregate into `"Other"` to prevent unreadable rainbow charts |
+
+### 7.2 Theme-Reactive Palettes, Privacy Blur & Security
+- **Grid & Axis Contrast:** Dark glass themes use `rgba(255, 255, 255, 0.08)` grid lines & `rgba(255, 255, 255, 0.80)` tick labels; `bg-theme-light` uses `#e2e8f0` grid lines & `#334155` tick labels.
+- **Colorblind-Safe Series Palette:** Distinct luminance/hue sequence (`#38bdf8`, `#4ade80`, `#fbbf24`, `#f472b6`, `#a78bfa`, `#fb923c`, `#94a3b8` Other).
+- **Zero-Data & Privacy Blur:** Empty series render `<FinEmptyState>` instead of a blank `<canvas>`. When `privacyBlurEnabled` is active, axis currency ticks and hover tooltips mask figures as `••••••`.
+- **XSS Defense:** Disable raw HTML external tooltips in Chart.js; render all category/series labels as plain escaped text.
+
+### 7.3 Financial Calendar (`FinFinancialCalendar.vue` via `@fullcalendar/vue3`)
+- Recreates Dashtreme `calendar.html` inside `<FinCard>` supporting **Month**, **Week**, and **List/Agenda** views.
+- **Mobile Auto-Switch:** Automatically defaults to **List/Agenda** view below `640px` viewport while preserving manual view switcher buttons.
+- **Color + Icon Event Chips (Escaped Plain Text):**
+  - Income (`--fin-income` + arrow-up), Recurring Bills (`--fin-expense` + receipt), Loan Installments (`--fin-transfer` + bank), **Gold Pawn Maturities** (`--fin-gold-accent` + gem/shield), Document Expirations (`--fin-warning` + document).
