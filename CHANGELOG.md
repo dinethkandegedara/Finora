@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Modular Monolith Domain Boundaries (`FIN-P02-S01`, 2026-12-10)
+- Created `docs/ARCHITECTURE.md` (Part 1) defining the canonical monorepo directory tree, 20 backend `App\Domains\*` namespaces mapping all 16 modules and 12 cross-cutting systems, `App\Shared\` primitives, strict inter-domain dependency matrix (read-only `Planning` & `Intelligence`), synchronous ACID vs. `afterCommit()` rules, and mandatory 3-step controller security pipeline.
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S02`).
+
 ### Completed — PHASE 01 Sign-Off & Consistency Audit (`FIN-P01-S10`, 2026-12-10)
 - Completed formal cross-document consistency audit across all 16 root and `docs/` Markdown files (`110/110` relative links valid, `0` broken; `29` verified financial math test vectors `TV-01`–`TV-29`; `18` balanced double-entry event templates; `6` negative temporal/isolation scenarios `NT-01`–`NT-06`; `6` localization boundary cases `LOC-01`–`LOC-06`; `5` baseline ADRs `ADR-001`–`ADR-005`).
 - Resolved `Budget Rollover` enum alignment in `FINORA_PROJECT_GLOSSARY.md` (`reset`, `carry_surplus`, `carry_deficit_and_surplus`, `sweep_surplus_to_goal`) to match `FINORA_MASTER_MODULES.md`, `docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`, and `docs/FINANCIAL_RULES.md`.
