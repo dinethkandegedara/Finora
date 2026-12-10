@@ -92,12 +92,12 @@ Finora/
 | [`FINORA_PROJECT_GLOSSARY.md`](../FINORA_PROJECT_GLOSSARY.md) | Canonical domain and technical glossary |
 | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | Approved ADRs (`ADR-001`+) and architectural conflict records |
 | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | 5 primary personas, user journeys, privacy-blur rules & 16-module disclosure matrix |
-| [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | Authoritative precision, FX & double-entry ledger rules (Parts 1–2; Parts 3–4 in `S05`–`S06`) |
+| [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | Authoritative precision, FX, double-entry & loan/pawn math (Parts 1–3; Part 4 in `S06`) |
 | [`docs/IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) | Live progress tracker, blockers, test status, and next recommended prompt |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Unreleased and released change history |
 
 ### Planned Living Specifications (Created in Phases 01–03)
-- `docs/FINANCIAL_RULES.md` Parts 3–4 (`FIN-P01-S05` – `FIN-P01-S06`)
+- `docs/FINANCIAL_RULES.md` Part 4 (`FIN-P01-S06`)
 - `docs/TESTING_STRATEGY.md` (`FIN-P01-S08`)
 - `docs/ARCHITECTURE.md` (`FIN-P02-S01`)
 - `docs/DATABASE_SCHEMA.md` (`FIN-P02-S02` – `FIN-P02-S05`)

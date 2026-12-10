@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Loan, Lease & Gold Pawn Interest Specifications (`FIN-P01-S05`, 2026-12-10)
+- Appended Part 3 (Sections 6–7) to `docs/FINANCIAL_RULES.md` specifying all 4 day-count conventions (`ACT/365`, `ACT/360`, `30/360`, `WHOLE_MONTHS`), all 9 interest calculation conventions (Simple, Compound, Fixed/Zero, Reducing-Balance EMI with final-installment rounding adjustment, Flat-Rate with mandatory EAR/IRR disclosure, Daily, Monthly, Annual, Custom Tiered), repayment waterfall & partial-payment guard, advance prepayment modes, early settlement payoff formula, symmetrical `Money Lent to Others` rules, Gold Pawn collateral/renewal/redemption/tiered-overdue lifecycle, PII redaction notes, and 9 verified numerical test vectors (`TV-13`–`TV-21`).
+- Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S05` complete and advancing Next Recommended Prompt to `FIN-P01-S06`).
+
 ### Added — Double-Entry Ledger Posting Matrix (`FIN-P01-S04`, 2026-12-10)
 - Appended Part 2 (Sections 4–5) to `docs/FINANCIAL_RULES.md` defining the 5 canonical ledger classifications, 10 auto-provisioned per-user system ledger accounts, zero-sum & tenant-isolation posting invariants, archival/reconciled guards, immutable void/reversal/edit-replacement mechanics, and complete balanced Debit/Credit posting templates for all 18 financial event types (with Account Balance, Income Statement, Cash Flow, and Net Worth impacts).
 - Updated `docs/PROJECT_CONTEXT.md` and `docs/IMPLEMENTATION_STATUS.md` (marking `FIN-P01-S04` complete and advancing Next Recommended Prompt to `FIN-P01-S05`).

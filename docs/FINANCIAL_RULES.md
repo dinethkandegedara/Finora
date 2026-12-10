@@ -1,8 +1,8 @@
 # FINORA — AUTHORITATIVE FINANCIAL CALCULATION & LEDGER RULES
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Sections 1–3 — `FIN-P01-S03`), Part 2 (Sections 4–5 — `FIN-P01-S04`)  
-**Planned Expansions:** Part 3 Liability & Gold Pawn Math (`FIN-P01-S05`), Part 4 Net Worth, Envelopes & Cost-Center Math (`FIN-P01-S06`)  
+**Current Coverage:** Part 1 (Sections 1–3 — `FIN-P01-S03`), Part 2 (Sections 4–5 — `FIN-P01-S04`), Part 3 (Sections 6–7 — `FIN-P01-S05`)  
+**Planned Expansions:** Part 4 Net Worth, Envelopes & Cost-Center Math (`FIN-P01-S06`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`FINORA_FINANCIAL_DOMAIN_MODEL.md`](../FINORA_FINANCIAL_DOMAIN_MODEL.md) | [`FINORA_PROJECT_GLOSSARY.md`](../FINORA_PROJECT_GLOSSARY.md)
 
 ---
@@ -343,3 +343,103 @@ All examples below use `LKR` as `base_currency_code` (scale `2`) unless noted ot
 - **18b — Realized Loss (Carrying Cost `100,000.00`, Sale Proceeds `85,000.00`):**
   - `DR Asset:BankCurrent 85,000.00`, `DR Expense:RealizedCapitalLoss 15,000.00` | `CR Asset:InvestmentHolding 100,000.00` → `DR 100,000.00 == CR 100,000.00` (Δ `0.0000`).
   - **Impact:** Bank `+85,000.00`, Asset `-100,000.00` | Realized Loss Expense `+15,000.00` | Investing Cash Flow `+85,000.00` | Net Worth `-15,000.00`.
+
+---
+
+## 6. Liability, Loan & Lease Interest Calculation Conventions (Part 3)
+
+Finora **never assumes all loans use a single reducing-balance formula**. Every `liability` row MUST explicitly declare an `interest_convention` enum and `day_count_basis` enum, evaluated by a pluggable `InterestCalculationStrategy` (Phase 13) using `bcmath` at internal scale `10` with final `HALF_UP` rounding.
+
+### 6.1 Supported Day-Count Conventions (`day_count_basis`)
+
+| Basis Enum | Time Fraction Formula $t$ between $d_1$ and $d_2$ | Typical Usage |
+| :--- | :--- | :--- |
+| **`ACT/365`** | $t = \frac{\text{actual calendar days }(d_2 - d_1)}{365}$ | Standard bank loans, personal loans, gold pawn daily accrual |
+| **`ACT/360`** | $t = \frac{\text{actual calendar days }(d_2 - d_1)}{360}$ | Commercial/money-market & short-term credit lines |
+| **`30/360`** | $t = \frac{360(Y_2 - Y_1) + 30(M_2 - M_1) + (\min(D_2, 30) - \min(D_1, 30))}{360}$ | Standardized monthly corporate/bond/lease schedules |
+| **`WHOLE_MONTHS`** | $t = \frac{m}{12}$ (whole or ceiling-rounded months per lender rule) | Informal monthly lenders & fixed-month pawn schedules |
+
+### 6.2 The Nine Supported Interest Calculation Conventions (`interest_convention`)
+
+1. **`SIMPLE_INTEREST`:**
+   $$I = P \times r_{\text{annual}} \times t$$
+   Unpaid interest never capitalizes into principal.
+2. **`COMPOUND_INTEREST` (`compounding_frequency` ∈ `daily`, `monthly`, `quarterly`, `annually`):**
+   $$A = P \left(1 + \frac{r_{\text{annual}}}{m}\right)^{m \cdot t}, \quad I = A - P$$
+   Unpaid accrued interest capitalizes into principal at each compounding boundary.
+3. **`FIXED_INTEREST_OR_FEE`:**
+   Fixed total markup or flat service fee $F \ge 0$ (including `0.00` for interest-free informal loans) allocated across installments or due at maturity.
+4. **`REDUCING_BALANCE_AMORTIZED` (Standard EMI Bank Loan / Mortgage / Lease):**
+   Periodic rate $i = r_{\text{annual}} / k$ ($k = 12$ monthly, $52$ weekly, etc.):
+   $$M = P_0 \times \frac{i(1 + i)^n}{(1 + i)^n - 1}$$
+   For each period $t = 1 \dots n - 1$: $I_t = \text{round}_{\text{HALF\_UP}}(P_{t-1} \times i)$, $\text{Principal}_t = M - I_t$, $P_t = P_{t-1} - \text{Principal}_t$.
+   - **Final-Installment Rounding Adjustment Law:** On the final period $n$, set $\text{Principal}_n = P_{n-1}$ and $M_n = P_{n-1} + I_n$. This guarantees $\sum_{t=1}^{n} \text{Principal}_t = P_0$ strictly to the exact minor unit with zero residual balance.
+5. **`FLAT_RATE_LOAN` (Vehicle Leases, Microfinance & Consumer Finance):**
+   Interest is calculated on the **original principal** $P_0$ for the full term:
+   $$I_{\text{total}} = P_0 \times r_{\text{flat}} \times \frac{n}{k}, \quad M = \frac{P_0 + I_{\text{total}}}{n}$$
+   Per-period principal $= P_0 / n$, per-period interest $= I_{\text{total}} / n$ (final installment absorbs any minor-unit rounding residual).
+   - **Mandatory Effective Annual Rate (EAR / IRR) Disclosure:** Solve for periodic IRR $i_{\text{eff}}$ via bisection/Newton-Raphson satisfying $P_0 = \sum_{t=1}^{n} \frac{M}{(1 + i_{\text{eff}})^t}$, then disclose Nominal APR $= i_{\text{eff}} \times k$ and $\text{EAR} = (1 + i_{\text{eff}})^k - 1$.
+6. **`DAILY_INTEREST_ACCRUAL`:**
+   Accrues $I = P_{\text{current}} \times r_{\text{daily}} \times d$ (where $r_{\text{daily}} = r_{\text{annual}} / 365$ or explicit daily rate) for elapsed days $d$ since last payment/anchor date.
+7. **`MONTHLY_INTEREST_ACCRUAL`:**
+   Accrues $I = P_{\text{current}} \times r_{\text{monthly}} \times m$ for elapsed billing months $m$ (e.g., `1.5% per month` informal or pawn quotes).
+8. **`ANNUAL_INTEREST_ACCRUAL`:**
+   Accrues $I = P_{\text{current}} \times r_{\text{annual}} \times y$ per annual cycle or pro-rated fraction.
+9. **`CUSTOM_TIERED_LENDER_RULES`:**
+   Parameterized JSON rule array of brackets `[{from_day, to_day, rate_basis, rate_value, min_charge_days}]` supporting duration-based rate step-ups, post-maturity penalty rates, and fixed lender/ticket fees.
+
+### 6.3 Repayment Waterfall, Partial Repayments, Prepayments, Missed Payments & Early Settlement
+- **Default Repayment Waterfall Order:** `1. Late Fees & Penalties` → `2. Accrued Unpaid Interest` → `3. Unpaid Principal` (configurable per lender rule).
+- **Partial Repayment Protection Law:** If a payment $X$ is smaller than `Accrued Late Fees + Accrued Unpaid Interest`, principal reduction is strictly `0.00` (**never negative principal**), and the remaining unpaid interest/fees carry forward explicitly in `accrued_unpaid_interest` / `accrued_unpaid_fees`—never silently forgiven.
+- **Advance Principal Prepayments:** Excess payment above scheduled installment reduces `outstanding_principal` immediately and applies the liability's configured `prepayment_mode`:
+  - `reduce_term`: keeps scheduled installment $M$ constant and recalculates shorter remaining tenure $n'$.
+  - `recast_installment`: keeps maturity date constant and recalculates lower installment $M'$.
+- **Missed Payments:** Unpaid interest carries forward; after `grace_period_days`, flat or percentage late fees accrue into `accrued_unpaid_fees`.
+- **Early Settlement Payoff Formula:** Every early settlement quote MUST itemize 4 distinct components:
+  $$\text{Settlement Payoff} = \text{Unpaid Principal} + \text{Accrued Interest to Settlement Date} + \text{Early Termination Fee} - \text{Unearned Flat-Rate Rebate}$$
+  (where unearned flat-rate rebate uses the configured lender method—Actuarial, Pro-Rata, or Rule of 78s—or `0.00` for reducing-balance loans).
+
+### 6.4 Symmetrical Rules for `Money Lent to Others` (`debt_receivables`)
+Money lent to family, friends, or borrowers is tracked symmetrically as an `ASSET` (`Money Lent Receivable`):
+- Supports `0%` interest informal lending (`FIXED_INTEREST_OR_FEE` with `0.00` fee) as well as interest-bearing personal loans using the same 9 conventions.
+- Partial repayments follow the waterfall (`Fees` → `Interest Income` → `Principal Receivable`), reducing `Money Lent Receivable` without inflating personal income (only interest earned posts to `Income:InterestReceived`).
+
+---
+
+## 7. Gold Pawn Accrual, Renewal & Redemption Specification
+
+### 7.1 Pledged Collateral Model & Privacy Controls
+A Gold Pawn Loan is a `liabilities` row (`type = 'gold_pawn'`) extended by `pawn_pledges` and `pawn_items`:
+- **Collateral Attributes:** Item description, item count, `gross_weight_grams`, `stone_deduction_grams`, `net_gold_weight_grams = gross_weight_grams - stone_deduction_grams` (`DECIMAL(10,4)`), `karat_purity` (`18K`, `21K`, `22K`, `24K`), assessed value at pawn date, lender name, branch, ticket number, `pawn_date`, `accrual_anchor_date`, and `maturity_date`.
+- **Sensitive PII & Security Control:** Pawn ticket numbers, lender branch details, and personal borrower/lender contact names are classified as **sensitive personal financial PII**. They require strict `user_id` tenant isolation, private encrypted storage for ticket images/PDFs (Phase 19), and mandatory redaction before constructing any AI assistant context (Phase 22).
+
+### 7.2 Minimum-Interest-Period Floor & Tiered Rate Escalation
+Let $d = \max(0, \text{evaluation\_date} - \text{accrual\_anchor\_date})$ be elapsed calendar days since the pawn date (or last renewal anchor):
+1. **Minimum-Interest-Period Floor:** Effective chargeable days $d_{\text{eff}} = \max(d, d_{\min})$ (e.g., `15` days or `30` days). Redeeming on Day 5 with a 15-day floor still accrues 15 days of interest.
+2. **Tiered / Overdue Escalation:** Interest is summed piecewise across configured day brackets at internal scale `10` before a single final `HALF_UP` rounding:
+   - Regular tenure days $1 \dots D_{\text{mat}}$ at regular rate $r_1$.
+   - Overdue post-maturity days $> D_{\text{mat}}$ at overdue penalty rate $r_2$.
+
+### 7.3 Interest-Only Renewal vs. Partial-Principal Renewal
+- **Interest-Only Renewal:** Pays `accrued_interest + renewal_fee`; appends an immutable `pawn_renewals` row (`cycle_start_date`, `renewal_date`, `interest_paid`, `principal_paid = 0.00`, `fee_paid`, `old_ticket_number`, `new_ticket_number`, `new_maturity_date`); resets `accrual_anchor_date = renewal_date` and extends `maturity_date`; `outstanding_principal` remains unchanged.
+- **Partial-Principal Renewal:** Pays `accrued_interest + partial_principal + renewal_fee`; appends immutable `pawn_renewals` row; reduces `outstanding_principal -= partial_principal`; resets `accrual_anchor_date = renewal_date` so Cycle 2 interest accrues strictly on the reduced principal. Historical Cycle 1 interest payments remain preserved forever.
+
+### 7.4 Exact Redemption Payoff Formula & Asset Coupling
+$$\text{Redemption Payoff} = \text{Outstanding Principal} + \text{Accrued Unpaid Interest (to Redemption Date)} + \text{Applicable Lender/Ticket Fees} - \text{Credits}$$
+Upon full redemption (`outstanding_principal == 0.00`), `pawn_pledges.status` transitions to `'redeemed'` and any linked Module 09 Gold Asset transitions `pledge_status: 'pledged'` → `'free'`.
+
+### 7.5 Authoritative Worked Numerical Test Vectors (Part 3: Loans, Leases & Gold Pawn)
+
+Phase 13 Pest unit tests MUST assert all 9 vectors (`TV-13` – `TV-21`) verbatim:
+
+| Vector ID | Convention / Scenario | Inputs | Exact Authoritative Expected Output |
+| :--- | :--- | :--- | :--- |
+| **`TV-13`** | Simple Interest (`ACT/365`) | `P = 100,000.00 LKR`, `r = 12%` annual, `100` days | `I = 3,287.67 LKR`; Total Payoff = `103,287.67 LKR` |
+| **`TV-14`** | Compound Interest (Monthly, 12m) | `P = 100,000.00 LKR`, `r = 12%` annual (`m = 12`), `1` year | `A = 112,682.50 LKR`; `I = 12,682.50 LKR` |
+| **`TV-15`** | 12-Month Reducing-Balance EMI + Final-Installment Adjustment | `P = 120,000.00 LKR`, `r = 12%` annual (`i = 0.01`), `n = 12` | `EMI = 10,661.85`; Month 1: `Prin = 9,461.85`, `Int = 1,200.00`, `Bal = 110,538.15`; Month 12: `Prin = 10,556.35`, `Int = 105.56`, `Pay = 10,661.91`, `Bal = 0.00`; `SUM(Prin) = 120,000.00`, `Total Int = 7,942.26` |
+| **`TV-16`** | 24-Month Flat-Rate Vehicle Lease + EAR / IRR Disclosure | `P = 240,000.00 LKR`, `r_flat = 10%` annual, `n = 24` months | `Total Int = 48,000.00`; `EMI = 12,000.00` (`10,000.00` prin + `2,000.00` int); Monthly IRR = `1.513084%`; Nominal APR = `18.16%`; **EAR = `19.75%`** |
+| **`TV-17`** | Partial Repayment < Accrued Interest (Waterfall Guard) | `P = 50,000.00`, `Late Fee = 500.00`, `Accrued Int = 2,000.00`, Payment = `1,800.00` | `Fee Paid = 500.00`, `Int Paid = 1,300.00`, `Prin Paid = 0.00`; `Carried Unpaid Int = 700.00`; `Remaining Prin = 50,000.00` |
+| **`TV-18`** | 22K Gold Pawn — 15-Day Minimum Floor Early Redemption | `P = 100,000.00`, `r = 18%` (`ACT/365`), `min_days = 15`, `ticket_fee = 250.00`, redeemed Day `5` | `d_eff = 15` days; `I = 739.73`; Redemption Payoff = `100,989.73 LKR` |
+| **`TV-19`** | 22K Gold Pawn — Partial-Principal Renewal + Cycle 2 Redemption | `22K` Chain (`gross 18.50g`, `stone 0.50g`, `net 18.00g`), `P = 200,000.00`, `r = 18%` (`ACT/365`). Cycle 1: Renew Day `90` paying `50,000.00` prin + `500.00` fee. Cycle 2: Redeem Day `30`. | Cycle 1 Int = `8,876.71`, Renewal Cash = `59,376.71`, New Prin = `150,000.00`. Cycle 2 Int = `2,219.18`, Redemption Payoff = `152,219.18 LKR`; Asset `pledge_status -> 'free'` |
+| **`TV-20`** | Gold Pawn Overdue Tiered Rate Escalation | `P = 100,000.00`, Days `1..90` at `18%`, Days `> 90` at `24%` (`ACT/365`), redeemed Day `110` | `I_reg = 4438.3561643836` + `I_overdue = 1315.0684931507` = `5753.4246575342` → `5,753.42`; Redemption Payoff = `105,753.42 LKR` |
+| **`TV-21`** | Money Lent to Others (`0%` Informal Loan) | Lent `30,000.00 LKR` (`0%`), repayments `12,500.00` then `10,000.00` | Remaining `Money Lent Receivable = 7,500.00 LKR`; `Interest Income = 0.00 LKR` |
