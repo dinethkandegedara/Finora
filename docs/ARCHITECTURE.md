@@ -1,7 +1,7 @@
 # FINORA — SYSTEM ARCHITECTURE & MODULAR MONOLITH SPECIFICATION
 
 **Last Updated:** 2026-12-10  
-**Current Coverage:** Part 1 (Domain Boundaries — `FIN-P02-S01`), Part 2 (Backend Runtime, Queues & Caching — `FIN-P02-S02`)  
+**Current Coverage:** Part 1 (Domain Boundaries — `FIN-P02-S01`), Part 2 (Backend Runtime, Queues & Caching — `FIN-P02-S02`), Part 3 (Vue 3 SPA Architecture — `FIN-P02-S03`)  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`FINORA_TECHNICAL_REQUIREMENTS.md`](../FINORA_TECHNICAL_REQUIREMENTS.md)
 
 ---
@@ -134,3 +134,27 @@ Governed by [`ADR-006`](DECISION_LOG.md#adr-006--decimal-arithmetic-via-brickmon
 ### 4.3 Distributed Ledger Lock Naming & Budgets
 - **Lock Key:** `finora:lock:ledger:u:{user_id}` (TTL `10s`, wait timeout `5s`), complementing MySQL InnoDB `SELECT ... FOR UPDATE` row locks on involved `financial_accounts` (always sorted `ORDER BY id ASC` to prevent deadlocks).
 - **Transport & Cookie Security:** Stateful SPA routes enforce CSRF verification and `HttpOnly`, `SameSite=Lax`, `Secure` (production) cookies; outbound FX and AI HTTP clients enforce TLS 1.2+ with strict timeouts.
+
+---
+
+## 5. Vue 3 + TypeScript SPA Architecture (Part 3)
+
+Governed by [`ADR-012`](DECISION_LOG.md#adr-012--vue-3-script-setup-langts--strict-typescript-decimalstring) through [`ADR-016`](DECISION_LOG.md#adr-016--pure-vue-3-dashtreme-adaptation-without-jquery--strict-xsscsp-hygiene).
+
+### 5.1 Frontend Source Structure (`frontend/src/`)
+- `assets/` — Finora brand marks and self-hosted Dashtreme Gaussian background textures (`bg-theme1`–`bg-theme6`).
+- `components/ui/` — Reusable Dashtreme-adapted primitives (`FinCard`, `FinKpiStrip`, `FinDataTable`, `FinMoneyInput`, `FinDrawer`, `FinConfirmDialog`, `FinEmptyState`, `FinSkeleton`).
+- `composables/` — `useTheme`, `usePrivacyBlur`, `useProgressiveDisclosure`, `useUnsavedChangesGuard`, `useMoneyFormatter`.
+- `layouts/` — `AuthLayout.vue` (`.card-authentication1` centered glass card) and `AppShellLayout.vue` (250px sidebar, 60px topbar, 260px theme-switcher drawer).
+- `modules/<domain>/` — Lazy-loaded domain views, forms, and local sub-components for all 16 modules.
+- `router/` — Vue Router 4 definitions enforcing `requiresAuth`, `guestOnly`, and `requiresOnboardingComplete`.
+- `services/api/` — Typed Axios client (`http.ts`) + per-domain API adapters.
+- `stores/` — Pinia stores (`useAuthStore`, `useProfileStore`, `useUiStore`, and module stores).
+- `types/` — Shared TypeScript DTOs defining `export type DecimalString = string` and `MonetaryValue`.
+- `utils/` — Locale-aware `Intl.NumberFormat` helpers and non-authoritative preview calculators.
+
+### 5.2 Theme Persistence, `DecimalString` & Axios Interceptor Contracts
+1. **Theme & Privacy-Blur Sync (`useUiStore`):** Persists active theme (`bg-theme1`–`bg-theme15` or `bg-theme-light`) and `privacy_blur_enabled` in `localStorage` for instant zero-flash pre-auth paint, and syncs to `user_settings` via `/api/v1/settings` upon authentication.
+2. **Strict `DecimalString` Transport:** Every monetary, FX, interest, and quantity field in TypeScript interfaces uses `DecimalString` (`string`), never `number`. Live form previews (e.g., split-sum remainder) are visual guidance only; the backend response is authoritative.
+3. **Axios Interceptors (`http.ts`):** Bootstraps `/sanctum/csrf-cookie`, injects `Idempotency-Key: <UUIDv4>` on financial `POST` mutations, maps `422` validation errors directly to form field error bags, and clears Pinia auth state + redirects to `/login` on `401`.
+4. **XSS & CSP Hygiene:** Zero `v-html` on untrusted user or AI strings; dirty financial forms prompt confirmation on route leave (`useUnsavedChangesGuard`).

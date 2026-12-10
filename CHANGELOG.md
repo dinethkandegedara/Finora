@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 + TypeScript SPA Architecture ADRs (`FIN-P02-S03`, 2026-12-10)
+- Appended `ADR-012` through `ADR-016` (`Accepted`) to `docs/DECISION_LOG.md` locking `<script setup lang="ts">` + strict `DecimalString` typing, Pinia store topology, Vue Router 4 guards + lazy chunks, typed Axios `/api/v1` client with Sanctum CSRF & automatic `Idempotency-Key`, and pure Vue 3 Dashtreme adaptation without jQuery (`vue-chartjs`, `@fullcalendar/vue3`, zero `v-html`).
+- Appended Part 3 (Section 5) to `docs/ARCHITECTURE.md` documenting `frontend/src/` structure, theme/privacy-blur sync, and interceptor contracts.
+- Updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P02-S04`).
+
 ### Added — Backend Stack, Decimal Math, Queue & Storage ADRs (`FIN-P02-S02`, 2026-12-10)
 - Appended `ADR-006` through `ADR-011` (`Accepted`) to `docs/DECISION_LOG.md` locking `brick/money` + `ext-bcmath`, MySQL 8.0 strict mode, Sanctum SPA cookie + mobile token auth, 6 Redis queue lanes, tenant-namespaced versioned caching, and private non-public document storage.
 - Appended Part 2 (Section 4) to `docs/ARCHITECTURE.md` detailing queue lanes, `finora:u:{user_id}:...` cache invalidation, and `finora:lock:ledger:u:{user_id}` lock budgets.

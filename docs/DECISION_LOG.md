@@ -201,3 +201,68 @@ If any future mini-step discovers a contradiction between an **`Accepted`** ADR 
   - Eliminates direct-URL leaks and spoofed-extension uploads.
   - Creates a complete audit trail of every sensitive financial document preview and download.
 - **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-012 — Vue 3 `<script setup lang="ts">` & Strict TypeScript (`DecimalString`)
+- **ID:** `ADR-012`
+- **Title:** Vue 3 `<script setup lang="ts">` & Strict TypeScript (`DecimalString`)
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** JavaScript `number` uses IEEE-754 double precision and silently corrupts large or high-precision decimal values; loose TypeScript (`any`) masks API contract drift across 16 financial modules.
+- **Decision:** Author all Vue 3 components with `<script setup lang="ts">` under strict TypeScript (`"strict": true`, `"noUncheckedIndexedAccess": true`), banning `any` in financial DTOs. All monetary amounts, FX rates, quantities, and interest rates MUST be typed as `export type DecimalString = string`—never `number`.
+- **Consequences:**
+  - Eliminates client-side floating-point precision loss and catches API payload mismatches at build time via `vue-tsc --noEmit`.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-013 — Pinia Store Topology & Non-Authoritative Preview Rule
+- **ID:** `ADR-013`
+- **Title:** Pinia Store Topology & Non-Authoritative Preview Rule
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Global authentication, user financial profile, UI shell state (Dashtreme theme, sidebar collapse, privacy blur), and module collections require predictable reactive state without duplicating backend accounting math.
+- **Decision:** Structure Pinia into core shell stores (`useAuthStore`, `useProfileStore`, `useUiStore`) plus lazy module stores (`useAccountsStore`, `useTransactionsStore`, `useBudgetsStore`, etc.). Frontend stores MAY compute non-authoritative preview hints (e.g., split remainder badge in a form), but **NEVER** execute authoritative financial rounding, ledger posting, or balance persistence—backend API responses are always canonical.
+- **Consequences:**
+  - Keeps UI responsive and modular while upholding Product Principle #10 (backend-only authoritative math).
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-014 — Vue Router 4 Guard Architecture & Lazy-Loaded Module Chunks
+- **ID:** `ADR-014`
+- **Title:** Vue Router 4 Guard Architecture & Lazy-Loaded Module Chunks
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Finora contains 16 modules; eagerly bundling every module slows initial load, and unguarded routes risk exposing onboarding or authenticated views inconsistently.
+- **Decision:** Configure Vue Router 4 with declarative route meta guards (`requiresAuth`, `guestOnly`, `requiresOnboardingComplete`), dynamic `import()` lazy-loaded chunks per module, and a reusable `useUnsavedChangesGuard` (`onBeforeRouteLeave` + `beforeunload`) prompting confirmation before abandoning dirty financial forms.
+- **Consequences:**
+  - Fast initial bundle load, deterministic auth/onboarding routing, and protection against accidental loss of complex multi-split or pawn forms.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-015 — Typed Axios `/api/v1` Client with Sanctum CSRF & Auto `Idempotency-Key`
+- **ID:** `ADR-015`
+- **Title:** Typed Axios `/api/v1` Client with Sanctum CSRF & Auto `Idempotency-Key`
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** Double-clicking a "Post Transaction" or "Record Loan Repayment" button over flaky mobile networks can create duplicate financial entries unless every mutation carries an idempotency key.
+- **Decision:** Centralize all API calls in a typed Axios client (`frontend/src/services/api/http.ts`) with `withCredentials: true`, automatic Sanctum `/sanctum/csrf-cookie` bootstrap, automatic `Idempotency-Key` (`crypto.randomUUID()`) header injection on financial `POST` mutations, centralized `401` session-expiry redirect, and structured `422` Laravel validation error bag mapping.
+- **Consequences:**
+  - Guarantees network-retry safety and uniform error handling across all 16 frontend modules.
+- **Supersedes / Superseded-by:** `None`
+
+---
+
+### ADR-016 — Pure Vue 3 Dashtreme Adaptation Without jQuery & Strict XSS/CSP Hygiene
+- **ID:** `ADR-016`
+- **Title:** Pure Vue 3 Dashtreme Adaptation Without jQuery & Strict XSS/CSP Hygiene
+- **Status:** `Accepted`
+- **Date:** `2026-12-10`
+- **Context:** The Dashtreme HTML/CSS reference uses legacy jQuery plugins (`app-script.js`, `sidebar-menu.js`, Chart.js v2) that mutate DOM state outside Vue's virtual DOM and weaken Content Security Policy posture.
+- **Decision:** Replace all legacy jQuery scripts with pure Vue 3 composables and modern typed libraries (`vue-chartjs` + Chart.js v4, `@fullcalendar/vue3`). Prohibit `v-html` on any untrusted user or AI-generated string (transaction notes, payee names, AI chat messages) and maintain strict CSP compatibility (no `eval` or inline `<script>`).
+- **Consequences:**
+  - Faithfully preserves Dashtreme's visual identity (15 themes + High-Contrast Light Mode) with zero jQuery debt and strong XSS defense.
+- **Supersedes / Superseded-by:** `None`
