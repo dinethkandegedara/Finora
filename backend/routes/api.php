@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
@@ -98,5 +99,18 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/ledger/entries', [LedgerController::class, 'index'])->name('api.v1.ledger.entries.index');
         Route::get('/ledger/entries/{id}', [LedgerController::class, 'show'])->whereNumber('id')->name('api.v1.ledger.entries.show');
+
+        Route::prefix('financial-accounts')->group(function (): void {
+            Route::get('/', [FinancialAccountController::class, 'index'])->name('api.v1.financial-accounts.index');
+            Route::post('/', [FinancialAccountController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.financial-accounts.store');
+            Route::get('/{id}', [FinancialAccountController::class, 'show'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.show');
+            Route::patch('/{id}', [FinancialAccountController::class, 'update'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.update');
+        });
     });
 });

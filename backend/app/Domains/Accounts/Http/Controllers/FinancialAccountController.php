@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Accounts\Http\Controllers;
+
+use App\Domains\Accounts\Http\Requests\StoreFinancialAccountRequest;
+use App\Domains\Accounts\Http\Requests\UpdateFinancialAccountRequest;
+use App\Domains\Accounts\Http\Resources\FinancialAccountResource;
+use App\Domains\Accounts\Models\FinancialAccount;
+use App\Domains\Accounts\Services\AccountManagementService;
+use App\Domains\Identity\Models\User;
+use App\Shared\Enums\ErrorCode;
+use App\Shared\Http\ApiResponder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+class FinancialAccountController
+{
+    public function __construct(
+        private readonly AccountManagementService $accountService,
+    ) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $query = FinancialAccount::query()
+            ->withoutTenantScope()
+            ->where('user_id', $user->id)
+            ->orderBy('sort_order')
+            ->orderBy('name');
+
+        if (! $request->boolean('include_archived')) {
+            $query->where('is_archived', false);
+        }
+
+        $type = $request->query('account_type');
+        if (is_string($type) && trim($type) !== '') {
+            $query->where('account_type', trim($type));
+        }
+
+        $currency = $request->query('currency_code');
+        if (is_string($currency) && strlen(trim($currency)) === 3) {
+            $query->where('currency_code', strtoupper(trim($currency)));
+        }
+
+        $accounts = $query->get();
+
+        return ApiResponder::ok(
+            FinancialAccountResource::collection($accounts)->resolve($request),
+            ['count' => $accounts->count()],
+        );
+    }
+
+    public function store(StoreFinancialAccountRequest $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $account = $this->accountService->create($user, $request->validated());
+
+        return ApiResponder::created((new FinancialAccountResource($account))->resolve($request));
+    }
+
+    public function show(Request $request, int $id): JsonResponse
+    {
+        /** @var FinancialAccount|null $account */
+        $account = FinancialAccount::query()->withoutTenantScope()->find($id);
+
+        if ($account === null || Gate::denies('view', $account)) {
+            return ApiResponder::error(
+                ErrorCode::NOT_FOUND,
+                'The requested financial account was not found.',
+                404,
+            );
+        }
+
+        return ApiResponder::ok((new FinancialAccountResource($account))->resolve($request));
+    }
+
+    public function update(UpdateFinancialAccountRequest $request, int $id): JsonResponse
+    {
+        /** @var FinancialAccount|null $account */
+        $account = FinancialAccount::query()->withoutTenantScope()->find($id);
+
+        if ($account === null || Gate::denies('update', $account)) {
+            return ApiResponder::error(
+                ErrorCode::NOT_FOUND,
+                'The requested financial account was not found.',
+                404,
+            );
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        $updated = $this->accountService->update($user, $account, $request->validated());
+
+        return ApiResponder::ok((new FinancialAccountResource($updated))->resolve($request));
+    }
+}

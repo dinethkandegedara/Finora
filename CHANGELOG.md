@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Account CRUD & Atomic Opening Balance Posting (`FIN-P07-S02`, 2026-12-14)
+- Implemented `AccountManagementService`, synchronous `SyncAccountBalanceOnLedgerPosted` listener, `FinancialAccountController` (`GET`/`POST`/`GET {id}`/`PATCH {id}` `/api/v1/financial-accounts` with `idempotent` middleware), `StoreFinancialAccountRequest`, `UpdateFinancialAccountRequest`, and `FinancialAccountResource`.
+- Verified opening balances post strictly to `Opening Balance Equity` (supporting Asset, Credit Card Liability, and Foreign Currency FX snapshots), zero opening balance skips journal creation, and currency/account_type lock once ledger entries exist (`422 ACCOUNT_IMMUTABLE_PROPERTY`).
+- Added `FinancialAccountCrudTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `62/62` Pest passing).
+
 ### Added — `financial_accounts` Schema for All 9 Account Types (`FIN-P07-S01`, 2026-12-14)
 - Created `financial_accounts` migration (`DECIMAL(19,4)`, `ON DELETE RESTRICT` on `ledger_account_id`), `AccountType` enum (all 9 types mapping `credit_card` -> `LIABILITY`, others -> `ASSET`), `FinancialAccount` model (`BelongsToUser`), `FinancialAccountPolicy`, and `FinancialAccountFactory`.
 - Added `FinancialAccountModelTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `60/60` Pest passing).
