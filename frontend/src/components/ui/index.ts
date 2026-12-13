@@ -14,10 +14,18 @@ export type { CheckboxVariant } from './FinCheckbox.vue';
 export { default as FinConfirmDialog } from './FinConfirmDialog.vue';
 export type { ConfirmDialogTier } from './FinConfirmDialog.vue';
 
+export { default as FinDataTable } from './FinDataTable.vue';
+export type { DataTableColumn, DataTableSort, SortDirection, TableRow } from './FinDataTable.vue';
+
 export { default as FinDatePicker } from './FinDatePicker.vue';
 
 export { default as FinDrawer } from './FinDrawer.vue';
 export type { DrawerSide } from './FinDrawer.vue';
+
+export { default as FinEmptyState } from './FinEmptyState.vue';
+export type { EmptyStateVariant } from './FinEmptyState.vue';
+
+export { default as FinErrorBanner } from './FinErrorBanner.vue';
 
 export { default as FinInput } from './FinInput.vue';
 
@@ -35,7 +43,12 @@ export type { DisclosureTier } from './FinProgressiveSection.vue';
 export { default as FinSelect } from './FinSelect.vue';
 export type { SelectOption } from './FinSelect.vue';
 
+export { default as FinSkeleton } from './FinSkeleton.vue';
+export type { SkeletonVariant } from './FinSkeleton.vue';
+
 export { default as FinTabs } from './FinTabs.vue';
 export type { TabItem } from './FinTabs.vue';
 
 export { default as FinTextarea } from './FinTextarea.vue';
+
+export { default as FinToastStack } from './FinToastStack.vue';

@@ -4,6 +4,12 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — `FinDataTable`, Feedback Primitives & Typed Axios `/api/v1` Client (`FIN-P04-S10`, 2026-12-13)
+- Created `frontend/src/types/api.ts` (`ApiSuccessResponse<T>`, `ApiPaginatedResponse<T>`, `ApiErrorResponse`, `ValidationErrors`, `FinoraApiError`) and `frontend/src/services/api/client.ts` (Axios `/api/v1` client with `withCredentials`, `withXSRFToken`, `ensureCsrfCookie()`, `withIdempotencyKey()`, `registerUnauthorizedHandler()`, and response interceptor normalizing `422`/`401`/`429`/network errors without swallowing errors or coercing monetary strings).
+- Created `frontend/src/stores/toast.ts` (`useToastStore`) and mounted `FinToastStack.vue` globally in `frontend/src/App.vue` (`aria-live="polite"`, auto-dismiss with pause-on-hover).
+- Built `FinDataTable.vue` (sortable headers, multi-row selection, right-aligned `fin-tabular` numeric columns, loading skeleton, empty slot, pagination footer), `FinSkeleton.vue`, `FinEmptyState.vue`, and `FinErrorBanner.vue` (displaying `request_id` + Retry), exported via `frontend/src/components/ui/index.ts`.
+- Added `client.spec.ts` and `DataTableAndFeedback.spec.ts` (`30/30` Vitest tests passing; `npm run quality` green) and updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S11`).
+
 ### Added — Core Vue 3 UI Primitives & Focus-Trapped Overlays (`FIN-P04-S09`, 2026-12-13)
 - Created `frontend/src/composables/useFocusTrap.ts` implementing WCAG 2.1 AA Tab/Shift+Tab focus containment, `Escape` handling, and triggering-element focus restoration.
 - Built 15 reusable Finora UI primitives in `frontend/src/components/ui/` + barrel `index.ts`: `FinCard`, `FinMetricStrip` (with `fin-tabular` & `privacyBlur` masking), `FinBadge`, `FinProgressBar`, `FinTabs`, `FinProgressiveSection` (auto-expands when `hasPopulatedData === true`), `FinButton` (loading lock), `FinInput`, `FinTextarea`, `FinSelect`, `FinCheckbox`, `FinDatePicker` (strict `YYYY-MM-DD` strings without UTC `Date` drift), `FinModal`, `FinDrawer`, and `FinConfirmDialog` (financial impact summary + `high-risk` typed `confirmPhrase` guard).
