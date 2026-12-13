@@ -73,6 +73,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/categories/rules',
+      name: 'categories.rules',
+      component: () => import('@/modules/categories/views/CategorizationRulesView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/settings/profile',
       name: 'settings.profile',
       component: () => import('@/modules/identity/views/ProfileSettingsView.vue'),

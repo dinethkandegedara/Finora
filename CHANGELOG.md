@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 Categorization Rule Builder & Dry-Run Tester (`FIN-P08-S09`, 2026-12-14)
+- Created `CategorizationRulesView.vue` (`/categories/rules`), `CategorizationRuleModal.vue` (dynamic condition rows with `FinMoneyInput` for amount conditions, priority, `ALL`/`ANY`, category & tag assignment, `stop_on_match`), and `RuleDryRunModal.vue` wired to `POST /api/v1/categorization-rules/dry-run`.
+- Added `CategorizationRules.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `51/51` Vitest, `vite build`).
+
 ### Added — Dashtreme Icon/Color Pickers & Tag Manager UI (`FIN-P08-S08`, 2026-12-14)
 - Created allow-listed `iconCatalog.ts` (80+ semantic financial `zmdi` icons & 16 accessible color tokens), `FinIconPicker.vue`, `FinColorPicker.vue` (wired into `CategoryFormModal.vue`), `useTagsStore`, and `TagsManagerView.vue` (`/categories/tags`, with kind tabs, usage counts, and delete confirmation).
 - Added `PickersAndTags.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `49/49` Vitest, `vite build`).

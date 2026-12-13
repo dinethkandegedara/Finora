@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-14  
-**Current Project Stage:** Phase 08 In Progress — Dashtreme Icon/Color Pickers & Tag Manager UI Built (`FIN-P08-S08`)  
-**Next Recommended Prompt:** `FIN-P08-S09`  
+**Current Project Stage:** Phase 08 In Progress — Vue 3 Categorization Rule Builder & Dry-Run Tester Built (`FIN-P08-S09`)  
+**Next Recommended Prompt:** `FIN-P08-S10`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 7 (`PHASE 01` – `PHASE 07` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 80 |
-| **Pending Mini-Steps** | 179 |
+| **Completed Mini-Steps** | 81 |
+| **Pending Mini-Steps** | 178 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`79/79` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`49/49` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P08-S09` — Build Vue 3 Categorization Rule Builder & Dry-Run Rule Tester Modal |
+| **Current Test Status** | Backend `composer quality` (`79/79` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`51/51` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P08-S10` — Build Reusable `FinCategorySelect` & `FinTagInput` Components and Phase 08 Sign-Off |
 
 ---
 
@@ -33,7 +33,7 @@
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 8 | In Progress (`Next: FIN-P08-S09`) |
+| **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 9 | In Progress (`Next: FIN-P08-S10`) |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 0 | Pending |
 | **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 0 | Pending |
 | **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 0 | Pending |
@@ -138,12 +138,13 @@
 | `FIN-P08-S06` | 08 | Implement Hierarchical Category Roll-Up Summary & Period Comparison Query Service | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `79/79` Pest passing incl. `CategorySummaryTest`) |
 | `FIN-P08-S07` | 08 | Build Vue 3 Category Tree Manager (4 Domain Tabs, Nested Subcategories, Merge/Archive Dialogs) | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `46/46` Vitest incl. `CategoriesView.spec.ts`, `vite build`) |
 | `FIN-P08-S08` | 08 | Build Vue 3 Dashtreme Icon & Color Token Picker + Tag/Label Management UI | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `49/49` Vitest incl. `PickersAndTags.spec.ts`, `vite build`) |
+| `FIN-P08-S09` | 08 | Build Vue 3 Categorization Rule Builder & Dry-Run Rule Tester Modal | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `51/51` Vitest incl. `CategorizationRules.spec.ts`, `vite build`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `179` (`FIN-P08-S09` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `178` (`FIN-P08-S10` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -154,7 +155,7 @@
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
 | **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`79/79` Pest tests on `finora_testing`; Pint & Larastan L6 `0` errors) |
-| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `49/49` Vitest tests, `vite build`) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `51/51` Vitest tests, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---
