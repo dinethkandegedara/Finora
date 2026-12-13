@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-14  
-**Current Project Stage:** Phase 06 In Progress — `exchange_rates` Schema & Historical FX Resolver Built (`FIN-P06-S02`)  
-**Next Recommended Prompt:** `FIN-P06-S03`  
+**Current Project Stage:** Phase 06 In Progress — `ledger_accounts` Chart & `SystemLedgerProvisioner` Built (`FIN-P06-S03`)  
+**Next Recommended Prompt:** `FIN-P06-S04`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 5 (`PHASE 01`, `PHASE 02`, `PHASE 03`, `PHASE 04`, `PHASE 05` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 54 |
-| **Pending Mini-Steps** | 205 |
+| **Completed Mini-Steps** | 55 |
+| **Pending Mini-Steps** | 204 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`48/48` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`38/38` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P06-S03` — Implement Internal `ledger_accounts` Chart Schema & System Equity/Clearing Account Provisioner per User |
+| **Current Test Status** | Backend `composer quality` (`49/49` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`38/38` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P06-S04` — Implement `journal_entries` & `journal_lines` Migrations, Models & Database-Level Integrity Constraints |
 
 ---
 
@@ -31,7 +31,7 @@
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
-| **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 2 | In Progress (`Next: FIN-P06-S03`) |
+| **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 3 | In Progress (`Next: FIN-P06-S04`) |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 0 | Pending |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 0 | Pending |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 0 | Pending |
@@ -112,12 +112,13 @@
 | `FIN-P05-S11` | 05 | Build Vue 3 User Profile, Financial Settings, Active Sessions & Audit History Views (Phase 05 Sign-Off) | 2026-12-14 | Passed (`composer quality` `42/42` Pest + `npm run quality` `38/38` Vitest; Phase 05 Signed Off) |
 | `FIN-P06-S01` | 06 | Implement Immutable `MoneyValue` & `MoneyMathService` (`Brick\Math` + Largest-Remainder Splitter) | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `46/46` Pest passing incl. `MoneyMathServiceTest`) |
 | `FIN-P06-S02` | 06 | Implement `exchange_rates` Schema, Historical FX Snapshot Resolver & Manual User Rate Override Service | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `48/48` Pest passing incl. `ExchangeRateResolverTest`) |
+| `FIN-P06-S03` | 06 | Implement Internal `ledger_accounts` Chart Schema & `SystemLedgerProvisioner` per User | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `49/49` Pest passing incl. `SystemLedgerProvisionerTest`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `205` (`FIN-P06-S03` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `204` (`FIN-P06-S04` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---

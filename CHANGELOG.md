@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — `ledger_accounts` Chart & `SystemLedgerProvisioner` (`FIN-P06-S03`, 2026-12-14)
+- Created `ledger_accounts` migration, `LedgerAccountType`, `NormalBalance`, `SystemLedgerKey` (10 canonical system accounts), `LedgerAccount` model (`BelongsToUser` + system deletion guard), `SystemLedgerProvisioner`, and `ProvisionUserSystemLedgerAccounts` listener wired to `UserRegistered`.
+- Added `SystemLedgerProvisionerTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `49/49` Pest passing).
+
 ### Added — `exchange_rates` Schema & Historical FX Snapshot Resolver (`FIN-P06-S02`, 2026-12-14)
 - Created `exchange_rates` migration (`DECIMAL(24,10)`, `DATE`, `UNIQUE(user_id, from, to, rate_date)`), `ExchangeRate` model, `FxFeedProviderContract`, `FxRateUnavailableException`, `ExchangeRateResolverService` (5-tier priority: identity -> manual override -> direct user/system exact/prior -> inverse `1/rate` -> loud `422 FX_RATE_UNAVAILABLE`), and `/api/v1/exchange-rates` endpoints.
 - Added `ExchangeRateResolverTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `48/48` Pest passing).
