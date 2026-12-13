@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Category CRUD, Cycle Guards, Reordering, Merge & Archival (`FIN-P08-S03`, 2026-12-14)
+- Implemented `CategoryManagementService` (single-query O(N) tree assembly, `depth <= 2` enforcement, `CATEGORY_CYCLE_DETECTED` guard on reparent/merge, immutable `domain_type`, batch reordering, cascade archival/unarchival, and atomic category merge), `CategoryController`, and Form Requests for `/api/v1/categories*`.
+- Added `CategoryCrudTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `76/76` Pest passing).
+
 ### Added — Non-Country-Locked Starter Category Provisioner (`FIN-P08-S02`, 2026-12-14)
 - Created `StarterCategoryCatalog` (41 internationally neutral categories across `income`, `expense`, `asset`, `liability` with nested subcategories), idempotent `DefaultCategoryProvisioner`, `ProvisionUserStarterCategories` listener wired to `UserRegistered`, and `finora:seed-starter-categories` Artisan command.
 - Added `DefaultCategoryProvisionerTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `74/74` Pest passing).

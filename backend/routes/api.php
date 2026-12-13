@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
+use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
@@ -152,6 +153,16 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/reconciliations/{recId}/cancel', [AccountReconciliationController::class, 'cancel'])
                 ->whereNumber(['id', 'recId'])
                 ->name('api.v1.financial-accounts.reconciliations.cancel');
+        });
+
+        Route::prefix('categories')->group(function (): void {
+            Route::get('/', [CategoryController::class, 'index'])->name('api.v1.categories.index');
+            Route::post('/', [CategoryController::class, 'store'])->name('api.v1.categories.store');
+            Route::post('/reorder', [CategoryController::class, 'reorder'])->name('api.v1.categories.reorder');
+            Route::patch('/{id}', [CategoryController::class, 'update'])->whereNumber('id')->name('api.v1.categories.update');
+            Route::post('/{id}/archive', [CategoryController::class, 'archive'])->whereNumber('id')->name('api.v1.categories.archive');
+            Route::post('/{id}/unarchive', [CategoryController::class, 'unarchive'])->whereNumber('id')->name('api.v1.categories.unarchive');
+            Route::post('/{id}/merge', [CategoryController::class, 'merge'])->whereNumber('id')->name('api.v1.categories.merge');
         });
     });
 });
