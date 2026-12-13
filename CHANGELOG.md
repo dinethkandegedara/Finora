@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 Financial Money Primitives & Ledger Entry Inspector (`FIN-P06-S09`, 2026-12-14)
+- Created `useReferenceStore`, string-based `useMoneyFormatter.ts` (zero JS `Number()` coercion for 14+ digit balances), `FinMoneyDisplay.vue` (tabular + Privacy Blur `"Balance hidden"`), `FinMoneyInput.vue` (`inputmode="decimal"`, paste sanitizer, `JPY` 0-decimal enforcement, scientific-notation & wheel blocking), `FinCurrencySelect.vue`, and `LedgerEntryInspectorDrawer.vue` (balanced DR === CR table).
+- Added `FinMoney.spec.ts` (`npm run quality`: `vue-tsc`, `eslint`, `41/41` Vitest, `vite build`).
+
 ### Added — `LedgerBalanceService`, Monthly Snapshots & Inspector API (`FIN-P06-S08`, 2026-12-14)
 - Created `ledger_balance_snapshots` migration, `LedgerBalanceSnapshot` model, `LedgerBalanceDto`/`LedgerPeriodDto`/`TrialBalanceDto`, `LedgerSnapshotService` (auto-syncing on `JournalEntryPosted`, including backdated entries), `LedgerBalanceService` (point-in-time balance, period activity, zero-drift Trial Balance), `JournalEntryPolicy`, `JournalEntryResource`, and read-only `GET /api/v1/ledger/entries` & `GET /api/v1/ledger/entries/{id}`.
 - Added `LedgerBalanceServiceTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `57/57` Pest passing).

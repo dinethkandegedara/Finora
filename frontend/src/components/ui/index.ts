@@ -14,6 +14,8 @@ export type { CheckboxVariant } from './FinCheckbox.vue';
 export { default as FinConfirmDialog } from './FinConfirmDialog.vue';
 export type { ConfirmDialogTier } from './FinConfirmDialog.vue';
 
+export { default as FinCurrencySelect } from './FinCurrencySelect.vue';
+
 export { default as FinDataTable } from './FinDataTable.vue';
 export type { DataTableColumn, DataTableSort, SortDirection, TableRow } from './FinDataTable.vue';
 
@@ -34,6 +36,11 @@ export type { MetricStripItem } from './FinMetricStrip.vue';
 
 export { default as FinModal } from './FinModal.vue';
 export type { ModalSize } from './FinModal.vue';
+
+export { default as FinMoneyDisplay } from './FinMoneyDisplay.vue';
+export type { MoneyColorMode } from './FinMoneyDisplay.vue';
+
+export { default as FinMoneyInput } from './FinMoneyInput.vue';
 
 export { default as FinProgressBar } from './FinProgressBar.vue';
 

@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-14  
-**Current Project Stage:** Phase 06 In Progress — `LedgerBalanceService`, Snapshots & Inspector API Built (`FIN-P06-S08`)  
-**Next Recommended Prompt:** `FIN-P06-S09`  
+**Current Project Stage:** Phase 06 In Progress — Vue 3 `FinMoneyDisplay`, `FinMoneyInput`, `FinCurrencySelect` & `LedgerEntryInspectorDrawer` Built (`FIN-P06-S09`)  
+**Next Recommended Prompt:** `FIN-P06-S10`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 5 (`PHASE 01`, `PHASE 02`, `PHASE 03`, `PHASE 04`, `PHASE 05` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 60 |
-| **Pending Mini-Steps** | 199 |
+| **Completed Mini-Steps** | 61 |
+| **Pending Mini-Steps** | 198 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`57/57` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`38/38` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P06-S09` — Build Vue 3 `FinMoneyDisplay`, `FinMoneyInput`, Currency Formatter & `LedgerEntryInspectorDrawer` |
+| **Current Test Status** | Backend `composer quality` (`57/57` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`41/41` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P06-S10` — Execute Comprehensive Financial Engine & Multi-Currency Property/Invariant Test Suite (Phase 06 Sign-Off) |
 
 ---
 
@@ -31,7 +31,7 @@
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
-| **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 8 | In Progress (`Next: FIN-P06-S09`) |
+| **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 9 | In Progress (`Next: FIN-P06-S10`) |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 0 | Pending |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 0 | Pending |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 0 | Pending |
@@ -118,12 +118,13 @@
 | `FIN-P06-S06` | 06 | Implement `IdempotencyService`, HTTP `Idempotency-Key` Middleware & Pruning Command | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `53/53` Pest passing incl. `IdempotencyMiddlewareTest`) |
 | `FIN-P06-S07` | 06 | Implement Immutable `LedgerReversalService`, Replacement Adjustment & Audit Linkage | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `55/55` Pest passing incl. `LedgerReversalServiceTest`) |
 | `FIN-P06-S08` | 06 | Implement `LedgerBalanceService`, `ledger_balance_snapshots` Rollup Engine & Inspector API | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `57/57` Pest passing incl. `LedgerBalanceServiceTest`) |
+| `FIN-P06-S09` | 06 | Build Vue 3 `FinMoneyDisplay`, `FinMoneyInput`, `FinCurrencySelect` & `LedgerEntryInspectorDrawer` | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `41/41` Vitest incl. `FinMoney.spec.ts`, `vite build`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `199` (`FIN-P06-S09` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `198` (`FIN-P06-S10` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
