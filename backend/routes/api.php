@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
 use App\Domains\Identity\Http\Controllers\PasswordController;
+use App\Domains\Identity\Http\Controllers\SessionController;
+use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
@@ -42,7 +44,7 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('id')
             ->name('api.v1.auth.verification.verify');
 
-        Route::middleware('auth:sanctum')->group(function (): void {
+        Route::middleware(['auth:sanctum', TrackAndVerifyUserSession::class])->group(function (): void {
             Route::post('/logout', [AuthController::class, 'logout'])
                 ->name('api.v1.auth.logout');
             Route::get('/me', [AuthController::class, 'me'])
@@ -52,6 +54,14 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
                 ->middleware('throttle:3,1')
                 ->name('api.v1.auth.verification.send');
+
+            Route::get('/sessions', [SessionController::class, 'index'])
+                ->name('api.v1.auth.sessions.index');
+            Route::delete('/sessions/others', [SessionController::class, 'destroyOthers'])
+                ->name('api.v1.auth.sessions.destroy-others');
+            Route::delete('/sessions/{id}', [SessionController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('api.v1.auth.sessions.destroy');
         });
     });
 });

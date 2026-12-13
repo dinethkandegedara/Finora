@@ -9,6 +9,7 @@ use App\Domains\Identity\Http\Requests\LoginRequest;
 use App\Domains\Identity\Http\Requests\RegisterRequest;
 use App\Domains\Identity\Http\Resources\UserResource;
 use App\Domains\Identity\Models\User;
+use App\Domains\Identity\Services\SessionManagerService;
 use App\Domains\Identity\Services\UserProvisioningService;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
@@ -27,6 +28,7 @@ class AuthController
 
     public function __construct(
         private readonly UserProvisioningService $provisioningService,
+        private readonly SessionManagerService $sessionManager,
     ) {}
 
     public function register(RegisterRequest $request): JsonResponse
@@ -50,12 +52,15 @@ class AuthController
 
         $deviceName = $validated['device_name'] ?? null;
         if (is_string($deviceName) && $deviceName !== '') {
-            $payload['token'] = $user->createToken($deviceName)->plainTextToken;
+            $newToken = $user->createToken($deviceName);
+            $payload['token'] = $newToken->plainTextToken;
+            $this->sessionManager->recordSession($user, $request, $deviceName, (int) $newToken->accessToken->getKey());
         } else {
             Auth::guard('web')->login($user);
             if ($request->hasSession()) {
                 $request->session()->regenerate();
             }
+            $this->sessionManager->recordSession($user, $request);
         }
 
         return ApiResponder::created($payload);
@@ -112,12 +117,15 @@ class AuthController
 
         $deviceName = $validated['device_name'] ?? null;
         if (is_string($deviceName) && $deviceName !== '') {
-            $payload['token'] = $user->createToken($deviceName)->plainTextToken;
+            $newToken = $user->createToken($deviceName);
+            $payload['token'] = $newToken->plainTextToken;
+            $this->sessionManager->recordSession($user, $request, $deviceName, (int) $newToken->accessToken->getKey());
         } else {
             Auth::guard('web')->login($user, (bool) ($validated['remember'] ?? false));
             if ($request->hasSession()) {
                 $request->session()->regenerate();
             }
+            $this->sessionManager->recordSession($user, $request);
         }
 
         return ApiResponder::ok($payload);
@@ -125,6 +133,9 @@ class AuthController
 
     public function logout(Request $request): JsonResponse
     {
+        $resolved = $this->sessionManager->resolveCurrentIdentifier($request);
+        $this->sessionManager->revokeByIdentifier($resolved['identifier']);
+
         $bearerToken = $request->bearerToken();
         if (is_string($bearerToken) && $bearerToken !== '') {
             PersonalAccessToken::findToken($bearerToken)?->delete();

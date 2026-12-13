@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Active Session Tracking & Remote Revocation (`FIN-P05-S05`, 2026-12-14)
+- Created `user_sessions` migration, `UserSession` model (`BelongsToUser`), `UserSessionPolicy`, `SessionManagerService` (5-min throttled `last_active_at` touch, device label parsing, token/web credential invalidation), `TrackAndVerifyUserSession` middleware, and `SessionController` (`GET /api/v1/auth/sessions`, `DELETE /sessions/others` requiring `current_password`, `DELETE /sessions/{id}`).
+- Wired session recording into `AuthController` and added `SessionManagementTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `35/35` Pest passing).
+
 ### Added — Password Recovery, Authenticated Change & Email Verification (`FIN-P05-S04`, 2026-12-14)
 - Implemented `PasswordController` (`/api/v1/auth/forgot-password` anti-enumeration `200`, `/reset-password` with token revocation, `PUT /password` rejecting identical reuse) and `EmailVerificationController` (signed `GET /email/verify/{id}/{hash}` and throttled `POST /email/verification-notification`).
 - Added queued `ResetPasswordNotification` and `VerifyEmailNotification` formatting SPA links, plus `PasswordAndVerificationTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `32/32` Pest passing).
