@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 Progressive Onboarding Wizard & Experience Tier Selector (`FIN-P05-S10`, 2026-12-14)
+- Built 4-step `OnboardingView.vue` (`/onboarding`) with accessible `aria-current="step"` stepper, live country-to-currency suggestion (preserving explicit user override), financial year presets, 3-card Experience Tier Selector, live Dashtreme 15+1 theme preview, and skip/complete flow wired to `/api/v1/reference/*` and `/api/v1/onboarding/*`.
+- Added `OnboardingView.spec.ts` (`npm run quality`: `vue-tsc`, `eslint`, `37/37` Vitest, `vite build`).
+
 ### Added — Vue 3 Dashtreme Auth Screens, Pinia Auth Store & Router Guards (`FIN-P05-S09`, 2026-12-14)
 - Created `frontend/src/types/identity.ts`, `frontend/src/utils/redirect.ts` (open-redirect sanitizer), and `frontend/src/stores/auth.ts` (`useAuthStore` with Sanctum CSRF handshake, theme/privacy-blur sync, and logout state reset).
 - Built `LoginView.vue`, `RegisterView.vue` (with live password strength bar), `ForgotPasswordView.vue`, and `ResetPasswordView.vue` inside `AuthLayout.vue`; wired Vue Router `requiresAuth`/`guestOnly`/`isOnboarding` guards and `AppShell`/`AppTopbar` user identity + logout flow.

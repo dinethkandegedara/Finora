@@ -43,6 +43,12 @@ const router = createRouter({
       component: () => import('@/modules/dashboard/views/SystemStatusView.vue'),
     },
     {
+      path: '/onboarding',
+      name: 'onboarding',
+      component: () => import('@/modules/identity/views/OnboardingView.vue'),
+      meta: { requiresAuth: true, isOnboarding: true },
+    },
+    {
       path: '/',
       name: 'home',
       component: () => import('@/modules/dashboard/views/HomePlaceholderView.vue'),

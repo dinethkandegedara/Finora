@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-13  
-**Current Project Stage:** Phase 05 In Progress — Vue 3 Dashtreme Auth Screens, Pinia Auth Store & Router Guards Built (`FIN-P05-S09`)  
-**Next Recommended Prompt:** `FIN-P05-S10`  
+**Current Project Stage:** Phase 05 In Progress — Vue 3 Progressive Onboarding Wizard & Experience Tier Selector Built (`FIN-P05-S10`)  
+**Next Recommended Prompt:** `FIN-P05-S11`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 4 (`PHASE 01`, `PHASE 02`, `PHASE 03`, `PHASE 04` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 50 |
-| **Pending Mini-Steps** | 209 |
+| **Completed Mini-Steps** | 51 |
+| **Pending Mini-Steps** | 208 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`42/42` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`36/36` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P05-S10` — Build Vue 3 Progressive Onboarding Wizard & Experience Tier Selector |
+| **Current Test Status** | Backend `composer quality` (`42/42` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`37/37` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P05-S11` — Build Vue 3 User Profile, Financial Settings, Active Sessions & Audit History Views (Phase 05 Sign-Off) |
 
 ---
 
@@ -30,7 +30,7 @@
 | **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
-| **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 9 | In Progress (`Next: FIN-P05-S10`) |
+| **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 10 | In Progress (`Next: FIN-P05-S11`) |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 0 | Pending |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 0 | Pending |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 0 | Pending |
@@ -108,12 +108,13 @@
 | `FIN-P05-S07` | 05 | Implement User Settings & Financial Profile API (Base Currency, FY Start, Locale, Theme, Experience Tier) | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `40/40` Pest passing incl. `ProfileSettingsTest`) |
 | `FIN-P05-S08` | 05 | Implement Guided Onboarding State Machine & Completion API | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `42/42` Pest passing incl. `OnboardingTest`) |
 | `FIN-P05-S09` | 05 | Build Vue 3 Dashtreme Auth Screens & Auth Pinia Store + Router Guards | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `36/36` Vitest incl. `AuthViews.spec.ts`, `vite build`) |
+| `FIN-P05-S10` | 05 | Build Vue 3 Progressive Onboarding Wizard & Experience Tier Selector | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `37/37` Vitest incl. `OnboardingView.spec.ts`, `vite build`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `209` (`FIN-P05-S10` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `208` (`FIN-P05-S11` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
