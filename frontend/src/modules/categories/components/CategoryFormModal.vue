@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import FinButton from '@/components/ui/FinButton.vue';
+import FinColorPicker from '@/components/ui/FinColorPicker.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
+import FinIconPicker from '@/components/ui/FinIconPicker.vue';
 import FinInput from '@/components/ui/FinInput.vue';
 import FinModal from '@/components/ui/FinModal.vue';
 import FinSelect, { type SelectOption } from '@/components/ui/FinSelect.vue';
@@ -184,18 +186,8 @@ async function handleSubmit(): Promise<void> {
         :error="fieldErrors.parent_id"
       />
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <FinInput
-          v-model="form.icon_key"
-          label="Icon Key"
-          placeholder="zmdi-label"
-        />
-        <FinInput
-          v-model="form.color_token"
-          label="Color Hex"
-          placeholder="#14b6ff"
-        />
-      </div>
+      <FinColorPicker v-model="form.color_token" />
+      <FinIconPicker v-model="form.icon_key" />
 
       <FinInput
         v-model="form.description"

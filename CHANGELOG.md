@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Dashtreme Icon/Color Pickers & Tag Manager UI (`FIN-P08-S08`, 2026-12-14)
+- Created allow-listed `iconCatalog.ts` (80+ semantic financial `zmdi` icons & 16 accessible color tokens), `FinIconPicker.vue`, `FinColorPicker.vue` (wired into `CategoryFormModal.vue`), `useTagsStore`, and `TagsManagerView.vue` (`/categories/tags`, with kind tabs, usage counts, and delete confirmation).
+- Added `PickersAndTags.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `49/49` Vitest, `vite build`).
+
 ### Added — Vue 3 Category Tree Manager & Merge Modal (`FIN-P08-S07`, 2026-12-14)
 - Created `frontend/src/types/categories.ts`, `useCategoriesStore`, `CategoriesView.vue` (4 domain tabs via `FinTabs`, expandable 3-level nested tree with rolled-up `FinMoneyDisplay` totals, search filter, archived toggle, `+ Subcategory` depth-2 guard, archive confirmation), `CategoryFormModal.vue`, and `CategoryMergeModal.vue`.
 - Registered `/categories` route and added `CategoriesView.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `46/46` Vitest, `vite build`).

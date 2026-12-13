@@ -67,6 +67,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/categories/tags',
+      name: 'categories.tags',
+      component: () => import('@/modules/categories/views/TagsManagerView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/settings/profile',
       name: 'settings.profile',
       component: () => import('@/modules/identity/views/ProfileSettingsView.vue'),
