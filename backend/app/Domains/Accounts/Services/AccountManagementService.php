@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Accounts\Services;
 
 use App\Domains\Accounts\Enums\AccountType;
+use App\Domains\Accounts\Enums\ReconciliationStatus;
+use App\Domains\Accounts\Models\AccountReconciliation;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Identity\Models\User;
 use App\Domains\Ledger\DTOs\JournalLineDraft;
@@ -22,6 +24,7 @@ use App\Shared\Enums\ErrorCode;
 use App\Shared\Exceptions\FinoraDomainException;
 use App\Shared\Money\MoneyMathService;
 use App\Shared\Money\MoneyValue;
+use App\Shared\Services\AuditLogger;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -35,6 +38,7 @@ class AccountManagementService
         private readonly MoneyMathService $moneyMath,
         private readonly AccountMetricsService $metricsService,
         private readonly AccountSummaryService $summaryService,
+        private readonly AuditLogger $auditLogger,
     ) {}
 
     /**
@@ -168,6 +172,122 @@ class AccountManagementService
             $this->summaryService->invalidateForUser($user->id);
 
             return $account->refresh()->load('ledgerAccount');
+        });
+    }
+
+    public function archive(User $user, FinancialAccount $account, bool $forceWithNonZeroBalance = false): FinancialAccount
+    {
+        $hasActiveRecon = AccountReconciliation::query()
+            ->withoutTenantScope()
+            ->where('user_id', $user->id)
+            ->where('financial_account_id', $account->id)
+            ->where('status', ReconciliationStatus::IN_PROGRESS->value)
+            ->exists();
+
+        if ($hasActiveRecon) {
+            throw new FinoraDomainException(
+                ErrorCode::VALIDATION_FAILED,
+                'Cannot archive an account while a statement reconciliation is in progress.',
+                409,
+                ['reconciliation' => ['Complete or cancel the in-progress reconciliation before archiving.']],
+            );
+        }
+
+        if (BigDecimal::of($account->current_balance)->compareTo(BigDecimal::zero()) !== 0 && ! $forceWithNonZeroBalance) {
+            throw new FinoraDomainException(
+                ErrorCode::VALIDATION_FAILED,
+                'Account has a non-zero balance. Explicit confirmation is required to archive it.',
+                422,
+                ['force_archive_with_nonzero_balance' => ['Confirm archival of non-zero balance account.']],
+            );
+        }
+
+        return DB::transaction(function () use ($user, $account): FinancialAccount {
+            $account->forceFill([
+                'is_archived' => true,
+                'archived_at' => now(),
+            ])->save();
+
+            $account->ledgerAccount()->update(['is_active' => false]);
+
+            $this->auditLogger->record(
+                eventType: 'account.archived',
+                userId: $user->id,
+                auditableType: FinancialAccount::class,
+                auditableId: $account->id,
+                newValues: ['current_balance' => $account->current_balance],
+            );
+
+            $this->summaryService->invalidateForUser($user->id);
+
+            return $account->refresh()->load('ledgerAccount');
+        });
+    }
+
+    public function unarchive(User $user, FinancialAccount $account): FinancialAccount
+    {
+        return DB::transaction(function () use ($user, $account): FinancialAccount {
+            $account->forceFill([
+                'is_archived' => false,
+                'archived_at' => null,
+            ])->save();
+
+            $account->ledgerAccount()->update(['is_active' => true]);
+
+            $this->auditLogger->record(
+                eventType: 'account.unarchived',
+                userId: $user->id,
+                auditableType: FinancialAccount::class,
+                auditableId: $account->id,
+            );
+
+            $this->summaryService->invalidateForUser($user->id);
+
+            return $account->refresh()->load('ledgerAccount');
+        });
+    }
+
+    public function delete(User $user, FinancialAccount $account): void
+    {
+        $hasLedgerLines = JournalLine::query()
+            ->withoutTenantScope()
+            ->where('ledger_account_id', $account->ledger_account_id)
+            ->exists();
+
+        $hasReconciliations = AccountReconciliation::query()
+            ->withoutTenantScope()
+            ->where('financial_account_id', $account->id)
+            ->exists();
+
+        if ($hasLedgerLines || $hasReconciliations) {
+            throw new FinoraDomainException(
+                ErrorCode::ACCOUNT_HAS_HISTORY_ARCHIVE_INSTEAD,
+                'Accounts with posted ledger history or reconciliations cannot be deleted. Archive the account instead.',
+                409,
+            );
+        }
+
+        DB::transaction(function () use ($user, $account): void {
+            $ledgerAccountId = $account->ledger_account_id;
+            $accountId = $account->id;
+            $accountName = $account->name;
+
+            $account->delete();
+
+            LedgerAccount::query()
+                ->withoutTenantScope()
+                ->where('id', $ledgerAccountId)
+                ->delete();
+
+            $this->auditLogger->record(
+                eventType: 'account.deleted',
+                userId: $user->id,
+                auditableType: FinancialAccount::class,
+                auditableId: $accountId,
+                oldValues: ['name' => $accountName],
+            );
+
+            $this->summaryService->invalidateForUser($user->id);
         });
     }
 

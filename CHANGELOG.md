@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Account Balance History, Ledger Register & Safe Archival (`FIN-P07-S07`, 2026-12-14)
+- Created `AccountHistoryService` (`getHistory` time-series for `30d`/`90d`/`1y`/`custom` and `getLedgerLines` paginated register with deterministic `BigDecimal` running balance and reconciliation cleared indicator).
+- Added `archive`, `unarchive`, and `delete` to `AccountManagementService` (blocking archive during active reconciliations `409`, requiring explicit `force_archive_with_nonzero_balance` for non-zero balances `422`, deactivating linked `ledger_account`, and forbidding hard-delete when history exists `409 ACCOUNT_HAS_HISTORY_ARCHIVE_INSTEAD`), plus `AccountHistoryAndArchiveTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `71/71` Pest passing).
+
 ### Added — Statement Reconciliation Engine & Adjustments (`FIN-P07-S06`, 2026-12-14)
 - Created `account_reconciliations` and `account_reconciliation_items` migrations, `ReconciliationStatus`, `AccountReconciliation`, `AccountReconciliationItem`, `AccountReconciliationService` (single active `in_progress` lock per account, cleared balance carry-forward from prior completed statement, line clearing toggle, zero-discrepancy finalization, explicit `post_adjustment_if_needed` journal entry against `SystemLedgerKey::RECONCILIATION_ADJUSTMENT_EQUITY`, and cancellation), `AccountReconciliationResource`, and `AccountReconciliationController`.
 - Added `AccountReconciliationTest.php` verifying full lifecycle, discrepancy guard (`RECONCILIATION_DISCREPANCY_UNRESOLVED`), adjustment entry auto-clearing, cancellation, and zero-drift ledger invariants (`composer quality`: Pint, Larastan L6 `0` err, `69/69` Pest passing).

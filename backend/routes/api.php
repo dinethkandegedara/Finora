@@ -117,6 +117,21 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/{id}', [FinancialAccountController::class, 'update'])
                 ->whereNumber('id')
                 ->name('api.v1.financial-accounts.update');
+            Route::get('/{id}/history', [FinancialAccountController::class, 'history'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.history');
+            Route::get('/{id}/ledger-lines', [FinancialAccountController::class, 'ledgerLines'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.ledger-lines');
+            Route::post('/{id}/archive', [FinancialAccountController::class, 'archive'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.archive');
+            Route::post('/{id}/unarchive', [FinancialAccountController::class, 'unarchive'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.unarchive');
+            Route::delete('/{id}', [FinancialAccountController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.destroy');
 
             Route::get('/{id}/reconciliations', [AccountReconciliationController::class, 'index'])
                 ->whereNumber('id')
