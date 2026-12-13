@@ -21,7 +21,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     label: 'Core',
     items: [
       { key: 'dashboard', label: 'Dashboard', icon: 'zmdi zmdi-view-dashboard', to: '/', minTier: 'essential', implemented: true },
-      { key: 'accounts', label: 'Accounts', icon: 'zmdi zmdi-balance-wallet', minTier: 'essential' },
+      { key: 'accounts', label: 'Accounts', icon: 'zmdi zmdi-balance-wallet', to: '/accounts', minTier: 'essential', implemented: true },
       { key: 'transactions', label: 'Transactions', icon: 'zmdi zmdi-swap', minTier: 'essential' },
       { key: 'calendar', label: 'Financial Calendar', icon: 'zmdi zmdi-calendar', minTier: 'essential' },
     ],
@@ -61,7 +61,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
       { key: 'categories', label: 'Categories & Tags', icon: 'zmdi zmdi-label', minTier: 'essential' },
       { key: 'automation', label: 'Automation & Rules', icon: 'zmdi zmdi-settings', minTier: 'balanced' },
       { key: 'ai', label: 'AI Assistant', icon: 'zmdi zmdi-sparkles', minTier: 'balanced' },
-      { key: 'settings', label: 'Import/Export & Settings', icon: 'zmdi zmdi-tune', minTier: 'essential' },
+      { key: 'settings', label: 'Import/Export & Settings', icon: 'zmdi zmdi-tune', to: '/settings/profile', minTier: 'essential', implemented: true },
     ],
   },
 ];

@@ -51,7 +51,7 @@ function isActive(to?: string): boolean {
     return false;
   }
 
-  return route.path === to;
+  return route.path === to || (to !== '/' && route.path.startsWith(`${to}/`));
 }
 </script>
 
