@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Same & Cross-Currency Inter-Account Transfer Service (`FIN-P07-S05`, 2026-12-14)
+- Implemented `TransferDto`, `AccountTransferService` (ascending `lockForUpdate()`, same-currency, Credit Card bill payment `Bank -> CreditCard`, optional transfer fees to `SystemLedgerKey::TRANSFER_FEE_EXPENSE`, and cross-currency transfers with automatic `SystemLedgerKey::FX_REALIZED_VARIANCE` balancing for non-base currency pairs), `StoreAccountTransferRequest`, and `AccountTransferController` (`POST /api/v1/financial-accounts/transfers` with `idempotent` middleware).
+- Added `AccountTransferTest.php` verifying zero-drift ledger invariants, idempotent replay, self-transfer/archived/cross-tenant guards (`composer quality`: Pint, Larastan L6 `0` err, `67/67` Pest passing).
+
 ### Added — Multi-Currency Account Balance Summary API (`FIN-P07-S04`, 2026-12-14)
 - Created `AccountSummaryService` with per-user cache (`finora:u:{id}:accounts:summary`) aggregating liquid cash, fixed deposits, investment cash, credit card debt, net account position, budgetable liquid pool, type/currency breakdowns, and non-fatal `fx_warnings` when an FX rate is missing.
 - Wired automatic cache invalidation on `SyncAccountBalanceOnLedgerPosted` and `AccountManagementService::create()/update()`, exposed `GET /api/v1/financial-accounts/summary`, and added `AccountSummaryTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `64/64` Pest passing).

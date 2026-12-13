@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
@@ -106,6 +107,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/', [FinancialAccountController::class, 'store'])
                 ->middleware('idempotent')
                 ->name('api.v1.financial-accounts.store');
+            Route::post('/transfers', [AccountTransferController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.financial-accounts.transfers.store');
             Route::get('/{id}', [FinancialAccountController::class, 'show'])
                 ->whereNumber('id')
                 ->name('api.v1.financial-accounts.show');
