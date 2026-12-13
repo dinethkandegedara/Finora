@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Pure Vue 3 Dashtreme App Shell (`FIN-P04-S08`, 2026-12-13)
+- Created `frontend/src/layouts/{navigation.ts,AppShell.vue,AppSidebar.vue,AppTopbar.vue,AppFooter.vue,ThemeSwitcherDrawer.vue,BackToTopButton.vue,AuthLayout.vue}` with zero jQuery, zero `v-html`, full keyboard `Escape`/click-outside handling, Skip-to-Main-Content link, progressive-disclosure "More Tools" sidebar accordion, scroll-aware topbar, Privacy-Blur toggle, 15+1 Theme Switcher drawer, and `<FinBrandLogo>` integration.
+- Wired `HomePlaceholderView.vue` into `<AppShell>` and added `tests/unit/layouts/AppShell.spec.ts` (`11/11` Vitest tests passing; `npm run quality` green); updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S09`).
+
 ### Added — Dashtreme Tokens, Icon Fonts & 15+1 Theme Engine (`FIN-P04-S07`, 2026-12-13)
 - Copied audited Dashtreme static assets (`bg-themes/1.png`–`6.png`, `Material-Design-Iconic-Font`, `Simple-Line-Icons`, `FontAwesome` `.woff2`/`.woff`, and 10 SVG locale flags) into `frontend/src/assets/` with MIT attribution in `frontend/THIRD_PARTY_LICENSES.md` (zero legacy jQuery or external placeholder URLs).
 - Created `frontend/src/styles/{tokens,themes,icons,dashtreme-core}.css` implementing `--fin-*` dark glass & High-Contrast Light Mode tokens, `.fin-tabular`, accessible `:focus-visible` rings, 15+1 themes, and `prefers-reduced-motion`.

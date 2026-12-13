@@ -1,0 +1,67 @@
+import type { ExperienceMode } from '@/types/money';
+
+export interface NavItem {
+  key: string;
+  label: string;
+  icon: string;
+  to?: string;
+  minTier: ExperienceMode;
+  implemented?: boolean;
+}
+
+export interface NavGroup {
+  key: string;
+  label: string;
+  items: NavItem[];
+}
+
+export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
+  {
+    key: 'core',
+    label: 'Core',
+    items: [
+      { key: 'dashboard', label: 'Dashboard', icon: 'zmdi zmdi-view-dashboard', to: '/', minTier: 'essential', implemented: true },
+      { key: 'accounts', label: 'Accounts', icon: 'zmdi zmdi-balance-wallet', minTier: 'essential' },
+      { key: 'transactions', label: 'Transactions', icon: 'zmdi zmdi-swap', minTier: 'essential' },
+      { key: 'calendar', label: 'Financial Calendar', icon: 'zmdi zmdi-calendar', minTier: 'essential' },
+    ],
+  },
+  {
+    key: 'cashflow',
+    label: 'Cash Flow & Control',
+    items: [
+      { key: 'income', label: 'Income', icon: 'zmdi zmdi-trending-up', minTier: 'balanced' },
+      { key: 'expenses', label: 'Expenses & Subscriptions', icon: 'zmdi zmdi-shopping-cart', minTier: 'balanced' },
+      { key: 'budgets', label: 'Budgets', icon: 'zmdi zmdi-chart-donut', minTier: 'essential' },
+      { key: 'goals', label: 'Savings & Goals', icon: 'zmdi zmdi-flag', minTier: 'essential' },
+    ],
+  },
+  {
+    key: 'wealth',
+    label: 'Wealth & Debt',
+    items: [
+      { key: 'liabilities', label: 'Liabilities & Gold Pawn', icon: 'zmdi zmdi-balance', minTier: 'balanced' },
+      { key: 'assets', label: 'Assets & Net Worth', icon: 'zmdi zmdi-layers', minTier: 'balanced' },
+      { key: 'planning', label: 'Cash-Flow & What-If', icon: 'zmdi zmdi-compass', minTier: 'balanced' },
+    ],
+  },
+  {
+    key: 'work',
+    label: 'Work & Records',
+    items: [
+      { key: 'activities', label: 'Activities & Vehicles', icon: 'zmdi zmdi-car', minTier: 'advanced' },
+      { key: 'reports', label: 'Reports & Analytics', icon: 'zmdi zmdi-chart', minTier: 'essential' },
+      { key: 'documents', label: 'Document Vault', icon: 'zmdi zmdi-folder-outline', minTier: 'balanced' },
+    ],
+  },
+  {
+    key: 'system',
+    label: 'Intelligence & System',
+    items: [
+      { key: 'categories', label: 'Categories & Tags', icon: 'zmdi zmdi-label', minTier: 'essential' },
+      { key: 'automation', label: 'Automation & Rules', icon: 'zmdi zmdi-settings', minTier: 'balanced' },
+      { key: 'ai', label: 'AI Assistant', icon: 'zmdi zmdi-sparkles', minTier: 'balanced' },
+      { key: 'settings', label: 'Import/Export & Settings', icon: 'zmdi zmdi-tune', minTier: 'essential' },
+    ],
+  },
+];
