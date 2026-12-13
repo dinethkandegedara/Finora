@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Core Vue 3 UI Primitives & Focus-Trapped Overlays (`FIN-P04-S09`, 2026-12-13)
+- Created `frontend/src/composables/useFocusTrap.ts` implementing WCAG 2.1 AA Tab/Shift+Tab focus containment, `Escape` handling, and triggering-element focus restoration.
+- Built 15 reusable Finora UI primitives in `frontend/src/components/ui/` + barrel `index.ts`: `FinCard`, `FinMetricStrip` (with `fin-tabular` & `privacyBlur` masking), `FinBadge`, `FinProgressBar`, `FinTabs`, `FinProgressiveSection` (auto-expands when `hasPopulatedData === true`), `FinButton` (loading lock), `FinInput`, `FinTextarea`, `FinSelect`, `FinCheckbox`, `FinDatePicker` (strict `YYYY-MM-DD` strings without UTC `Date` drift), `FinModal`, `FinDrawer`, and `FinConfirmDialog` (financial impact summary + `high-risk` typed `confirmPhrase` guard).
+- Added `frontend/tests/unit/components/ui/Primitives.spec.ts` (`21/21` Vitest tests passing; `npm run quality` green) and updated `docs/DESIGN_SYSTEM.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S10`).
+
 ### Added — Pure Vue 3 Dashtreme App Shell (`FIN-P04-S08`, 2026-12-13)
 - Created `frontend/src/layouts/{navigation.ts,AppShell.vue,AppSidebar.vue,AppTopbar.vue,AppFooter.vue,ThemeSwitcherDrawer.vue,BackToTopButton.vue,AuthLayout.vue}` with zero jQuery, zero `v-html`, full keyboard `Escape`/click-outside handling, Skip-to-Main-Content link, progressive-disclosure "More Tools" sidebar accordion, scroll-aware topbar, Privacy-Blur toggle, 15+1 Theme Switcher drawer, and `<FinBrandLogo>` integration.
 - Wired `HomePlaceholderView.vue` into `<AppShell>` and added `tests/unit/layouts/AppShell.spec.ts` (`11/11` Vitest tests passing; `npm run quality` green); updated `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S09`).

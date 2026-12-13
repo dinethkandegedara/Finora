@@ -49,5 +49,9 @@ const sizeClass = computed<string>(() => {
 </script>
 
 <template>
-  <img :src="src" :alt="props.alt" :class="['object-contain select-none', sizeClass]" />
+  <img
+    :src="src"
+    :alt="props.alt"
+    :class="['object-contain select-none', sizeClass]"
+  >
 </template>
