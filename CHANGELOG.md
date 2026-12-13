@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Completed — PHASE 06 Sign-Off: Accounting Ledger Invariant Suite (`FIN-P06-S10`, 2026-12-14)
+- Created reusable `backend/tests/Support/LedgerInvariantAssertions.php` (`assertLedgerBalanced`, `assertTrialBalanceZeroDrift`, `assertSnapshotsMatchLiveLedger`) and `LedgerInvariantStressTest.php` executing 50+ interleaved multi-currency entries (`LKR`, `USD`, `JPY`, `KWD`), Largest-Remainder splits (3, 7, 11 ways), historical FX shifts, backdated postings, reversals, and edit-replacements across isolated users with exact `0.0000` drift.
+- Verified full `composer quality` (`58/58` Pest, Pint + Larastan L6 `0` errors) and `npm run quality` (`41/41` Vitest, `vue-tsc`, `eslint`, `vite build`).
+- Signed off **PHASE 06 (`10 / 10` steps complete, `62 / 259` cumulative)** in `docs/IMPLEMENTATION_STATUS.md` and advanced Next Recommended Prompt to `FIN-P07-S01`.
+
 ### Added — Vue 3 Financial Money Primitives & Ledger Entry Inspector (`FIN-P06-S09`, 2026-12-14)
 - Created `useReferenceStore`, string-based `useMoneyFormatter.ts` (zero JS `Number()` coercion for 14+ digit balances), `FinMoneyDisplay.vue` (tabular + Privacy Blur `"Balance hidden"`), `FinMoneyInput.vue` (`inputmode="decimal"`, paste sanitizer, `JPY` 0-decimal enforcement, scientific-notation & wheel blocking), `FinCurrencySelect.vue`, and `LedgerEntryInspectorDrawer.vue` (balanced DR === CR table).
 - Added `FinMoney.spec.ts` (`npm run quality`: `vue-tsc`, `eslint`, `41/41` Vitest, `vite build`).
