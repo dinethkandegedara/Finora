@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Sanctum Auth Endpoints & Rate Limiting (`FIN-P05-S03`, 2026-12-14)
+- Implemented `AuthController` (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`), `RegisterRequest`, `LoginRequest`, `UserResource`, and `UserRegistered` event.
+- Enforced case-insensitive email normalization, strong password policy (`10+` chars mixed case/number/symbol), anti-enumeration generic `401 INVALID_CREDENTIALS`, `403 ACCOUNT_DEACTIVATED`, `5/min` brute-force `429` lockout with `Retry-After`, SPA session regeneration/invalidation, and Bearer token issuance/revocation.
+- Added `AuthTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `28/28` Pest passing).
+
 ### Added — Identity Schema, Models, Provisioning & `BelongsToUser` Scope (`FIN-P05-S02`, 2026-12-14)
 - Added `users` identity columns (`public_id`, `status`, `last_login_at`) and created `user_profiles`, `financial_profiles`, `user_settings`, and `onboarding_progress` migrations with strict InnoDB foreign keys and `UNIQUE(user_id)`.
 - Implemented `App\Shared\Traits\BelongsToUser` global tenant scope (`finora_tenant`) with auto-assignment on create and explicit `withoutTenantScope()` escape hatch.
