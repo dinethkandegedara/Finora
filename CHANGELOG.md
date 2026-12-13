@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Statement Reconciliation Engine & Adjustments (`FIN-P07-S06`, 2026-12-14)
+- Created `account_reconciliations` and `account_reconciliation_items` migrations, `ReconciliationStatus`, `AccountReconciliation`, `AccountReconciliationItem`, `AccountReconciliationService` (single active `in_progress` lock per account, cleared balance carry-forward from prior completed statement, line clearing toggle, zero-discrepancy finalization, explicit `post_adjustment_if_needed` journal entry against `SystemLedgerKey::RECONCILIATION_ADJUSTMENT_EQUITY`, and cancellation), `AccountReconciliationResource`, and `AccountReconciliationController`.
+- Added `AccountReconciliationTest.php` verifying full lifecycle, discrepancy guard (`RECONCILIATION_DISCREPANCY_UNRESOLVED`), adjustment entry auto-clearing, cancellation, and zero-drift ledger invariants (`composer quality`: Pint, Larastan L6 `0` err, `69/69` Pest passing).
+
 ### Added — Same & Cross-Currency Inter-Account Transfer Service (`FIN-P07-S05`, 2026-12-14)
 - Implemented `TransferDto`, `AccountTransferService` (ascending `lockForUpdate()`, same-currency, Credit Card bill payment `Bank -> CreditCard`, optional transfer fees to `SystemLedgerKey::TRANSFER_FEE_EXPENSE`, and cross-currency transfers with automatic `SystemLedgerKey::FX_REALIZED_VARIANCE` balancing for non-base currency pairs), `StoreAccountTransferRequest`, and `AccountTransferController` (`POST /api/v1/financial-accounts/transfers` with `idempotent` middleware).
 - Added `AccountTransferTest.php` verifying zero-drift ledger invariants, idempotent replay, self-transfer/archived/cross-tenant guards (`composer quality`: Pint, Larastan L6 `0` err, `67/67` Pest passing).

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
@@ -116,6 +117,26 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/{id}', [FinancialAccountController::class, 'update'])
                 ->whereNumber('id')
                 ->name('api.v1.financial-accounts.update');
+
+            Route::get('/{id}/reconciliations', [AccountReconciliationController::class, 'index'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.reconciliations.index');
+            Route::post('/{id}/reconciliations', [AccountReconciliationController::class, 'store'])
+                ->whereNumber('id')
+                ->name('api.v1.financial-accounts.reconciliations.store');
+            Route::get('/{id}/reconciliations/{recId}', [AccountReconciliationController::class, 'show'])
+                ->whereNumber(['id', 'recId'])
+                ->name('api.v1.financial-accounts.reconciliations.show');
+            Route::patch('/{id}/reconciliations/{recId}/items', [AccountReconciliationController::class, 'updateItems'])
+                ->whereNumber(['id', 'recId'])
+                ->name('api.v1.financial-accounts.reconciliations.items');
+            Route::post('/{id}/reconciliations/{recId}/finalize', [AccountReconciliationController::class, 'finalize'])
+                ->whereNumber(['id', 'recId'])
+                ->middleware('idempotent')
+                ->name('api.v1.financial-accounts.reconciliations.finalize');
+            Route::post('/{id}/reconciliations/{recId}/cancel', [AccountReconciliationController::class, 'cancel'])
+                ->whereNumber(['id', 'recId'])
+                ->name('api.v1.financial-accounts.reconciliations.cancel');
         });
     });
 });
