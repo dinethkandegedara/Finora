@@ -15,6 +15,7 @@ import FinProgressBar from '@/components/ui/FinProgressBar.vue';
 import FinSkeleton from '@/components/ui/FinSkeleton.vue';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AccountFormModal from '@/modules/accounts/components/AccountFormModal.vue';
+import AccountTransferModal from '@/modules/accounts/components/AccountTransferModal.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useReferenceStore } from '@/stores/reference';
 import { useToastStore } from '@/stores/toast';
@@ -425,6 +426,10 @@ onMounted(async () => {
     <AccountFormModal
       v-model:open="formModalOpen"
       :account="editingAccount"
+    />
+
+    <AccountTransferModal
+      v-model:open="transferModalOpen"
     />
 
     <FinConfirmDialog

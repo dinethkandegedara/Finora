@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 Inter-Account & Cross-Currency Transfer Modal (`FIN-P07-S09`, 2026-12-14)
+- Created `AccountTransferModal.vue` with active-only account selectors preventing self-transfer, automatic `/exchange-rates/resolve` lookup for cross-currency pairs with optional exact destination override, `Pay Credit Card Bill` badge for credit card destinations, `FinProgressiveSection` for transfer fees/memo, and `withIdempotencyKey()` submission.
+- Wired `AccountTransferModal` into `AccountsView.vue` and added `AccountTransferModal.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `43/43` Vitest, `vite build`).
+
 ### Added — Vue 3 Financial Accounts Overview & Create/Edit Modal (`FIN-P07-S08`, 2026-12-14)
 - Created `frontend/src/types/accounts.ts`, `useAccountsStore` (`frontend/src/stores/accounts.ts`), `AccountFormModal.vue` (supporting all 9 account types, type-conditional Credit Card/Fixed Deposit/Investment metadata, `FinProgressiveSection` inclusion flags, and currency/type lock when `has_ledger_entries` is true), and `AccountsView.vue` (`FinMetricStrip`, FX warning banner, grouped cards, credit card utilization bar, FD maturity display, archived toggle, and `FinConfirmDialog` for non-zero archival).
 - Registered `/accounts` route and added `AccountsView.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `42/42` Vitest, `vite build`).
