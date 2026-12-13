@@ -6,6 +6,7 @@ use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
 use App\Domains\Identity\Http\Controllers\FinancialProfileController;
+use App\Domains\Identity\Http\Controllers\OnboardingController;
 use App\Domains\Identity\Http\Controllers\PasswordController;
 use App\Domains\Identity\Http\Controllers\ProfileController;
 use App\Domains\Identity\Http\Controllers\SessionController;
@@ -78,6 +79,13 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/settings', [SettingsController::class, 'show'])->name('api.v1.settings.show');
         Route::patch('/settings', [SettingsController::class, 'update'])->name('api.v1.settings.update');
+
+        Route::prefix('onboarding')->group(function (): void {
+            Route::get('/', [OnboardingController::class, 'show'])->name('api.v1.onboarding.show');
+            Route::patch('/step', [OnboardingController::class, 'saveStep'])->name('api.v1.onboarding.step');
+            Route::post('/complete', [OnboardingController::class, 'complete'])->name('api.v1.onboarding.complete');
+            Route::post('/skip', [OnboardingController::class, 'skip'])->name('api.v1.onboarding.skip');
+        });
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])
             ->name('api.v1.audit-logs.index');

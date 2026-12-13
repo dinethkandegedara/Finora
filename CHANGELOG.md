@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Guided Onboarding State Machine API (`FIN-P05-S08`, 2026-12-14)
+- Implemented `OnboardingService`, `OnboardingController`, and `SaveOnboardingStepRequest` exposing `GET /api/v1/onboarding`, `PATCH /api/v1/onboarding/step` (`welcome_profile` -> `financial_year` -> `appearance` -> `ready`), `POST /api/v1/onboarding/complete` (idempotent), and `POST /api/v1/onboarding/skip` (validating active `base_currency_code`).
+- Added `OnboardingTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `42/42` Pest passing).
+
 ### Added — Profile, Financial Profile & Settings API (`FIN-P05-S07`, 2026-12-14)
 - Implemented `ProfileUpdateService`, `ProfileController`, `FinancialProfileController`, `SettingsController`, and strict FormRequests (`UpdateProfileRequest`, `UpdateFinancialProfileRequest`, `UpdateSettingsRequest`) exposing `GET`/`PATCH /api/v1/{profile,financial-profile,settings}` with `user_id` prohibition, FY day `1..28` guard, IANA timezone validation, and audit logging on base currency, FY, and AI opt-in changes.
 - Added `ProfileSettingsTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `40/40` Pest passing).
