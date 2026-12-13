@@ -159,6 +159,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::prefix('categories')->group(function (): void {
             Route::get('/', [CategoryController::class, 'index'])->name('api.v1.categories.index');
+            Route::get('/summary', [CategoryController::class, 'summary'])->name('api.v1.categories.summary');
             Route::post('/', [CategoryController::class, 'store'])->name('api.v1.categories.store');
             Route::post('/reorder', [CategoryController::class, 'reorder'])->name('api.v1.categories.reorder');
             Route::patch('/{id}', [CategoryController::class, 'update'])->whereNumber('id')->name('api.v1.categories.update');

@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Hierarchical Category Roll-Up Summary API (`FIN-P08-S06`, 2026-12-14)
+- Created `CategorySummaryService` and `GET /api/v1/categories/summary` computing single-query base-currency `direct_base_total`, bottom-up `rolled_up_base_total` (zero grandchild double-counting), `share_of_domain_percent`, contra-expense refund reduction, reversal net-zero cancellation, and optional prior-period `delta_percent`.
+- Added `CategorySummaryTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `79/79` Pest passing).
+
 ### Added — Deterministic Categorization Rules Engine (`FIN-P08-S05`, 2026-12-14)
 - Created `categorization_rules` migration, `CategorizationRule`, `CategorizationRulePolicy`, `CategorizationCandidateDto`, `CategorizationMatchResult`, `CategorizationRuleMatcherService` (priority-ordered evaluation, `all`/`any` logic, `stop_on_match`, non-ReDoS string matching, `BigDecimal::compareTo()` amount thresholds), and `/api/v1/categorization-rules*` + `/dry-run` endpoints.
 - Added `CategorizationRuleTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `78/78` Pest passing).

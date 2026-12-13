@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domains\Categories\Http\Controllers;
 
+use App\Domains\Categories\Enums\CategoryDomainType;
 use App\Domains\Categories\Http\Requests\MergeCategoryRequest;
 use App\Domains\Categories\Http\Requests\StoreCategoryRequest;
 use App\Domains\Categories\Http\Requests\UpdateCategoryRequest;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Categories\Services\CategoryManagementService;
+use App\Domains\Categories\Services\CategorySummaryService;
 use App\Domains\Identity\Models\User;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
@@ -20,7 +22,30 @@ class CategoryController
 {
     public function __construct(
         private readonly CategoryManagementService $categoryService,
+        private readonly CategorySummaryService $summaryService,
     ) {}
+
+    public function summary(Request $request): JsonResponse
+    {
+        /** @var array<string, mixed> $validated */
+        $validated = $request->validate([
+            'domain_type' => ['required', 'string', 'in:income,expense,asset,liability'],
+            'date_from' => ['required', 'date_format:Y-m-d'],
+            'date_to' => ['required', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            'compare_prior' => ['sometimes', 'boolean'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        return ApiResponder::ok($this->summaryService->getTreeSummary(
+            $user,
+            CategoryDomainType::from((string) $validated['domain_type']),
+            (string) $validated['date_from'],
+            (string) $validated['date_to'],
+            (bool) ($validated['compare_prior'] ?? false),
+        ));
+    }
 
     public function index(Request $request): JsonResponse
     {
