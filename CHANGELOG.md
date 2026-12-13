@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Non-Country-Locked Starter Category Provisioner (`FIN-P08-S02`, 2026-12-14)
+- Created `StarterCategoryCatalog` (41 internationally neutral categories across `income`, `expense`, `asset`, `liability` with nested subcategories), idempotent `DefaultCategoryProvisioner`, `ProvisionUserStarterCategories` listener wired to `UserRegistered`, and `finora:seed-starter-categories` Artisan command.
+- Added `DefaultCategoryProvisionerTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `74/74` Pest passing).
+
 ### Added — Hierarchical `categories` Schema & Ledger Linkage (`FIN-P08-S01`, 2026-12-14)
 - Created `categories` migration (`income`, `expense`, `asset`, `liability` domains, `ON DELETE RESTRICT` on `ledger_account_id` and self-referencing `parent_id`, `depth <= 2` hierarchy), `CategoryDomainType`, `Category` model (`BelongsToUser`), `CategoryPolicy`, and `CategoryFactory`.
 - Added `CategoryModelTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `73/73` Pest passing).

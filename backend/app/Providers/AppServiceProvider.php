@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Domains\Accounts\Listeners\SyncAccountBalanceOnLedgerPosted;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Policies\FinancialAccountPolicy;
+use App\Domains\Categories\Listeners\ProvisionUserStarterCategories;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Identity\Events\UserRegistered;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Category::class, CategoryPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
+        Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);
         Event::listen(JournalEntryPosted::class, SyncLedgerSnapshotsOnJournalPosted::class);
         Event::listen(JournalEntryPosted::class, SyncAccountBalanceOnLedgerPosted::class);
     }

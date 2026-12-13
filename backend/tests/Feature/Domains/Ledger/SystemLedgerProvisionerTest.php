@@ -25,13 +25,13 @@ it('automatically provisions all 10 system ledger accounts on registration and s
     /** @var User $user */
     $user = User::query()->where('email', 'ledger-prov@example.com')->firstOrFail();
 
-    $accounts = LedgerAccount::query()->withoutTenantScope()->where('user_id', $user->id)->get();
+    $accounts = LedgerAccount::query()->withoutTenantScope()->where('user_id', $user->id)->where('is_system', true)->get();
     expect($accounts)->toHaveCount(10);
 
     // Re-running provisioner creates zero duplicates
     $provisioner = app(SystemLedgerProvisioner::class);
     $provisioner->provisionForUser($user);
-    expect(LedgerAccount::query()->withoutTenantScope()->where('user_id', $user->id)->count())->toBe(10);
+    expect(LedgerAccount::query()->withoutTenantScope()->where('user_id', $user->id)->where('is_system', true)->count())->toBe(10);
 
     // Verify normal balances and currency match FINANCIAL_RULES.md
     $openingEq = $provisioner->getSystemAccount($user, SystemLedgerKey::OPENING_BALANCE_EQUITY);
