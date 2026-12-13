@@ -4,6 +4,12 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Identity Schema, Models, Provisioning & `BelongsToUser` Scope (`FIN-P05-S02`, 2026-12-14)
+- Added `users` identity columns (`public_id`, `status`, `last_login_at`) and created `user_profiles`, `financial_profiles`, `user_settings`, and `onboarding_progress` migrations with strict InnoDB foreign keys and `UNIQUE(user_id)`.
+- Implemented `App\Shared\Traits\BelongsToUser` global tenant scope (`finora_tenant`) with auto-assignment on create and explicit `withoutTenantScope()` escape hatch.
+- Implemented `App\Domains\Identity\Models\{User, UserProfile, FinancialProfile, UserSetting, OnboardingProgress}`, factories, and atomic `UserProvisioningService` (`DB::transaction()`).
+- Added `TenantScopeTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `24/24` Pest passing).
+
 ### Added — ISO Reference Catalogs & Cached Endpoints (`FIN-P05-S01`, 2026-12-13)
 - Created `currencies` (`CHAR(3)` PK) and `countries` (`CHAR(2)` PK, FK `default_currency_code -> currencies.code ON DELETE RESTRICT`) migrations and Eloquent models in `App\Domains\Reference\Models\{Currency, Country}`.
 - Created idempotent `CurrencySeeder` (`48` ISO-4217 currencies covering `0`, `2`, and `3` decimal digits including `LKR`, `USD`, `JPY`, `KWD`) and `CountrySeeder` (`53` ISO-3166-1 alpha-2 countries with default currency, FY start, locale, and timezone), wired into `DatabaseSeeder`.
