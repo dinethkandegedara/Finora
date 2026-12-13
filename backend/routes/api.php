@@ -5,8 +5,11 @@ declare(strict_types=1);
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
+use App\Domains\Identity\Http\Controllers\FinancialProfileController;
 use App\Domains\Identity\Http\Controllers\PasswordController;
+use App\Domains\Identity\Http\Controllers\ProfileController;
 use App\Domains\Identity\Http\Controllers\SessionController;
+use App\Domains\Identity\Http\Controllers\SettingsController;
 use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Shared\Http\Controllers\HealthController;
@@ -67,6 +70,15 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', TrackAndVerifyUserSession::class])->group(function (): void {
+        Route::get('/profile', [ProfileController::class, 'show'])->name('api.v1.profile.show');
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('api.v1.profile.update');
+
+        Route::get('/financial-profile', [FinancialProfileController::class, 'show'])->name('api.v1.financial-profile.show');
+        Route::patch('/financial-profile', [FinancialProfileController::class, 'update'])->name('api.v1.financial-profile.update');
+
+        Route::get('/settings', [SettingsController::class, 'show'])->name('api.v1.settings.show');
+        Route::patch('/settings', [SettingsController::class, 'update'])->name('api.v1.settings.update');
+
         Route::get('/audit-logs', [AuditLogController::class, 'index'])
             ->name('api.v1.audit-logs.index');
     });

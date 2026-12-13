@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Profile, Financial Profile & Settings API (`FIN-P05-S07`, 2026-12-14)
+- Implemented `ProfileUpdateService`, `ProfileController`, `FinancialProfileController`, `SettingsController`, and strict FormRequests (`UpdateProfileRequest`, `UpdateFinancialProfileRequest`, `UpdateSettingsRequest`) exposing `GET`/`PATCH /api/v1/{profile,financial-profile,settings}` with `user_id` prohibition, FY day `1..28` guard, IANA timezone validation, and audit logging on base currency, FY, and AI opt-in changes.
+- Added `ProfileSettingsTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `40/40` Pest passing).
+
 ### Added — Immutable `audit_logs` Service & Secret Scrubber (`FIN-P05-S06`, 2026-12-14)
 - Created `audit_logs` migration (append-only, no `updated_at`), immutable `App\Shared\Models\AuditLog` (throwing `LogicException` on `update`/`delete`), `App\Shared\Services\AuditLogger` (automatic `X-Request-Id` correlation & recursive secret redaction), and tenant-scoped `GET /api/v1/audit-logs`.
 - Wired security audit events into `AuthController`, `PasswordController`, and `SessionController`, plus `AuditLoggerTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `38/38` Pest passing).
