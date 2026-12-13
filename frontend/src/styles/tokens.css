@@ -30,7 +30,8 @@
     --fin-danger: #fca5a5;
     --fin-gold-accent: #fcd34d;
 
-    /* Elevation & Radii */
+    /* Elevation, Blur & Radii */
+    --fin-backdrop-blur: 10px;
     --fin-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.14);
     --fin-shadow-drawer: 0 16px 38px -12px rgba(0, 0, 0, 0.56), 0 4px 25px 0 rgba(0, 0, 0, 0.12);
     --fin-radius-card: 0.25rem;

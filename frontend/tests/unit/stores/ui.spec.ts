@@ -18,6 +18,10 @@ describe('useUiStore 15+1 Theme Engine & Privacy Blur', () => {
     const ui = useUiStore();
 
     for (const themeId of THEME_IDS) {
+      if (themeId === 'custom') {
+        continue;
+      }
+
       ui.setTheme(themeId);
 
       expect(ui.theme).toBe(themeId);
@@ -27,6 +31,26 @@ describe('useUiStore 15+1 Theme Engine & Privacy Blur', () => {
     }
 
     expect(ui.isLightTheme).toBe(true);
+  });
+
+  it('builds and persists custom multi-color patterns and clears inline styles on preset switch', () => {
+    const ui = useUiStore();
+
+    ui.updateCustomTheme({
+      pattern: 'linear',
+      colors: ['#0f172a', '#6d28d9', '#be185d'],
+      angle: 90,
+      blurPx: 16,
+      surfaceMode: 'dark',
+    });
+
+    expect(ui.theme).toBe('custom');
+    expect(document.body.style.backgroundImage).toContain('linear-gradient(90deg');
+    expect(document.documentElement.style.getPropertyValue('--fin-backdrop-blur')).toBe('16px');
+
+    ui.setTheme('theme7');
+    expect(ui.theme).toBe('theme7');
+    expect(document.body.style.backgroundImage).toBe('');
   });
 
   it('normalizes bg-prefixed themes and falls back to theme1 for invalid theme ids', () => {

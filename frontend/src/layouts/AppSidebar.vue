@@ -60,10 +60,10 @@ function isActive(to?: string): boolean {
     id="sidebar-wrapper"
     aria-label="Main navigation"
     :class="[
-      'fin-scroll fixed top-0 start-0 h-screen w-[250px] overflow-y-auto border-e border-[var(--fin-border-subtle)] bg-[var(--fin-bg-card)] shadow-[var(--fin-shadow-card)] transition-transform duration-200',
+      'fin-scroll fixed top-0 start-0 h-screen w-[250px] overflow-y-auto border-e border-[var(--fin-border-subtle)] bg-[var(--fin-bg-card)] shadow-[var(--fin-shadow-card)] backdrop-blur-md transition-transform duration-200',
       'z-[var(--fin-z-sidebar)]',
+      props.mobileOpen ? 'translate-x-0' : '-translate-x-full',
       props.collapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0',
-      props.mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
     ]"
   >
     <div

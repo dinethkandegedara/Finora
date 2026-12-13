@@ -30,9 +30,39 @@ export const THEME_IDS = [
   'theme14',
   'theme15',
   'theme-light',
+  'custom',
 ] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
+
+export type BackdropPattern =
+  | 'solid'
+  | 'linear'
+  | 'radial'
+  | 'aurora'
+  | 'conic'
+  | 'geometric'
+  | 'texture-tint';
+
+export type TextureArtId = '1' | '2' | '3' | '4' | '5' | '6';
+
+export interface CustomThemeConfig {
+  surfaceMode: 'dark' | 'light';
+  pattern: BackdropPattern;
+  colors: string[];
+  angle: number;
+  blurPx: number;
+  textureId: TextureArtId;
+}
+
+export const DEFAULT_CUSTOM_THEME: CustomThemeConfig = {
+  surfaceMode: 'dark',
+  pattern: 'aurora',
+  colors: ['#1e1b4b', '#6d28d9', '#be185d', '#0f766e'],
+  angle: 135,
+  blurPx: 12,
+  textureId: '1',
+};
 
 export function isValidThemeId(value: string): value is ThemeId {
   return (THEME_IDS as readonly string[]).includes(value);

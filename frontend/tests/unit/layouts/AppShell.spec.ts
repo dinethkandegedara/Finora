@@ -36,6 +36,10 @@ describe('Dashtreme Pure Vue 3 AppShell & AuthLayout', () => {
     await wrapper.find('button[aria-label="Toggle navigation sidebar"]').trigger('click');
     expect(ui.sidebarCollapsed).toBe(true);
 
+    const sidebar = wrapper.find('#sidebar-wrapper');
+    expect(sidebar.classes()).toContain('lg:-translate-x-full');
+    expect(sidebar.classes()).not.toContain('lg:translate-x-0');
+
     ui.toggleMobileSidebar(true);
     await wrapper.vm.$nextTick();
 
