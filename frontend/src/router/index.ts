@@ -55,6 +55,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/accounts/:id',
+      name: 'accounts.detail',
+      component: () => import('@/modules/accounts/views/AccountDetailView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/settings/profile',
       name: 'settings.profile',
       component: () => import('@/modules/identity/views/ProfileSettingsView.vue'),

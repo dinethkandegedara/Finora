@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Completed — PHASE 07 Sign-Off: Account Detail, Balance Chart & Reconciliation Workbench (`FIN-P07-S10`, 2026-12-14)
+- Installed `chart.js` and `vue-chartjs`, created privacy-blur-aware `FinLineChart.vue`, `ReconciliationWorkbenchModal.vue` (statement start, interactive cleared line toggling, discrepancy live banner, explicit adjustment posting option, and cancellation), and `AccountDetailView.vue` (balance history chart with `30d`/`90d`/`1y` ranges, paginated ledger register `FinDataTable` linked to `LedgerEntryInspectorDrawer`, reconciliation history, and 404 handling).
+- Registered `/accounts/:id` route, added `AccountDetailAndReconciliation.spec.ts`, verified full `composer quality` (`71/71` Pest, `853` assertions, Pint + Larastan L6 `0` err) and `npm run quality` (`45/45` Vitest, `vue-tsc`, `eslint`, `vite build`).
+- Signed off **PHASE 07 (`10 / 10` steps complete, `72 / 259` cumulative)** in `docs/IMPLEMENTATION_STATUS.md` and advanced Next Recommended Prompt to `FIN-P08-S01`.
+
 ### Added — Vue 3 Inter-Account & Cross-Currency Transfer Modal (`FIN-P07-S09`, 2026-12-14)
 - Created `AccountTransferModal.vue` with active-only account selectors preventing self-transfer, automatic `/exchange-rates/resolve` lookup for cross-currency pairs with optional exact destination override, `Pay Credit Card Bill` badge for credit card destinations, `FinProgressiveSection` for transfer fees/memo, and `withIdempotencyKey()` submission.
 - Wired `AccountTransferModal` into `AccountsView.vue` and added `AccountTransferModal.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `43/43` Vitest, `vite build`).
