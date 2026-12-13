@@ -15,14 +15,14 @@ describe('Finora frontend scaffold smoke test', () => {
   it('initializes Pinia useUiStore with default theme and privacy blur state', () => {
     const ui = useUiStore();
 
-    expect(ui.theme).toBe('bg-theme1');
+    expect(ui.theme).toBe('theme1');
     expect(ui.privacyBlurEnabled).toBe(false);
 
     ui.togglePrivacyBlur();
     expect(ui.privacyBlurEnabled).toBe(true);
 
-    ui.setTheme('bg-theme-light');
-    expect(ui.theme).toBe('bg-theme-light');
+    ui.setTheme('theme-light');
+    expect(ui.theme).toBe('theme-light');
   });
 
   it('mounts root App.vue with Vue Router and renders Finora heading', async () => {

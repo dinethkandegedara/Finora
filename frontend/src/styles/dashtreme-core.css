@@ -1,0 +1,101 @@
+/* ==========================================================================
+ * Finora Dashtreme Core Component Surfaces & Accessibility Rules
+ * Pure CSS — zero jQuery or Bootstrap 4 JS dependency.
+ * ========================================================================== */
+
+@layer components {
+  .fin-card {
+    background-color: var(--fin-bg-card);
+    border: 1px solid var(--fin-border-subtle);
+    border-radius: var(--fin-radius-card);
+    box-shadow: var(--fin-shadow-card);
+    color: var(--fin-text-primary);
+  }
+
+  .fin-card-header {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--fin-border-subtle);
+    font-weight: 500;
+  }
+
+  .fin-card-body {
+    padding: 1.25rem;
+  }
+
+  .fin-row-group {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  @media (min-width: 640px) {
+    .fin-row-group {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .fin-row-group {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .table-responsive {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Accessible Dashtreme-inspired material checkbox */
+  .icheck-material-white,
+  .icheck-material-primary,
+  .icheck-material-success {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .icheck-material-white input[type='checkbox'] {
+    accent-color: #ffffff;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .icheck-material-primary input[type='checkbox'] {
+    accent-color: #38bdf8;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .icheck-material-success input[type='checkbox'] {
+    accent-color: var(--fin-income);
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Privacy-Blur monetary masking */
+  .fin-privacy-masked {
+    filter: blur(6px);
+    user-select: none;
+  }
+
+  /* Subtle native scrollbar replacing legacy jQuery SimpleBar */
+  .fin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--fin-border-strong) transparent;
+  }
+}
+
+/* Reduced motion support (WCAG 2.1 AA) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

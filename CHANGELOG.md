@@ -4,6 +4,12 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Dashtreme Tokens, Icon Fonts & 15+1 Theme Engine (`FIN-P04-S07`, 2026-12-13)
+- Copied audited Dashtreme static assets (`bg-themes/1.png`–`6.png`, `Material-Design-Iconic-Font`, `Simple-Line-Icons`, `FontAwesome` `.woff2`/`.woff`, and 10 SVG locale flags) into `frontend/src/assets/` with MIT attribution in `frontend/THIRD_PARTY_LICENSES.md` (zero legacy jQuery or external placeholder URLs).
+- Created `frontend/src/styles/{tokens,themes,icons,dashtreme-core}.css` implementing `--fin-*` dark glass & High-Contrast Light Mode tokens, `.fin-tabular`, accessible `:focus-visible` rings, 15+1 themes, and `prefers-reduced-motion`.
+- Implemented full `useUiStore` (`theme1`–`theme15` + `theme-light`, invalid fallback, `privacyBlur`, `sidebarCollapsed`, `mobileSidebarOpen`, `themeDrawerOpen`, `localStorage` persistence & `document.body` sync) + `tests/unit/stores/ui.spec.ts` (`7/7` Vitest passed; `npm run quality` green).
+- Updated `docs/DESIGN_SYSTEM.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P04-S08`).
+
 ### Added — Vue 3 + TypeScript + Vite SPA Scaffold (`FIN-P04-S06`, 2026-12-10)
 - Scaffolded `frontend/` with Vue 3 (`^3.5.13`), TypeScript (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`), Vite 6 (dev proxy for `/api` & `/sanctum`), Pinia 3, Vue Router 4, Axios, Tailwind CSS, self-hosted `@fontsource/roboto`, ESLint (`vue/no-v-html: error`, `no-explicit-any: error`), Prettier, and Vitest + Vue Test Utils.
 - Created modular `frontend/src/` skeleton, `types/money.ts` (`DecimalString`, `MonetaryValue`, `ExperienceMode`, `ThemeId`), `stores/ui.ts`, `router/index.ts`, `App.vue`, and `tests/unit/smoke.spec.ts` (`npm run quality` passing: `vue-tsc`, `eslint`, `3/3` Vitest, `vite build`).

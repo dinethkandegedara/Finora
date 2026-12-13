@@ -355,6 +355,12 @@ Zero duplicate primitives may be invented across modules; all 16 modules compose
   - `finora-logo-stacked.png` (`768×1024`) — auth `.card-authentication1` header & onboarding hero (`variant="stacked"`).
   - `finora-logo-mono-dark.png` (`1024×1024`) — monochrome high-contrast dark lockup (`variant="mono"`).
 - **Favicons & Web Manifest (`frontend/public/` + `backend/public/favicon.ico`):** `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` (`180×180`), `android-chrome-192x192.png`, `android-chrome-512x512.png`, and `site.webmanifest` wired in `frontend/index.html`.
+- **Implemented Stylesheet & Theme Assets (`FIN-P04-S07`):**
+  - `frontend/src/styles/tokens.css` (`--fin-*` dark glass & `theme-light` custom properties, `.fin-tabular`, `:focus-visible` WCAG rings).
+  - `frontend/src/styles/themes.css` (`.bg-theme1`–`.bg-theme6` self-hosted textures in `frontend/src/assets/bg-themes/`, `.bg-theme7`–`.bg-theme15` gradients, `.bg-theme-light`).
+  - `frontend/src/styles/icons.css` (`zmdi`, `Simple-Line-Icons`, `FontAwesome` self-hosted `.woff2`/`.woff` in `frontend/src/assets/fonts/`, plus 10 locale SVG flags in `frontend/src/assets/flags/`).
+  - `frontend/src/styles/dashtreme-core.css` (`.fin-card`, `.fin-row-group`, `.icheck-material-*`, `.table-responsive`, `.fin-privacy-masked`, `prefers-reduced-motion`).
+  - `frontend/src/stores/ui.ts` (`useUiStore` managing `theme1`–`theme15` + `theme-light`, `privacyBlur`, `sidebarCollapsed`, `mobileSidebarOpen`, `themeDrawerOpen` synced to `localStorage` & `document.body`).
 - **Forms & Progressive UX (10):** `FinInput`, `FinTextarea`, `FinSelect`, `FinCheckbox`, `FinRadio`, `FinMoneyInput`, `FinCurrencySelect`, `FinSplitBalancer`, `FinDatePicker`, `FinRecurrencePicker`, `FinProgressiveSection`, `FinHelpPopover`.
 - **Data Display & Viz (10):** `FinCard`, `FinMetricStrip`, `FinDataTable`, `FinMoneyDisplay`, `FinBadge`, `FinProgressBar`, `FinTabs`, `FinAccordion`, `FinLineChart`, `FinBarChart`, `FinDoughnutChart`, `FinFinancialCalendar`.
 - **States & Feedback (5):** `FinSkeleton`, `FinEmptyState`, `FinErrorBanner`, `FinToastStack`, `FinConfirmDialog`.

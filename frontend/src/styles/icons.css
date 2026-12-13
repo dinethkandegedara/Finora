@@ -1,0 +1,58 @@
+/* ==========================================================================
+ * Finora Self-Hosted Icon Fonts (Dashtreme Subset: zmdi, Simple Line, FA)
+ * ========================================================================== */
+
+@font-face {
+  font-family: 'Material-Design-Iconic-Font';
+  src:
+    url('../assets/fonts/Material-Design-Iconic-Font.woff2') format('woff2'),
+    url('../assets/fonts/Material-Design-Iconic-Font.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'simple-line-icons';
+  src:
+    url('../assets/fonts/Simple-Line-Icons.woff2') format('woff2'),
+    url('../assets/fonts/Simple-Line-Icons.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'FontAwesome';
+  src:
+    url('../assets/fonts/fontawesome-webfont.woff2') format('woff2'),
+    url('../assets/fonts/fontawesome-webfont.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.zmdi {
+  display: inline-block;
+  font: normal normal normal 14px/1 'Material-Design-Iconic-Font';
+  font-size: inherit;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+.icon-sli {
+  display: inline-block;
+  font-family: 'simple-line-icons';
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fa {
+  display: inline-block;
+  font: normal normal normal 14px/1 'FontAwesome';
+  font-size: inherit;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+}
