@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — `financial_accounts` Schema for All 9 Account Types (`FIN-P07-S01`, 2026-12-14)
+- Created `financial_accounts` migration (`DECIMAL(19,4)`, `ON DELETE RESTRICT` on `ledger_account_id`), `AccountType` enum (all 9 types mapping `credit_card` -> `LIABILITY`, others -> `ASSET`), `FinancialAccount` model (`BelongsToUser`), `FinancialAccountPolicy`, and `FinancialAccountFactory`.
+- Added `FinancialAccountModelTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `60/60` Pest passing).
+
 ### Completed — PHASE 06 Sign-Off: Accounting Ledger Invariant Suite (`FIN-P06-S10`, 2026-12-14)
 - Created reusable `backend/tests/Support/LedgerInvariantAssertions.php` (`assertLedgerBalanced`, `assertTrialBalanceZeroDrift`, `assertSnapshotsMatchLiveLedger`) and `LedgerInvariantStressTest.php` executing 50+ interleaved multi-currency entries (`LKR`, `USD`, `JPY`, `KWD`), Largest-Remainder splits (3, 7, 11 ways), historical FX shifts, backdated postings, reversals, and edit-replacements across isolated users with exact `0.0000` drift.
 - Verified full `composer quality` (`58/58` Pest, Pint + Larastan L6 `0` errors) and `npm run quality` (`41/41` Vitest, `vue-tsc`, `eslint`, `vite build`).
