@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Immutable `MoneyValue` & `MoneyMathService` (`FIN-P06-S01`, 2026-12-14)
+- Created `App\Shared\Money\{MoneyValue, MoneyMathService, CurrencyMismatchException, InvalidMonetaryAmountException}` using `Brick\Math\BigDecimal` with `RoundingMode::HalfUp`, 10-decimal internal FX conversion, Hamilton / Largest Remainder allocation (`allocateEqual` / `allocateByWeights`), and strict DoS-safe decimal string parsing (zero PHP `float` parameters).
+- Added `MoneyMathServiceTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `46/46` Pest passing).
+
 ### Completed — PHASE 05 Sign-Off: Profile, Settings, Active Sessions & Audit History (`FIN-P05-S11`, 2026-12-14)
 - Built `ProfileSettingsView.vue` (`/settings/profile`) with Dashtreme `profile.html` 2-column layout and 5 functional tabs: Personal Profile (with email verification badge & resend action), Financial Profile (with `FinConfirmDialog` warning on base currency change), Appearance & Preferences (live theme sync, timezone/locale/date format, Privacy Blur & opt-in AI toggle), Security & Active Sessions (password change, device revoke & password-confirmed Revoke All Other Sessions modal), and paginated Activity Audit Log (`FinDataTable`).
 - Added `ProfileSettingsView.spec.ts` and verified both full quality gates (`composer quality` `42/42` Pest / `531` assertions; `npm run quality` `38/38` Vitest / `vite build`).
