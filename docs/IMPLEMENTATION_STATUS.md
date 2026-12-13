@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-14  
-**Current Project Stage:** Phase 07 In Progress — Balance History Time-Series, Ledger Register & Safe Archival Built (`FIN-P07-S07`)  
-**Next Recommended Prompt:** `FIN-P07-S08`  
+**Current Project Stage:** Phase 07 In Progress — Vue 3 Financial Accounts Overview & Create/Edit Modal Built (`FIN-P07-S08`)  
+**Next Recommended Prompt:** `FIN-P07-S09`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 6 (`PHASE 01` – `PHASE 06` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 69 |
-| **Pending Mini-Steps** | 190 |
+| **Completed Mini-Steps** | 70 |
+| **Pending Mini-Steps** | 189 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`71/71` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`41/41` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P07-S08` — Build Vue 3 Financial Accounts Overview & Create/Edit Modal |
+| **Current Test Status** | Backend `composer quality` (`71/71` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`42/42` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P07-S09` — Build Vue 3 Inter-Account & Cross-Currency Transfer Modal |
 
 ---
 
@@ -32,7 +32,7 @@
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 7 | In Progress (`Next: FIN-P07-S08`) |
+| **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 8 | In Progress (`Next: FIN-P07-S09`) |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 0 | Pending |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 0 | Pending |
 | **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 0 | Pending |
@@ -127,12 +127,13 @@
 | `FIN-P07-S05` | 07 | Implement Same-Currency & Cross-Currency Inter-Account Transfer Service | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `67/67` Pest passing incl. `AccountTransferTest`) |
 | `FIN-P07-S06` | 07 | Implement Statement Reconciliation Engine & Adjustment Posting | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `69/69` Pest passing incl. `AccountReconciliationTest`) |
 | `FIN-P07-S07` | 07 | Implement Account Balance History Time-Series, Register & Safe Archival | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `71/71` Pest passing incl. `AccountHistoryAndArchiveTest`) |
+| `FIN-P07-S08` | 07 | Build Vue 3 Financial Accounts Overview & Create/Edit Modal | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `42/42` Vitest incl. `AccountsView.spec.ts`, `vite build`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `190` (`FIN-P07-S08` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `189` (`FIN-P07-S09` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -143,7 +144,7 @@
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
 | **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`71/71` Pest tests on `finora_testing`; Pint & Larastan L6 `0` errors) |
-| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `41/41` Vitest tests, `vite build`) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `42/42` Vitest tests, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---

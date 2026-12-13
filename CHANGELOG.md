@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 Financial Accounts Overview & Create/Edit Modal (`FIN-P07-S08`, 2026-12-14)
+- Created `frontend/src/types/accounts.ts`, `useAccountsStore` (`frontend/src/stores/accounts.ts`), `AccountFormModal.vue` (supporting all 9 account types, type-conditional Credit Card/Fixed Deposit/Investment metadata, `FinProgressiveSection` inclusion flags, and currency/type lock when `has_ledger_entries` is true), and `AccountsView.vue` (`FinMetricStrip`, FX warning banner, grouped cards, credit card utilization bar, FD maturity display, archived toggle, and `FinConfirmDialog` for non-zero archival).
+- Registered `/accounts` route and added `AccountsView.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `42/42` Vitest, `vite build`).
+
 ### Added — Account Balance History, Ledger Register & Safe Archival (`FIN-P07-S07`, 2026-12-14)
 - Created `AccountHistoryService` (`getHistory` time-series for `30d`/`90d`/`1y`/`custom` and `getLedgerLines` paginated register with deterministic `BigDecimal` running balance and reconciliation cleared indicator).
 - Added `archive`, `unarchive`, and `delete` to `AccountManagementService` (blocking archive during active reconciliations `409`, requiring explicit `force_archive_with_nonzero_balance` for non-zero balances `422`, deactivating linked `ledger_account`, and forbidding hard-delete when history exists `409 ACCOUNT_HAS_HISTORY_ARCHIVE_INSTEAD`), plus `AccountHistoryAndArchiveTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `71/71` Pest passing).
