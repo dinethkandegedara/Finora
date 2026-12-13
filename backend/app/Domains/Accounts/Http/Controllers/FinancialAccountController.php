@@ -9,6 +9,7 @@ use App\Domains\Accounts\Http\Requests\UpdateFinancialAccountRequest;
 use App\Domains\Accounts\Http\Resources\FinancialAccountResource;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Services\AccountManagementService;
+use App\Domains\Accounts\Services\AccountSummaryService;
 use App\Domains\Identity\Models\User;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
@@ -20,7 +21,16 @@ class FinancialAccountController
 {
     public function __construct(
         private readonly AccountManagementService $accountService,
+        private readonly AccountSummaryService $summaryService,
     ) {}
+
+    public function summary(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return ApiResponder::ok($this->summaryService->getSummary($user));
+    }
 
     public function index(Request $request): JsonResponse
     {

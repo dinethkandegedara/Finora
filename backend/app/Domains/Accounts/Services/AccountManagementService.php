@@ -34,6 +34,7 @@ class AccountManagementService
         private readonly ExchangeRateResolverService $fxResolver,
         private readonly MoneyMathService $moneyMath,
         private readonly AccountMetricsService $metricsService,
+        private readonly AccountSummaryService $summaryService,
     ) {}
 
     /**
@@ -94,6 +95,8 @@ class AccountManagementService
                 $this->postOpeningBalance($user, $account, $ledgerAccount, $openingDec, $openingDate, $openingFxOverride);
             }
 
+            $this->summaryService->invalidateForUser($user->id);
+
             return $account->refresh()->load('ledgerAccount');
         });
     }
@@ -128,7 +131,7 @@ class AccountManagementService
             }
         }
 
-        return DB::transaction(function () use ($account, $data): FinancialAccount {
+        return DB::transaction(function () use ($user, $account, $data): FinancialAccount {
             $updatable = array_intersect_key($data, array_flip([
                 'name',
                 'institution_name',
@@ -161,6 +164,8 @@ class AccountManagementService
             if (isset($data['name']) && is_string($data['name'])) {
                 $account->ledgerAccount()->update(['name' => trim($data['name'])]);
             }
+
+            $this->summaryService->invalidateForUser($user->id);
 
             return $account->refresh()->load('ledgerAccount');
         });

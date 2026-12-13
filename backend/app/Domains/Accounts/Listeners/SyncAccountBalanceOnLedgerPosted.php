@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Accounts\Listeners;
 
 use App\Domains\Accounts\Models\FinancialAccount;
+use App\Domains\Accounts\Services\AccountSummaryService;
 use App\Domains\Identity\Models\User;
 use App\Domains\Ledger\Events\JournalEntryPosted;
 use App\Domains\Ledger\Services\LedgerBalanceService;
@@ -13,6 +14,7 @@ class SyncAccountBalanceOnLedgerPosted
 {
     public function __construct(
         private readonly LedgerBalanceService $balanceService,
+        private readonly AccountSummaryService $summaryService,
     ) {}
 
     public function handle(JournalEntryPosted $event): void
@@ -42,5 +44,7 @@ class SyncAccountBalanceOnLedgerPosted
             $balance = $this->balanceService->getBalanceAsOf($user, $account->ledgerAccount);
             $account->forceFill(['current_balance' => $balance->nativeBalance])->save();
         }
+
+        $this->summaryService->invalidateForUser($entry->user_id);
     }
 }

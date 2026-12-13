@@ -102,6 +102,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::prefix('financial-accounts')->group(function (): void {
             Route::get('/', [FinancialAccountController::class, 'index'])->name('api.v1.financial-accounts.index');
+            Route::get('/summary', [FinancialAccountController::class, 'summary'])->name('api.v1.financial-accounts.summary');
             Route::post('/', [FinancialAccountController::class, 'store'])
                 ->middleware('idempotent')
                 ->name('api.v1.financial-accounts.store');

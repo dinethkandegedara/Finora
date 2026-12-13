@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Multi-Currency Account Balance Summary API (`FIN-P07-S04`, 2026-12-14)
+- Created `AccountSummaryService` with per-user cache (`finora:u:{id}:accounts:summary`) aggregating liquid cash, fixed deposits, investment cash, credit card debt, net account position, budgetable liquid pool, type/currency breakdowns, and non-fatal `fx_warnings` when an FX rate is missing.
+- Wired automatic cache invalidation on `SyncAccountBalanceOnLedgerPosted` and `AccountManagementService::create()/update()`, exposed `GET /api/v1/financial-accounts/summary`, and added `AccountSummaryTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `64/64` Pest passing).
+
 ### Added — Credit Card, Fixed Deposit & FX Account Metadata Metrics (`FIN-P07-S03`, 2026-12-14)
 - Created `CreditCardMetadata`, `FixedDepositMetadata`, `InvestmentAccountMetadata`, and `AccountMetricsService` (strict unknown-key metadata sanitization, `BigDecimal` Credit Card available credit & utilization %, Fixed Deposit estimated maturity value & days countdown, and live Foreign Currency base-currency equivalent).
 - Added type-conditional metadata validation in `StoreFinancialAccountRequest` and wired `metrics` into `FinancialAccountResource`, plus `AccountMetadataMetricsTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `63/63` Pest passing).
