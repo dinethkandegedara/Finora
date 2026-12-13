@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 Category Tree Manager & Merge Modal (`FIN-P08-S07`, 2026-12-14)
+- Created `frontend/src/types/categories.ts`, `useCategoriesStore`, `CategoriesView.vue` (4 domain tabs via `FinTabs`, expandable 3-level nested tree with rolled-up `FinMoneyDisplay` totals, search filter, archived toggle, `+ Subcategory` depth-2 guard, archive confirmation), `CategoryFormModal.vue`, and `CategoryMergeModal.vue`.
+- Registered `/categories` route and added `CategoriesView.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `46/46` Vitest, `vite build`).
+
 ### Added — Hierarchical Category Roll-Up Summary API (`FIN-P08-S06`, 2026-12-14)
 - Created `CategorySummaryService` and `GET /api/v1/categories/summary` computing single-query base-currency `direct_base_total`, bottom-up `rolled_up_base_total` (zero grandchild double-counting), `share_of_domain_percent`, contra-expense refund reduction, reversal net-zero cancellation, and optional prior-period `delta_percent`.
 - Added `CategorySummaryTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `79/79` Pest passing).
