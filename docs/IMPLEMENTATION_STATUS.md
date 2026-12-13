@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-13  
-**Current Project Stage:** Phase 05 In Progress — Active Session Tracking & Remote Revocation API Built (`FIN-P05-S05`)  
-**Next Recommended Prompt:** `FIN-P05-S06`  
+**Current Project Stage:** Phase 05 In Progress — Immutable `audit_logs` Service & Secret Scrubber Built (`FIN-P05-S06`)  
+**Next Recommended Prompt:** `FIN-P05-S07`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 4 (`PHASE 01`, `PHASE 02`, `PHASE 03`, `PHASE 04` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 46 |
-| **Pending Mini-Steps** | 213 |
+| **Completed Mini-Steps** | 47 |
+| **Pending Mini-Steps** | 212 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`35/35` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`32/32` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P05-S06` — Implement Immutable `audit_logs` Service for Security & Financial Mutation Events |
+| **Current Test Status** | Backend `composer quality` (`38/38` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`32/32` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P05-S07` — Implement User Settings & Financial Profile API (Base Currency, FY Start, Locale, Theme, Experience Tier) |
 
 ---
 
@@ -30,7 +30,7 @@
 | **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
-| **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 5 | In Progress (`Next: FIN-P05-S06`) |
+| **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 6 | In Progress (`Next: FIN-P05-S07`) |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 0 | Pending |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 0 | Pending |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 0 | Pending |
@@ -104,12 +104,13 @@
 | `FIN-P05-S03` | 05 | Implement Sanctum Registration, Login, Logout & Rate-Limited Authentication Endpoints | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `28/28` Pest passing incl. `AuthTest`) |
 | `FIN-P05-S04` | 05 | Implement Password Recovery, Password Change & Email Verification Workflows | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `32/32` Pest passing incl. `PasswordAndVerificationTest`) |
 | `FIN-P05-S05` | 05 | Implement Active Session / Device Tracking & Remote Session Revocation API | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `35/35` Pest passing incl. `SessionManagementTest`) |
+| `FIN-P05-S06` | 05 | Implement Immutable `audit_logs` Service for Security & Financial Mutation Events | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `38/38` Pest passing incl. `AuditLoggerTest`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `213` (`FIN-P05-S06` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `212` (`FIN-P05-S07` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---

@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Immutable `audit_logs` Service & Secret Scrubber (`FIN-P05-S06`, 2026-12-14)
+- Created `audit_logs` migration (append-only, no `updated_at`), immutable `App\Shared\Models\AuditLog` (throwing `LogicException` on `update`/`delete`), `App\Shared\Services\AuditLogger` (automatic `X-Request-Id` correlation & recursive secret redaction), and tenant-scoped `GET /api/v1/audit-logs`.
+- Wired security audit events into `AuthController`, `PasswordController`, and `SessionController`, plus `AuditLoggerTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `38/38` Pest passing).
+
 ### Added — Active Session Tracking & Remote Revocation (`FIN-P05-S05`, 2026-12-14)
 - Created `user_sessions` migration, `UserSession` model (`BelongsToUser`), `UserSessionPolicy`, `SessionManagerService` (5-min throttled `last_active_at` touch, device label parsing, token/web credential invalidation), `TrackAndVerifyUserSession` middleware, and `SessionController` (`GET /api/v1/auth/sessions`, `DELETE /sessions/others` requiring `current_password`, `DELETE /sessions/{id}`).
 - Wired session recording into `AuthController` and added `SessionManagementTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `35/35` Pest passing).

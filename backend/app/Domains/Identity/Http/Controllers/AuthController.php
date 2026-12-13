@@ -13,6 +13,7 @@ use App\Domains\Identity\Services\SessionManagerService;
 use App\Domains\Identity\Services\UserProvisioningService;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
+use App\Shared\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,7 @@ class AuthController
     public function __construct(
         private readonly UserProvisioningService $provisioningService,
         private readonly SessionManagerService $sessionManager,
+        private readonly AuditLogger $auditLogger,
     ) {}
 
     public function register(RegisterRequest $request): JsonResponse
@@ -45,6 +47,7 @@ class AuthController
         ]);
 
         event(new UserRegistered($user));
+        $this->auditLogger->record('auth.registered', $user->id, 'user', $user->id);
 
         $payload = [
             'user' => (new UserResource($user))->resolve($request),
@@ -90,6 +93,7 @@ class AuthController
 
         if ($user === null || ! Hash::check($validated['password'], $user->password)) {
             RateLimiter::hit($throttleKey, self::LOGIN_DECAY_SECONDS);
+            $this->auditLogger->record('auth.login.failed', $user?->id, 'user', $user?->id, null, null, ['email' => $validated['email']]);
 
             return ApiResponder::error(
                 'INVALID_CREDENTIALS',
@@ -110,6 +114,7 @@ class AuthController
 
         $user->forceFill(['last_login_at' => now()])->save();
         $user->load(['profile', 'financialProfile', 'settings', 'onboardingProgress']);
+        $this->auditLogger->record('auth.login.succeeded', $user->id, 'user', $user->id);
 
         $payload = [
             'user' => (new UserResource($user))->resolve($request),
@@ -133,8 +138,15 @@ class AuthController
 
     public function logout(Request $request): JsonResponse
     {
+        /** @var User|null $currentUser */
+        $currentUser = $request->user();
+
         $resolved = $this->sessionManager->resolveCurrentIdentifier($request);
         $this->sessionManager->revokeByIdentifier($resolved['identifier']);
+
+        if ($currentUser !== null) {
+            $this->auditLogger->record('auth.logout', $currentUser->id, 'user', $currentUser->id);
+        }
 
         $bearerToken = $request->bearerToken();
         if (is_string($bearerToken) && $bearerToken !== '') {

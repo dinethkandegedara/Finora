@@ -10,6 +10,7 @@ use App\Domains\Identity\Http\Requests\UpdatePasswordRequest;
 use App\Domains\Identity\Models\User;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
+use App\Shared\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -18,6 +19,10 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class PasswordController
 {
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+    ) {}
+
     public function forgot(ForgotPasswordRequest $request): JsonResponse
     {
         /** @var array{email: string} $validated */
@@ -29,6 +34,7 @@ class PasswordController
         if ($user !== null && $user->isActive()) {
             $token = Password::broker()->createToken($user);
             $user->sendPasswordResetNotification($token);
+            $this->auditLogger->record('auth.password.reset_requested', $user->id, 'user', $user->id);
         }
 
         return ApiResponder::ok([
@@ -48,7 +54,7 @@ class PasswordController
                 'password' => $validated['password'],
                 'password_confirmation' => $validated['password'],
             ],
-            static function (User $user, string $password): void {
+            function (User $user, string $password): void {
                 $user->forceFill([
                     'password' => $password,
                     'remember_token' => Str::random(60),
@@ -56,6 +62,7 @@ class PasswordController
 
                 // Revoke all previously issued Sanctum API tokens immediately
                 $user->tokens()->delete();
+                $this->auditLogger->record('auth.password.reset', $user->id, 'user', $user->id);
             },
         );
 
@@ -116,6 +123,10 @@ class PasswordController
             }
             $query->delete();
         }
+
+        $this->auditLogger->record('auth.password.changed', $user->id, 'user', $user->id, null, null, [
+            'revoke_other_sessions' => (bool) ($validated['revoke_other_sessions'] ?? false),
+        ]);
 
         return ApiResponder::ok([
             'message' => 'Password updated successfully.',

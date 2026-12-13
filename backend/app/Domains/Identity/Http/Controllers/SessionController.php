@@ -9,6 +9,7 @@ use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Services\SessionManagerService;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
+use App\Shared\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +19,7 @@ class SessionController
 {
     public function __construct(
         private readonly SessionManagerService $sessionManager,
+        private readonly AuditLogger $auditLogger,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -58,6 +60,7 @@ class SessionController
         }
 
         $this->sessionManager->revokeSession($session);
+        $this->auditLogger->record('auth.session.revoked', $session->user_id, 'user_session', $session->id);
 
         return ApiResponder::ok([
             'message' => 'Session revoked successfully.',
@@ -86,6 +89,9 @@ class SessionController
 
         $resolved = $this->sessionManager->resolveCurrentIdentifier($request);
         $revokedCount = $this->sessionManager->revokeOtherSessions($user, $resolved['identifier']);
+        $this->auditLogger->record('auth.session.revoked_others', $user->id, 'user', $user->id, null, null, [
+            'revoked_count' => $revokedCount,
+        ]);
 
         return ApiResponder::ok([
             'message' => 'All other active sessions have been revoked.',

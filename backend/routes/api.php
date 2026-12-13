@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
 use App\Domains\Identity\Http\Controllers\PasswordController;
@@ -63,5 +64,10 @@ Route::prefix('v1')->group(function (): void {
                 ->whereNumber('id')
                 ->name('api.v1.auth.sessions.destroy');
         });
+    });
+
+    Route::middleware(['auth:sanctum', TrackAndVerifyUserSession::class])->group(function (): void {
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])
+            ->name('api.v1.audit-logs.index');
     });
 });
