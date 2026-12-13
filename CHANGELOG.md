@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — `Idempotency-Key` Middleware & Pruning Command (`FIN-P06-S06`, 2026-12-14)
+- Created `idempotency_records` migration, `IdempotencyRecord`, `IdempotencyService`, `EnforceIdempotency` (`'idempotent'` middleware alias backed by `DistributedLockService`, replaying `2xx` with `X-Idempotent-Replay: true`, returning `409 DUPLICATE_IDEMPOTENCY_CONFLICT` on mutated payload, never caching `4xx`/`5xx`), and `finora:prune-idempotency-keys` command.
+- Added `IdempotencyMiddlewareTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `53/53` Pest passing).
+
 ### Added — Atomic `LedgerPostingService` & Zero-Sum Validation (`FIN-P06-S05`, 2026-12-14)
 - Created `JournalPostingDraft`, `JournalLineDraft`, `JournalEntryPosted`, `UnbalancedJournalException`, and `LedgerPostingService` enforcing deadlock-safe ascending `lockForUpdate()` on `ledger_accounts`, tenant ownership verification, FX snapshot conversion, strict `0.0000` zero-sum validation (`BigDecimal::compareTo`), sequential `JE-YYYYMM-NNNNNN` numbering, and `AuditLogger` correlation.
 - Added `LedgerPostingServiceTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `52/52` Pest passing).

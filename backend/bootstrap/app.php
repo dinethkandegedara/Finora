@@ -6,6 +6,7 @@ use App\Shared\Enums\ErrorCode;
 use App\Shared\Exceptions\FinoraDomainException;
 use App\Shared\Http\ApiResponder;
 use App\Shared\Http\Middleware\AttachRequestId;
+use App\Shared\Http\Middleware\EnforceIdempotency;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -29,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->prependToGroup('api', AttachRequestId::class);
+        $middleware->alias([
+            'idempotent' => EnforceIdempotency::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
