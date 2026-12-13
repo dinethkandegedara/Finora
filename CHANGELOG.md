@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Deterministic Categorization Rules Engine (`FIN-P08-S05`, 2026-12-14)
+- Created `categorization_rules` migration, `CategorizationRule`, `CategorizationRulePolicy`, `CategorizationCandidateDto`, `CategorizationMatchResult`, `CategorizationRuleMatcherService` (priority-ordered evaluation, `all`/`any` logic, `stop_on_match`, non-ReDoS string matching, `BigDecimal::compareTo()` amount thresholds), and `/api/v1/categorization-rules*` + `/dry-run` endpoints.
+- Added `CategorizationRuleTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `78/78` Pest passing).
+
 ### Added — Polymorphic `tags`, `labels` & `HasTags` Trait (`FIN-P08-S04`, 2026-12-14)
 - Created `tags` (`UNIQUE(user_id, slug)`, `tag_kind: tag|label`, color/icon metadata) and polymorphic `taggables` migrations, `Tag` model (`BelongsToUser`), reusable `HasTags` trait (`syncUserTags` enforcing strict tenant ownership), `TagPolicy`, and `/api/v1/tags` CRUD endpoints with usage counts & search.
 - Added `TagCrudTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `77/77` Pest passing).

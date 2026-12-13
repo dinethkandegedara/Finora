@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
+use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
@@ -171,6 +172,14 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/', [TagController::class, 'store'])->name('api.v1.tags.store');
             Route::patch('/{id}', [TagController::class, 'update'])->whereNumber('id')->name('api.v1.tags.update');
             Route::delete('/{id}', [TagController::class, 'destroy'])->whereNumber('id')->name('api.v1.tags.destroy');
+        });
+
+        Route::prefix('categorization-rules')->group(function (): void {
+            Route::get('/', [CategorizationRuleController::class, 'index'])->name('api.v1.categorization-rules.index');
+            Route::post('/', [CategorizationRuleController::class, 'store'])->name('api.v1.categorization-rules.store');
+            Route::post('/dry-run', [CategorizationRuleController::class, 'dryRun'])->name('api.v1.categorization-rules.dry-run');
+            Route::patch('/{id}', [CategorizationRuleController::class, 'update'])->whereNumber('id')->name('api.v1.categorization-rules.update');
+            Route::delete('/{id}', [CategorizationRuleController::class, 'destroy'])->whereNumber('id')->name('api.v1.categorization-rules.destroy');
         });
     });
 });
