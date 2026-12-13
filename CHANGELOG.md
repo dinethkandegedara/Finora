@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Password Recovery, Authenticated Change & Email Verification (`FIN-P05-S04`, 2026-12-14)
+- Implemented `PasswordController` (`/api/v1/auth/forgot-password` anti-enumeration `200`, `/reset-password` with token revocation, `PUT /password` rejecting identical reuse) and `EmailVerificationController` (signed `GET /email/verify/{id}/{hash}` and throttled `POST /email/verification-notification`).
+- Added queued `ResetPasswordNotification` and `VerifyEmailNotification` formatting SPA links, plus `PasswordAndVerificationTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `32/32` Pest passing).
+
 ### Added — Sanctum Auth Endpoints & Rate Limiting (`FIN-P05-S03`, 2026-12-14)
 - Implemented `AuthController` (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`), `RegisterRequest`, `LoginRequest`, `UserResource`, and `UserRegistered` event.
 - Enforced case-insensitive email normalization, strong password policy (`10+` chars mixed case/number/symbol), anti-enumeration generic `401 INVALID_CREDENTIALS`, `403 ACCOUNT_DEACTIVATED`, `5/min` brute-force `429` lockout with `Retry-After`, SPA session regeneration/invalidation, and Bearer token issuance/revocation.

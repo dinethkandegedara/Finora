@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Domains\Identity\Http\Controllers\AuthController;
+use App\Domains\Identity\Http\Controllers\EmailVerificationController;
+use App\Domains\Identity\Http\Controllers\PasswordController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
@@ -28,11 +30,28 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/login', [AuthController::class, 'login'])
             ->name('api.v1.auth.login');
 
+        Route::post('/forgot-password', [PasswordController::class, 'forgot'])
+            ->middleware('throttle:3,1')
+            ->name('api.v1.auth.password.forgot');
+        Route::post('/reset-password', [PasswordController::class, 'reset'])
+            ->middleware('throttle:5,1')
+            ->name('api.v1.auth.password.reset');
+
+        Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+            ->middleware(['signed', 'throttle:6,1'])
+            ->whereNumber('id')
+            ->name('api.v1.auth.verification.verify');
+
         Route::middleware('auth:sanctum')->group(function (): void {
             Route::post('/logout', [AuthController::class, 'logout'])
                 ->name('api.v1.auth.logout');
             Route::get('/me', [AuthController::class, 'me'])
                 ->name('api.v1.auth.me');
+            Route::put('/password', [PasswordController::class, 'update'])
+                ->name('api.v1.auth.password.update');
+            Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+                ->middleware('throttle:3,1')
+                ->name('api.v1.auth.verification.send');
         });
     });
 });
