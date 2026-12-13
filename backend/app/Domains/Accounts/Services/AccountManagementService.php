@@ -33,6 +33,7 @@ class AccountManagementService
         private readonly LedgerPostingService $postingService,
         private readonly ExchangeRateResolverService $fxResolver,
         private readonly MoneyMathService $moneyMath,
+        private readonly AccountMetricsService $metricsService,
     ) {}
 
     /**
@@ -77,7 +78,10 @@ class AccountManagementService
                 'include_in_net_worth' => array_key_exists('include_in_net_worth', $data) ? (bool) $data['include_in_net_worth'] : true,
                 'include_in_budget_pool' => array_key_exists('include_in_budget_pool', $data) ? (bool) $data['include_in_budget_pool'] : $accountType->defaultIncludeInBudgetPool(),
                 'is_liquid' => array_key_exists('is_liquid', $data) ? (bool) $data['is_liquid'] : $accountType->defaultIsLiquid(),
-                'metadata' => isset($data['metadata']) && is_array($data['metadata']) ? $data['metadata'] : null,
+                'metadata' => $this->metricsService->sanitizeMetadata(
+                    $accountType,
+                    isset($data['metadata']) && is_array($data['metadata']) ? $data['metadata'] : null,
+                ),
                 'color_token' => isset($data['color_token']) && is_string($data['color_token']) ? trim($data['color_token']) : null,
                 'icon_key' => isset($data['icon_key']) && is_string($data['icon_key']) ? trim($data['icon_key']) : null,
                 'sort_order' => isset($data['sort_order']) ? (int) $data['sort_order'] : 0,
@@ -124,7 +128,7 @@ class AccountManagementService
             }
         }
 
-        return DB::transaction(static function () use ($account, $data): FinancialAccount {
+        return DB::transaction(function () use ($account, $data): FinancialAccount {
             $updatable = array_intersect_key($data, array_flip([
                 'name',
                 'institution_name',
@@ -139,6 +143,16 @@ class AccountManagementService
                 'currency_code',
                 'account_type',
             ]));
+
+            if (array_key_exists('metadata', $updatable)) {
+                $targetType = isset($updatable['account_type'])
+                    ? AccountType::from((string) $updatable['account_type'])
+                    : $account->account_type;
+                $updatable['metadata'] = $this->metricsService->sanitizeMetadata(
+                    $targetType,
+                    is_array($updatable['metadata']) ? $updatable['metadata'] : null,
+                );
+            }
 
             if ($updatable !== []) {
                 $account->fill($updatable)->save();

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Accounts\Http\Resources;
 
 use App\Domains\Accounts\Models\FinancialAccount;
+use App\Domains\Accounts\Services\AccountMetricsService;
+use App\Domains\Identity\Models\User;
 use App\Domains\Ledger\Models\JournalLine;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,6 +26,12 @@ class FinancialAccountResource extends JsonResource
             ->where('ledger_account_id', $this->ledger_account_id)
             ->exists();
 
+        $metrics = [];
+        $user = $request->user();
+        if ($user instanceof User) {
+            $metrics = app(AccountMetricsService::class)->computeMetrics($user, $this->resource);
+        }
+
         return [
             'id' => $this->id,
             'ledger_account_id' => $this->ledger_account_id,
@@ -40,6 +48,7 @@ class FinancialAccountResource extends JsonResource
             'include_in_budget_pool' => $this->include_in_budget_pool,
             'is_liquid' => $this->is_liquid,
             'metadata' => $this->metadata,
+            'metrics' => $metrics,
             'color_token' => $this->color_token,
             'icon_key' => $this->icon_key,
             'sort_order' => $this->sort_order,

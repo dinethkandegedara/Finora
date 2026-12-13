@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Credit Card, Fixed Deposit & FX Account Metadata Metrics (`FIN-P07-S03`, 2026-12-14)
+- Created `CreditCardMetadata`, `FixedDepositMetadata`, `InvestmentAccountMetadata`, and `AccountMetricsService` (strict unknown-key metadata sanitization, `BigDecimal` Credit Card available credit & utilization %, Fixed Deposit estimated maturity value & days countdown, and live Foreign Currency base-currency equivalent).
+- Added type-conditional metadata validation in `StoreFinancialAccountRequest` and wired `metrics` into `FinancialAccountResource`, plus `AccountMetadataMetricsTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `63/63` Pest passing).
+
 ### Added — Account CRUD & Atomic Opening Balance Posting (`FIN-P07-S02`, 2026-12-14)
 - Implemented `AccountManagementService`, synchronous `SyncAccountBalanceOnLedgerPosted` listener, `FinancialAccountController` (`GET`/`POST`/`GET {id}`/`PATCH {id}` `/api/v1/financial-accounts` with `idempotent` middleware), `StoreFinancialAccountRequest`, `UpdateFinancialAccountRequest`, and `FinancialAccountResource`.
 - Verified opening balances post strictly to `Opening Balance Equity` (supporting Asset, Credit Card Liability, and Foreign Currency FX snapshots), zero opening balance skips journal creation, and currency/account_type lock once ledger entries exist (`422 ACCOUNT_IMMUTABLE_PROPERTY`).
