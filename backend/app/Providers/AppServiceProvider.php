@@ -14,6 +14,8 @@ use App\Domains\Categories\Models\Tag;
 use App\Domains\Categories\Policies\CategorizationRulePolicy;
 use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Categories\Policies\TagPolicy;
+use App\Domains\Transactions\Models\Transaction;
+use App\Domains\Transactions\Policies\TransactionPolicy;
 use App\Domains\Identity\Events\UserRegistered;
 use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Policies\UserSessionPolicy;
@@ -22,6 +24,8 @@ use App\Domains\Ledger\Listeners\ProvisionUserSystemLedgerAccounts;
 use App\Domains\Ledger\Listeners\SyncLedgerSnapshotsOnJournalPosted;
 use App\Domains\Ledger\Models\JournalEntry;
 use App\Domains\Ledger\Policies\JournalEntryPolicy;
+use App\Domains\Transactions\Models\Transaction;
+use App\Domains\Transactions\Policies\TransactionPolicy;
 use App\Shared\Money\MoneyMathService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
@@ -45,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Category::class, CategoryPolicy::class);
         Gate::policy(Tag::class, TagPolicy::class);
         Gate::policy(CategorizationRule::class, CategorizationRulePolicy::class);
+        Gate::policy(Transaction::class, TransactionPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);

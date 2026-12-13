@@ -4,6 +4,13 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — `transactions`, `transaction_splits` & `transaction_revisions` Schema (`FIN-P09-S01`, 2026-12-14)
+- Created migration for `transactions` (1-to-1 unique `journal_entry_id`, all FKs `RESTRICT`, 12-type `transaction_type`, `DECIMAL(19,4)` amounts, FX snapshot columns, duplicate fingerprint, `CHECK (amount > 0)`), `transaction_splits` (`CHECK (amount > 0)`), and `transaction_revisions`, plus `TransactionType` (12 cases), `TransactionStatus`, `Transaction`/`TransactionSplit` (`BelongsToUser` + `HasTags`), immutable `TransactionRevision`, `TransactionPolicy`, and a ledger-backed `TransactionFactory`.
+- Added `TransactionSchemaTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `84/84` Pest passing).
+
+### Fixed — Material Design Iconic Font glyph mappings
+- Bundled `zmdi-glyphs.css` (1,664 glyph rules) and replaced 3 non-existent icon keys so Categories, pickers, and sidebar icons render.
+
 ### Completed — PHASE 08 Sign-Off: `FinCategorySelect`, `FinTagInput` & Live UI Navigation (`FIN-P08-S10`, 2026-12-14)
 - Created reusable `FinCategorySelect.vue` (searchable 3-level indented tree with breadcrumbs & archived-selection preservation) and `FinTagInput.vue` (color-coded multi-select chips with inline `+ Create "<typed>"` tag creation), exported from `frontend/src/components/ui/index.ts`, and wired into `CategorizationRuleModal.vue`.
 - Updated live UI navigation: enabled **Categories & Tags** (`/categories`) and **Automation & Rules** (`/categories/rules`) in `frontend/src/layouts/navigation.ts`, and added `CategorySectionNav.vue` across Categories, Tags & Labels (`/categories/tags`), and Auto-Categorization Rules views.
