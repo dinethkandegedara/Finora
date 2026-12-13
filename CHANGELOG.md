@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Immutable `LedgerReversalService` & Replacement Engine (`FIN-P06-S07`, 2026-12-14)
+- Created `JournalAlreadyReversedException` (`409`) and `LedgerReversalService` (`reverse()` reusing frozen historical FX rates & base amounts for exact `0.0000` net impact, rejecting double-reversals, and atomic `reverseAndReplace()`).
+- Added `LedgerReversalServiceTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `55/55` Pest passing).
+
 ### Added — `Idempotency-Key` Middleware & Pruning Command (`FIN-P06-S06`, 2026-12-14)
 - Created `idempotency_records` migration, `IdempotencyRecord`, `IdempotencyService`, `EnforceIdempotency` (`'idempotent'` middleware alias backed by `DistributedLockService`, replaying `2xx` with `X-Idempotent-Replay: true`, returning `409 DUPLICATE_IDEMPOTENCY_CONFLICT` on mutated payload, never caching `4xx`/`5xx`), and `finora:prune-idempotency-keys` command.
 - Added `IdempotencyMiddlewareTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `53/53` Pest passing).
