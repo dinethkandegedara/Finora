@@ -8,8 +8,12 @@ export type { ButtonSize, ButtonVariant } from './FinButton.vue';
 
 export { default as FinCard } from './FinCard.vue';
 
+export { default as FinCategorySelect } from './FinCategorySelect.vue';
+
 export { default as FinCheckbox } from './FinCheckbox.vue';
 export type { CheckboxVariant } from './FinCheckbox.vue';
+
+export { default as FinColorPicker } from './FinColorPicker.vue';
 
 export { default as FinConfirmDialog } from './FinConfirmDialog.vue';
 export type { ConfirmDialogTier } from './FinConfirmDialog.vue';
@@ -29,7 +33,11 @@ export type { EmptyStateVariant } from './FinEmptyState.vue';
 
 export { default as FinErrorBanner } from './FinErrorBanner.vue';
 
+export { default as FinIconPicker } from './FinIconPicker.vue';
+
 export { default as FinInput } from './FinInput.vue';
+
+export { default as FinLineChart } from './FinLineChart.vue';
 
 export { default as FinMetricStrip } from './FinMetricStrip.vue';
 export type { MetricStripItem } from './FinMetricStrip.vue';
@@ -55,6 +63,8 @@ export type { SkeletonVariant } from './FinSkeleton.vue';
 
 export { default as FinTabs } from './FinTabs.vue';
 export type { TabItem } from './FinTabs.vue';
+
+export { default as FinTagInput } from './FinTagInput.vue';
 
 export { default as FinTextarea } from './FinTextarea.vue';
 

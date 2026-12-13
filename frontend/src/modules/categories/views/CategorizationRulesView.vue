@@ -8,6 +8,7 @@ import FinEmptyState from '@/components/ui/FinEmptyState.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
 import AppShell from '@/layouts/AppShell.vue';
 import CategorizationRuleModal from '@/modules/categories/components/CategorizationRuleModal.vue';
+import CategorySectionNav from '@/modules/categories/components/CategorySectionNav.vue';
 import RuleDryRunModal from '@/modules/categories/components/RuleDryRunModal.vue';
 import { apiClient } from '@/services/api/client';
 import { useCategoriesStore } from '@/stores/categories';
@@ -102,6 +103,7 @@ onMounted(async () => {
 <template>
   <AppShell>
     <div class="space-y-6">
+      <CategorySectionNav />
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 class="text-2xl font-semibold tracking-tight text-[var(--fin-text-primary)]">

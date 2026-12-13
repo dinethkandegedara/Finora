@@ -4,6 +4,12 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Completed — PHASE 08 Sign-Off: `FinCategorySelect`, `FinTagInput` & Live UI Navigation (`FIN-P08-S10`, 2026-12-14)
+- Created reusable `FinCategorySelect.vue` (searchable 3-level indented tree with breadcrumbs & archived-selection preservation) and `FinTagInput.vue` (color-coded multi-select chips with inline `+ Create "<typed>"` tag creation), exported from `frontend/src/components/ui/index.ts`, and wired into `CategorizationRuleModal.vue`.
+- Updated live UI navigation: enabled **Categories & Tags** (`/categories`) and **Automation & Rules** (`/categories/rules`) in `frontend/src/layouts/navigation.ts`, and added `CategorySectionNav.vue` across Categories, Tags & Labels (`/categories/tags`), and Auto-Categorization Rules views.
+- Added `CategorySelectAndTagInput.spec.ts`, verified full `composer quality` (`79/79` Pest, `939` assertions, Pint + Larastan L6 `0` err) and `npm run quality` (`53/53` Vitest, `vue-tsc`, `eslint`, `vite build`).
+- Signed off **PHASE 08 (`10 / 10` steps complete, `82 / 259` cumulative)** in `docs/IMPLEMENTATION_STATUS.md` and advanced Next Recommended Prompt to `FIN-P09-S01`.
+
 ### Added — Vue 3 Categorization Rule Builder & Dry-Run Tester (`FIN-P08-S09`, 2026-12-14)
 - Created `CategorizationRulesView.vue` (`/categories/rules`), `CategorizationRuleModal.vue` (dynamic condition rows with `FinMoneyInput` for amount conditions, priority, `ALL`/`ANY`, category & tag assignment, `stop_on_match`), and `RuleDryRunModal.vue` wired to `POST /api/v1/categorization-rules/dry-run`.
 - Added `CategorizationRules.spec.ts` (`npm run quality`: `vue-tsc`, `eslint` `0` err/`0` warn, `51/51` Vitest, `vite build`).

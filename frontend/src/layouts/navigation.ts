@@ -58,8 +58,8 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     key: 'system',
     label: 'Intelligence & System',
     items: [
-      { key: 'categories', label: 'Categories & Tags', icon: 'zmdi zmdi-label', minTier: 'essential' },
-      { key: 'automation', label: 'Automation & Rules', icon: 'zmdi zmdi-settings', minTier: 'balanced' },
+      { key: 'categories', label: 'Categories & Tags', icon: 'zmdi zmdi-label', to: '/categories', minTier: 'essential', implemented: true },
+      { key: 'automation', label: 'Automation & Rules', icon: 'zmdi zmdi-settings', to: '/categories/rules', minTier: 'balanced', implemented: true },
       { key: 'ai', label: 'AI Assistant', icon: 'zmdi zmdi-sparkles', minTier: 'balanced' },
       { key: 'settings', label: 'Import/Export & Settings', icon: 'zmdi zmdi-tune', to: '/settings/profile', minTier: 'essential', implemented: true },
     ],

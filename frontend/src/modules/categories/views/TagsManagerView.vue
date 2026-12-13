@@ -13,6 +13,7 @@ import FinModal from '@/components/ui/FinModal.vue';
 import FinSelect, { type SelectOption } from '@/components/ui/FinSelect.vue';
 import FinTabs, { type TabItem } from '@/components/ui/FinTabs.vue';
 import AppShell from '@/layouts/AppShell.vue';
+import CategorySectionNav from '@/modules/categories/components/CategorySectionNav.vue';
 import { useTagsStore } from '@/stores/tags';
 import { useToastStore } from '@/stores/toast';
 import type { TagItem, TagKind } from '@/types/categories';
@@ -142,6 +143,7 @@ onMounted(() => {
 <template>
   <AppShell>
     <div class="space-y-6">
+      <CategorySectionNav />
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 class="text-2xl font-semibold tracking-tight text-[var(--fin-text-primary)]">

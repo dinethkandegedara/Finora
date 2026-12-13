@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import FinButton from '@/components/ui/FinButton.vue';
+import FinCategorySelect from '@/components/ui/FinCategorySelect.vue';
 import FinCheckbox from '@/components/ui/FinCheckbox.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
 import FinInput from '@/components/ui/FinInput.vue';
 import FinModal from '@/components/ui/FinModal.vue';
 import FinMoneyInput from '@/components/ui/FinMoneyInput.vue';
 import FinSelect, { type SelectOption } from '@/components/ui/FinSelect.vue';
+import FinTagInput from '@/components/ui/FinTagInput.vue';
 import { apiClient } from '@/services/api/client';
 import { useAuthStore } from '@/stores/auth';
-import { useCategoriesStore } from '@/stores/categories';
-import { useTagsStore } from '@/stores/tags';
 import { useToastStore } from '@/stores/toast';
 import { FinoraApiError } from '@/types/api';
 import type { CategorizationRule, RuleCondition } from '@/types/categories';
@@ -30,8 +30,6 @@ const emit = defineEmits<{
 }>();
 
 const authStore = useAuthStore();
-const categoriesStore = useCategoriesStore();
-const tagsStore = useTagsStore();
 const toastStore = useToastStore();
 
 const baseCurrency = computed<string>(
@@ -66,16 +64,6 @@ const logicOptions: SelectOption[] = [
   { value: 'any', label: 'Match ANY condition (OR)' },
 ];
 
-const categoryOptions = computed<SelectOption[]>(() => [
-  { value: '', label: '— No category change —' },
-  ...categoriesStore.flatCategories
-    .filter((c) => !c.is_archived)
-    .map((c) => ({
-      value: String(c.id),
-      label: `[${c.domain_type}] ${c.name}`,
-    })),
-]);
-
 interface EditableCondition {
   field: RuleCondition['field'];
   operator: RuleCondition['operator'];
@@ -87,7 +75,7 @@ const form = reactive({
   priority: '100',
   match_logic: 'all' as 'all' | 'any',
   conditions: [{ field: 'description', operator: 'contains', value: '' }] as EditableCondition[],
-  assign_category_id: '',
+  assign_category_id: null as number | null,
   assign_tag_ids: [] as number[],
   stop_on_match: true,
   is_active: true,
@@ -111,14 +99,6 @@ function removeCondition(idx: number): void {
   form.conditions.splice(idx, 1);
 }
 
-function toggleTag(id: number): void {
-  if (form.assign_tag_ids.includes(id)) {
-    form.assign_tag_ids = form.assign_tag_ids.filter((t) => t !== id);
-  } else {
-    form.assign_tag_ids = [...form.assign_tag_ids, id];
-  }
-}
-
 watch(
   () => [props.open, props.rule] as const,
   ([isOpen]) => {
@@ -133,9 +113,7 @@ watch(
         operator: c.operator,
         value: String(c.value),
       }));
-      form.assign_category_id = props.rule.assign_category_id
-        ? String(props.rule.assign_category_id)
-        : '';
+      form.assign_category_id = props.rule.assign_category_id;
       form.assign_tag_ids = [...props.rule.assign_tag_ids];
       form.stop_on_match = props.rule.stop_on_match;
       form.is_active = props.rule.is_active;
@@ -144,7 +122,7 @@ watch(
       form.priority = '100';
       form.match_logic = 'all';
       form.conditions = [{ field: 'description', operator: 'contains', value: '' }];
-      form.assign_category_id = '';
+      form.assign_category_id = null;
       form.assign_tag_ids = [];
       form.stop_on_match = true;
       form.is_active = true;
@@ -177,7 +155,7 @@ async function handleSubmit(): Promise<void> {
         operator: c.operator,
         value: c.value.trim(),
       })),
-      assign_category_id: form.assign_category_id ? Number(form.assign_category_id) : null,
+      assign_category_id: form.assign_category_id,
       assign_tag_ids: form.assign_tag_ids,
       stop_on_match: form.stop_on_match,
       is_active: form.is_active,
@@ -302,34 +280,16 @@ async function handleSubmit(): Promise<void> {
         </div>
       </div>
 
-      <FinSelect
+      <FinCategorySelect
         v-model="form.assign_category_id"
         label="Assign Category"
-        :options="categoryOptions"
+        placeholder="No category change"
       />
 
-      <div
-        v-if="tagsStore.tags.length > 0"
-        class="space-y-1.5"
-      >
-        <span class="block text-xs font-medium text-[var(--fin-text-secondary)]">Assign Tags</span>
-        <div class="flex flex-wrap gap-2">
-          <button
-            v-for="tag in tagsStore.tags"
-            :key="tag.id"
-            type="button"
-            class="rounded-full border px-3 py-1 text-xs transition"
-            :class="
-              form.assign_tag_ids.includes(tag.id)
-                ? 'border-sky-400 bg-sky-500/20 text-white'
-                : 'border-[var(--fin-border-subtle)] text-[var(--fin-text-secondary)] hover:bg-[var(--fin-bg-elevated)]'
-            "
-            @click="toggleTag(tag.id)"
-          >
-            {{ tag.name }}
-          </button>
-        </div>
-      </div>
+      <FinTagInput
+        v-model="form.assign_tag_ids"
+        label="Assign Tags & Labels"
+      />
 
       <div class="flex flex-wrap gap-4">
         <FinCheckbox
