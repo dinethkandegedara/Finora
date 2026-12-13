@@ -1,19 +1,103 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { registerUnauthorizedHandler } from '@/services/api/client';
+import { useAuthStore } from '@/stores/auth';
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean;
+    guestOnly?: boolean;
+    isOnboarding?: boolean;
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      name: 'home',
-      component: () => import('@/modules/dashboard/views/HomePlaceholderView.vue'),
+      path: '/login',
+      name: 'login',
+      component: () => import('@/modules/identity/views/LoginView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: () => import('@/modules/identity/views/RegisterView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('@/modules/identity/views/ForgotPasswordView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('@/modules/identity/views/ResetPasswordView.vue'),
+      meta: { guestOnly: true },
     },
     {
       path: '/system-status',
       name: 'system-status',
       component: () => import('@/modules/dashboard/views/SystemStatusView.vue'),
     },
+    {
+      path: '/',
+      name: 'home',
+      component: () => import('@/modules/dashboard/views/HomePlaceholderView.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
+});
+
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore();
+
+  if ((to.meta.requiresAuth || to.meta.guestOnly) && !authStore.isHydrated) {
+    await authStore.hydrate();
+  }
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return {
+      name: 'login',
+      query: to.fullPath !== '/' ? { redirect: to.fullPath } : undefined,
+    };
+  }
+
+  if (to.meta.guestOnly && authStore.isAuthenticated) {
+    if (!authStore.onboardingCompleted && router.hasRoute('onboarding')) {
+      return { name: 'onboarding' };
+    }
+    return { name: 'home' };
+  }
+
+  if (
+    to.meta.requiresAuth &&
+    !to.meta.isOnboarding &&
+    authStore.isAuthenticated &&
+    !authStore.onboardingCompleted &&
+    router.hasRoute('onboarding')
+  ) {
+    return { name: 'onboarding' };
+  }
+
+  if (to.meta.isOnboarding && authStore.isAuthenticated && authStore.onboardingCompleted) {
+    return { name: 'home' };
+  }
+
+  return true;
+});
+
+registerUnauthorizedHandler(() => {
+  const authStore = useAuthStore();
+  authStore.clearSession();
+  if (router.currentRoute.value.meta.requiresAuth) {
+    void router.push({
+      name: 'login',
+      query: { redirect: router.currentRoute.value.fullPath },
+    });
+  }
 });
 
 export default router;

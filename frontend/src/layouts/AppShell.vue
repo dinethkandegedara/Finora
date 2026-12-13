@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import AppFooter from '@/layouts/AppFooter.vue';
 import AppSidebar from '@/layouts/AppSidebar.vue';
 import AppTopbar from '@/layouts/AppTopbar.vue';
 import BackToTopButton from '@/layouts/BackToTopButton.vue';
 import ThemeSwitcherDrawer from '@/layouts/ThemeSwitcherDrawer.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import type { ExperienceMode } from '@/types/money';
 
 const props = withDefaults(
   defineProps<{
     pageTitle?: string;
+    pageSubtitle?: string;
     sandboxBanner?: boolean;
     experienceMode?: ExperienceMode;
     userName?: string;
@@ -19,10 +22,11 @@ const props = withDefaults(
   }>(),
   {
     pageTitle: '',
+    pageSubtitle: '',
     sandboxBanner: false,
-    experienceMode: 'essential',
-    userName: 'Finora User',
-    userEmail: 'account@finora.local',
+    experienceMode: undefined,
+    userName: undefined,
+    userEmail: undefined,
     unreadCount: 0,
   },
 );
@@ -33,8 +37,26 @@ const emit = defineEmits<{
   (e: 'logout'): void;
 }>();
 
+const router = useRouter();
+const authStore = useAuthStore();
 const uiStore = useUiStore();
 const scrolled = ref(false);
+
+const resolvedUserName = computed<string>(() => props.userName ?? authStore.user?.name ?? 'Finora User');
+const resolvedUserEmail = computed<string>(() => props.userEmail ?? authStore.user?.email ?? 'account@finora.local');
+const resolvedExperienceMode = computed<ExperienceMode>(
+  () => props.experienceMode ?? authStore.experienceMode,
+);
+
+async function handleLogout(): Promise<void> {
+  emit('logout');
+  if (authStore.isAuthenticated) {
+    await authStore.logout();
+    if (router.hasRoute('login')) {
+      await router.push({ name: 'login' });
+    }
+  }
+}
 
 function handleScroll(): void {
   scrolled.value = window.scrollY > 60;
@@ -81,7 +103,7 @@ onBeforeUnmount(() => {
     <AppSidebar
       :collapsed="uiStore.sidebarCollapsed"
       :mobile-open="uiStore.mobileSidebarOpen"
-      :experience-mode="props.experienceMode"
+      :experience-mode="resolvedExperienceMode"
       @close-mobile="uiStore.toggleMobileSidebar(false)"
     />
 
@@ -95,13 +117,13 @@ onBeforeUnmount(() => {
 
     <AppTopbar
       :scrolled="scrolled"
-      :user-name="props.userName"
-      :user-email="props.userEmail"
+      :user-name="resolvedUserName"
+      :user-email="resolvedUserEmail"
       :unread-count="props.unreadCount"
       @toggle-sidebar="handleToggleSidebar"
       @open-quick-add="emit('open-quick-add')"
       @open-search="emit('open-search')"
-      @logout="emit('logout')"
+      @logout="handleLogout"
     >
       <template #quick-add>
         <slot name="quick-add" />

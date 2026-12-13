@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
 
 const props = withDefaults(
@@ -175,6 +176,14 @@ onBeforeUnmount(() => {
               </p>
             </div>
             <div class="mt-1 space-y-0.5">
+              <RouterLink
+                to="/settings/profile"
+                role="menuitem"
+                class="flex w-full items-center rounded px-3 py-2 text-start text-sm text-[var(--fin-text-primary)] hover:bg-[var(--fin-bg-card-hover)]"
+                @click="closeMenus()"
+              >
+                Profile &amp; Settings
+              </RouterLink>
               <button
                 type="button"
                 role="menuitem"

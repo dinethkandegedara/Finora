@@ -4,6 +4,11 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Vue 3 Dashtreme Auth Screens, Pinia Auth Store & Router Guards (`FIN-P05-S09`, 2026-12-14)
+- Created `frontend/src/types/identity.ts`, `frontend/src/utils/redirect.ts` (open-redirect sanitizer), and `frontend/src/stores/auth.ts` (`useAuthStore` with Sanctum CSRF handshake, theme/privacy-blur sync, and logout state reset).
+- Built `LoginView.vue`, `RegisterView.vue` (with live password strength bar), `ForgotPasswordView.vue`, and `ResetPasswordView.vue` inside `AuthLayout.vue`; wired Vue Router `requiresAuth`/`guestOnly`/`isOnboarding` guards and `AppShell`/`AppTopbar` user identity + logout flow.
+- Added `AuthViews.spec.ts` (`npm run quality`: `vue-tsc`, `eslint`, `36/36` Vitest, `vite build`).
+
 ### Added — Guided Onboarding State Machine API (`FIN-P05-S08`, 2026-12-14)
 - Implemented `OnboardingService`, `OnboardingController`, and `SaveOnboardingStepRequest` exposing `GET /api/v1/onboarding`, `PATCH /api/v1/onboarding/step` (`welcome_profile` -> `financial_year` -> `appearance` -> `ready`), `POST /api/v1/onboarding/complete` (idempotent), and `POST /api/v1/onboarding/skip` (validating active `base_currency_code`).
 - Added `OnboardingTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `42/42` Pest passing).
