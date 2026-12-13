@@ -36,7 +36,7 @@ describe('FinIconPicker, FinColorPicker & TagsManagerView', () => {
     expect(options.length).toBeGreaterThan(0);
 
     await options[0]!.trigger('click');
-    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['zmdi-diamond']);
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['zmdi-toll']);
   });
 
   it('emits selected color token from FinColorPicker', async () => {

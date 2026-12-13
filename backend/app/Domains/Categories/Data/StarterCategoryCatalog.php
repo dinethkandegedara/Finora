@@ -83,7 +83,7 @@ final class StarterCategoryCatalog
             // ASSET
             ['domain' => CategoryDomainType::ASSET, 'name' => 'Real Property', 'slug' => 'real-property', 'icon_key' => 'zmdi-city', 'color_token' => '#0ea5e9'],
             ['domain' => CategoryDomainType::ASSET, 'name' => 'Vehicles', 'slug' => 'vehicles', 'icon_key' => 'zmdi-car', 'color_token' => '#3b82f6'],
-            ['domain' => CategoryDomainType::ASSET, 'name' => 'Gold & Jewellery', 'slug' => 'gold-jewellery', 'icon_key' => 'zmdi-diamond', 'color_token' => '#f59e0b'],
+            ['domain' => CategoryDomainType::ASSET, 'name' => 'Gold & Jewellery', 'slug' => 'gold-jewellery', 'icon_key' => 'zmdi-toll', 'color_token' => '#f59e0b'],
             ['domain' => CategoryDomainType::ASSET, 'name' => 'Securities & Investments', 'slug' => 'securities-investments', 'icon_key' => 'zmdi-trending-up', 'color_token' => '#10b981'],
             ['domain' => CategoryDomainType::ASSET, 'name' => 'Business & Equipment', 'slug' => 'business-equipment', 'icon_key' => 'zmdi-devices', 'color_token' => '#6366f1'],
             ['domain' => CategoryDomainType::ASSET, 'name' => 'Other Valuables', 'slug' => 'other-valuables', 'icon_key' => 'zmdi-archive', 'color_token' => '#8b5cf6'],
@@ -91,7 +91,7 @@ final class StarterCategoryCatalog
             // LIABILITY
             ['domain' => CategoryDomainType::LIABILITY, 'name' => 'Personal Loans', 'slug' => 'personal-loans', 'icon_key' => 'zmdi-assignment', 'color_token' => '#ef4444'],
             ['domain' => CategoryDomainType::LIABILITY, 'name' => 'Vehicle Leases', 'slug' => 'vehicle-leases', 'icon_key' => 'zmdi-car', 'color_token' => '#f97316'],
-            ['domain' => CategoryDomainType::LIABILITY, 'name' => 'Gold Pawn Loans', 'slug' => 'gold-pawn-loans', 'icon_key' => 'zmdi-diamond', 'color_token' => '#eab308'],
+            ['domain' => CategoryDomainType::LIABILITY, 'name' => 'Gold Pawn Loans', 'slug' => 'gold-pawn-loans', 'icon_key' => 'zmdi-toll', 'color_token' => '#eab308'],
             ['domain' => CategoryDomainType::LIABILITY, 'name' => 'Mortgages', 'slug' => 'mortgages', 'icon_key' => 'zmdi-home', 'color_token' => '#dc2626'],
             ['domain' => CategoryDomainType::LIABILITY, 'name' => 'Credit Cards', 'slug' => 'credit-cards', 'icon_key' => 'zmdi-card', 'color_token' => '#ec4899'],
             ['domain' => CategoryDomainType::LIABILITY, 'name' => 'Informal Borrowing', 'slug' => 'informal-borrowing', 'icon_key' => 'zmdi-accounts', 'color_token' => '#f43f5e'],

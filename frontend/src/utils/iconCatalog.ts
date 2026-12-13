@@ -58,8 +58,8 @@ export const FIN_ICON_CATALOG: readonly IconCatalogEntry[] = [
   { key: 'zmdi-car', label: 'Car / Vehicle', group: 'Transport & Vehicle' },
   { key: 'zmdi-bike', label: 'Motorcycle / Bike', group: 'Transport & Vehicle' },
   { key: 'zmdi-bus', label: 'Public Transit', group: 'Transport & Vehicle' },
-  { key: 'zmdi-taxi', label: 'Ride-Hailing', group: 'Transport & Vehicle' },
-  { key: 'zmdi-train', label: 'Train', group: 'Transport & Vehicle' },
+  { key: 'zmdi-car-taxi', label: 'Ride-Hailing', group: 'Transport & Vehicle' },
+  { key: 'zmdi-railway', label: 'Train', group: 'Transport & Vehicle' },
   { key: 'zmdi-airplane', label: 'Flights / Travel', group: 'Transport & Vehicle' },
   { key: 'zmdi-gas-station', label: 'Fuel', group: 'Transport & Vehicle' },
   { key: 'zmdi-wrench', label: 'Maintenance & Parts', group: 'Transport & Vehicle' },
@@ -81,7 +81,7 @@ export const FIN_ICON_CATALOG: readonly IconCatalogEntry[] = [
   { key: 'zmdi-eye', label: 'Vision / Optical', group: 'Health & Education' },
 
   // Assets & Investments
-  { key: 'zmdi-diamond', label: 'Gold & Jewellery', group: 'Assets & Investments' },
+  { key: 'zmdi-toll', label: 'Gold & Jewellery', group: 'Assets & Investments' },
   { key: 'zmdi-trending-up', label: 'Stocks / Growth', group: 'Assets & Investments' },
   { key: 'zmdi-trending-down', label: 'Loss / Depreciation', group: 'Assets & Investments' },
   { key: 'zmdi-globe', label: 'Foreign Currency', group: 'Assets & Investments' },

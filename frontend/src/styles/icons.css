@@ -2,6 +2,8 @@
  * Finora Self-Hosted Icon Fonts (Dashtreme Subset: zmdi, Simple Line, FA)
  * ========================================================================== */
 
+@import './zmdi-glyphs.css';
+
 @font-face {
   font-family: 'Material-Design-Iconic-Font';
   src:
