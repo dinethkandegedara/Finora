@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Accounts\Models;
 
 use App\Domains\Accounts\Enums\AccountType;
+use App\Domains\Categories\Traits\HasTags;
 use App\Domains\Ledger\Models\LedgerAccount;
 use App\Domains\Reference\Models\Currency;
 use App\Shared\Traits\BelongsToUser;
@@ -46,6 +47,8 @@ class FinancialAccount extends Model
 
     /** @use HasFactory<FinancialAccountFactory> */
     use HasFactory;
+
+    use HasTags;
 
     protected $table = 'financial_accounts';
 

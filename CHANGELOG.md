@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Polymorphic `tags`, `labels` & `HasTags` Trait (`FIN-P08-S04`, 2026-12-14)
+- Created `tags` (`UNIQUE(user_id, slug)`, `tag_kind: tag|label`, color/icon metadata) and polymorphic `taggables` migrations, `Tag` model (`BelongsToUser`), reusable `HasTags` trait (`syncUserTags` enforcing strict tenant ownership), `TagPolicy`, and `/api/v1/tags` CRUD endpoints with usage counts & search.
+- Added `TagCrudTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `77/77` Pest passing).
+
 ### Added — Category CRUD, Cycle Guards, Reordering, Merge & Archival (`FIN-P08-S03`, 2026-12-14)
 - Implemented `CategoryManagementService` (single-query O(N) tree assembly, `depth <= 2` enforcement, `CATEGORY_CYCLE_DETECTED` guard on reparent/merge, immutable `domain_type`, batch reordering, cascade archival/unarchival, and atomic category merge), `CategoryController`, and Form Requests for `/api/v1/categories*`.
 - Added `CategoryCrudTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `76/76` Pest passing).

@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-14  
-**Current Project Stage:** Phase 08 In Progress — Category CRUD, Cycle Guards, Reordering, Merge & Archival API Built (`FIN-P08-S03`)  
-**Next Recommended Prompt:** `FIN-P08-S04`  
+**Current Project Stage:** Phase 08 In Progress — Polymorphic `tags`, `labels` & `HasTags` Trait Built (`FIN-P08-S04`)  
+**Next Recommended Prompt:** `FIN-P08-S05`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 7 (`PHASE 01` – `PHASE 07` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 75 |
-| **Pending Mini-Steps** | 184 |
+| **Completed Mini-Steps** | 76 |
+| **Pending Mini-Steps** | 183 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`76/76` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`45/45` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P08-S04` — Implement Polymorphic `tags` & `labels` Schema, Color/Icon Metadata & Tagging Service |
+| **Current Test Status** | Backend `composer quality` (`77/77` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`45/45` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P08-S05` — Implement Deterministic `categorization_rules` Schema, Priority Ordering & Condition Matcher Engine |
 
 ---
 
@@ -33,7 +33,7 @@
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 3 | In Progress (`Next: FIN-P08-S04`) |
+| **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 4 | In Progress (`Next: FIN-P08-S05`) |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 0 | Pending |
 | **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 0 | Pending |
 | **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 0 | Pending |
@@ -133,12 +133,13 @@
 | `FIN-P08-S01` | 08 | Implement Hierarchical `categories` Schema (`income`, `expense`, `asset`, `liability`) & Linked Ledger Accounts | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `73/73` Pest passing incl. `CategoryModelTest`) |
 | `FIN-P08-S02` | 08 | Build Default Starter Category Catalog Seeder (Non-Country-Locked) Provisioned on User Registration | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `74/74` Pest passing incl. `DefaultCategoryProvisionerTest`) |
 | `FIN-P08-S03` | 08 | Implement Category CRUD, Tree Validation (Depth/Cycle Guard), Reordering & Safe Merge/Archival Service | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `76/76` Pest passing incl. `CategoryCrudTest`) |
+| `FIN-P08-S04` | 08 | Implement Polymorphic `tags` & `labels` Schema, Color/Icon Metadata & Tagging Service | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `77/77` Pest passing incl. `TagCrudTest`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `184` (`FIN-P08-S04` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `183` (`FIN-P08-S05` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -148,7 +149,7 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`76/76` Pest tests on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`77/77` Pest tests on `finora_testing`; Pint & Larastan L6 `0` errors) |
 | **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `45/45` Vitest tests, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 

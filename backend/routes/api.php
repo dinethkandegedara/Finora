@@ -6,6 +6,7 @@ use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
+use App\Domains\Categories\Http\Controllers\TagController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
@@ -163,6 +164,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/archive', [CategoryController::class, 'archive'])->whereNumber('id')->name('api.v1.categories.archive');
             Route::post('/{id}/unarchive', [CategoryController::class, 'unarchive'])->whereNumber('id')->name('api.v1.categories.unarchive');
             Route::post('/{id}/merge', [CategoryController::class, 'merge'])->whereNumber('id')->name('api.v1.categories.merge');
+        });
+
+        Route::prefix('tags')->group(function (): void {
+            Route::get('/', [TagController::class, 'index'])->name('api.v1.tags.index');
+            Route::post('/', [TagController::class, 'store'])->name('api.v1.tags.store');
+            Route::patch('/{id}', [TagController::class, 'update'])->whereNumber('id')->name('api.v1.tags.update');
+            Route::delete('/{id}', [TagController::class, 'destroy'])->whereNumber('id')->name('api.v1.tags.destroy');
         });
     });
 });
