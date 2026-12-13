@@ -4,6 +4,12 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Completed — PHASE 04 Sign-Off & Full-Stack Handshake Verification (`FIN-P04-S11`, 2026-12-13)
+- Added `/system-status` diagnostic route and `frontend/src/modules/dashboard/views/SystemStatusView.vue` (plus `SystemStatusView.spec.ts`) calling live `GET /api/v1/health` and `ensureCsrfCookie()` inside `<AppShell>` with zero mock data, aligned `frontend/src/types/api.ts` envelope (`success: true`/`false`) with `ApiResponder`.
+- Verified live Vite dev proxy (`http://localhost:5173`) -> Laravel (`http://127.0.0.1:8000`): `/api/v1/health` (`200 OK` + `X-Request-Id`), `/sanctum/csrf-cookie` (`204 No Content` + `XSRF-TOKEN` & `finora-session` cookies), and strict CORS origin enforcement.
+- Verified `php artisan migrate:fresh --env=testing`, backend `composer quality` (`16/16` Pest / `103` assertions, Pint + Larastan L6 `0` errors), and frontend `npm run quality` (`vue-tsc`, `eslint` `0` err/`0` warn, `32/32` Vitest, `vite build`).
+- Updated `README.md` with verified local startup & quality commands, signed off **PHASE 04 (`11 / 11` steps complete, `41 / 259` cumulative)** in `docs/IMPLEMENTATION_STATUS.md`, and advanced Next Recommended Prompt to `FIN-P05-S01`.
+
 ### Added — `FinDataTable`, Feedback Primitives & Typed Axios `/api/v1` Client (`FIN-P04-S10`, 2026-12-13)
 - Created `frontend/src/types/api.ts` (`ApiSuccessResponse<T>`, `ApiPaginatedResponse<T>`, `ApiErrorResponse`, `ValidationErrors`, `FinoraApiError`) and `frontend/src/services/api/client.ts` (Axios `/api/v1` client with `withCredentials`, `withXSRFToken`, `ensureCsrfCookie()`, `withIdempotencyKey()`, `registerUnauthorizedHandler()`, and response interceptor normalizing `422`/`401`/`429`/network errors without swallowing errors or coercing monetary strings).
 - Created `frontend/src/stores/toast.ts` (`useToastStore`) and mounted `FinToastStack.vue` globally in `frontend/src/App.vue` (`aria-live="polite"`, auto-dismiss with pause-on-hover).

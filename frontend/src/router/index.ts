@@ -8,6 +8,11 @@ const router = createRouter({
       name: 'home',
       component: () => import('@/modules/dashboard/views/HomePlaceholderView.vue'),
     },
+    {
+      path: '/system-status',
+      name: 'system-status',
+      component: () => import('@/modules/dashboard/views/SystemStatusView.vue'),
+    },
   ],
 });
 

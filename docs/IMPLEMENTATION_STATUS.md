@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-13  
-**Current Project Stage:** Phase 04 In Progress — `FinDataTable`, Feedback Primitives & Typed Axios `/api/v1` Client Built (`FIN-P04-S10`)  
-**Next Recommended Prompt:** `FIN-P04-S11`  
+**Current Project Stage:** Phase 04 Complete (Signed Off) — Full-Stack Dev Proxy, Sanctum CSRF Handshake & Unified Quality Gates Verified  
+**Next Recommended Prompt:** `FIN-P05-S01`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -12,13 +12,13 @@
 | Metric | Value |
 | :--- | :--- |
 | **Total Major Phases** | 25 |
-| **Completed Phases** | 3 (`PHASE 01`, `PHASE 02`, `PHASE 03` Signed Off) |
+| **Completed Phases** | 4 (`PHASE 01`, `PHASE 02`, `PHASE 03`, `PHASE 04` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 40 |
-| **Pending Mini-Steps** | 219 |
+| **Completed Mini-Steps** | 41 |
+| **Pending Mini-Steps** | 218 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`16/16` Pest, Larastan L6 `0` err); Frontend `npm run quality` (`vue-tsc`, `eslint`, `30/30` Vitest, `vite build`) passing |
-| **Next Recommended Prompt** | `FIN-P04-S11` — Verify End-to-End Frontend-to-Backend Dev Proxy, CORS/Sanctum Handshake & Unified Test Runner |
+| **Current Test Status** | Backend `composer quality` (`16/16` Pest / `103` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`vue-tsc`, `eslint` `0` err/`0` warn, `32/32` Vitest, `vite build`) passing |
+| **Next Recommended Prompt** | `FIN-P05-S01` — Create & Seed ISO-4217 Currencies, ISO-3166 Countries & Timezone Reference Endpoints |
 
 ---
 
@@ -29,8 +29,8 @@
 | **01** | Product Requirements, Domain Scope & Context Governance | `FIN-P01-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **02** | System Architecture, Database Blueprint & Technical Decisions | `FIN-P02-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **03** | UX Architecture & Dashtreme-Faithful Design System | `FIN-P03-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 10 | In Progress (`Next: FIN-P04-S11`) |
-| **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 0 | Pending |
+| **04** | Project Setup, Monorepo Scaffolding & Dev Infrastructure | `FIN-P04-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
+| **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 0 | Pending (`Next: FIN-P05-S01`) |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 0 | Pending |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 0 | Pending |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 0 | Pending |
@@ -98,12 +98,13 @@
 | `FIN-P04-S08` | 04 | Build Core Vue 3 Dashtreme App Shell (`AppShell`, `AppSidebar`, `AppTopbar`, `ThemeSwitcherDrawer`, `AuthLayout`) | 2026-12-13 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `11/11` Vitest incl. `AppShell.spec.ts`, `vite build` in 1.71s) |
 | `FIN-P04-S09` | 04 | Build Core Vue 3 Reusable UI Primitives (`FinCard`, `FinMetricStrip`, `FinButton`, `FinInput`, `FinSelect`, `FinCheckbox`, `FinModal`, `FinDrawer`, `FinConfirmDialog`) | 2026-12-13 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `21/21` Vitest incl. `Primitives.spec.ts`, `vite build`) |
 | `FIN-P04-S10` | 04 | Build `FinDataTable`, `FinEmptyState`, `FinSkeleton`, Toast Notification System & Typed Axios `/api/v1` Client | 2026-12-13 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `30/30` Vitest, `vite build`) |
+| `FIN-P04-S11` | 04 | Verify End-to-End Frontend-to-Backend Dev Proxy, CORS/Sanctum Handshake & Unified Test Runner | 2026-12-13 | Passed (Live `/api/v1/health` 200, `/sanctum/csrf-cookie` 204, CORS verified, `composer quality` + `npm run quality` 100%; Phase 04 Signed Off) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `219` (`FIN-P04-S11` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `218` (`FIN-P05-S01` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -113,8 +114,8 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Not Initialized | Scaffolded in `PHASE 04` |
-| **Frontend (Vitest / Vue Test Utils)** | Not Initialized | Scaffolded in `PHASE 04` |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`16/16` Pest tests, `103` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `32/32` Vitest tests, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---

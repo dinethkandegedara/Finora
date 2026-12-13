@@ -143,29 +143,43 @@ CREATE DATABASE IF NOT EXISTS finora_testing CHARACTER SET utf8mb4 COLLATE utf8m
 
 ---
 
-## 7. Development Setup & Commands (Phase 04+)
+## 7. Development Setup & Commands (Verified — Phase 04 Complete)
 
-> **Current Stage:** Phases 01–03 (Requirements, Financial Rules, Architecture, 89-Table Schema, `/api/v1` Spec & Dashtreme Design System) are **complete and signed off**. **Phase 04** monorepo scaffolding is in progress (`FIN-P04-S01` complete; Laravel backend scaffolds in `FIN-P04-S02`, Vue 3 SPA in `FIN-P04-S06`).
+> **Current Stage:** **Phases 01–04 are complete and signed off (`41 / 259` steps).** The Laravel 13 API (`backend/`), Vue 3 + TypeScript SPA (`frontend/`), Dashtreme design system, core `Fin*` UI primitives, `/api/v1/health` probe, and `/sanctum/csrf-cookie` dev proxy handshake are verified end-to-end. Next stage: **Phase 05 — Authentication, Security Controls & User Foundation (`FIN-P05-S01`)**.
 
-Once Phase 04 is executed, the standard local workflow will be:
+### Local Startup (Two Terminals)
 
 ```powershell
-# 1. Backend (Laravel API)
+# Terminal 1 — Backend (Laravel API on http://127.0.0.1:8000)
 cd backend
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
-php artisan migrate --seed
-php artisan serve --port=8000
-php artisan queue:work
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
 
-# 2. Frontend (Vue 3 + TypeScript SPA)
-cd ../frontend
-npm install
+# Terminal 2 — Frontend (Vue 3 + TypeScript SPA on http://localhost:5173)
+cd frontend
+npm.cmd install
 Copy-Item .env.example .env.local
-npm run dev          # Vite dev server on http://localhost:5173 (proxies /api & /sanctum -> :8000)
-npm run quality      # Runs vue-tsc --noEmit, eslint, vitest run, and vite build
+npm.cmd run dev      # Proxies /api & /sanctum -> http://127.0.0.1:8000
+                     # Diagnostic route: http://localhost:5173/system-status
 ```
+
+### Verified Quality & Test Commands
+
+```powershell
+# Backend quality gate (Pint + Larastan Level 6 + Pest on finora_testing)
+cd backend
+php artisan migrate:fresh --env=testing
+composer quality
+
+# Frontend quality gate (vue-tsc + ESLint + Vitest + Vite production build)
+cd frontend
+npm.cmd run quality
+```
+
+*(Note for Windows PowerShell 5.1 with `Restricted` script execution policy: invoke `npm.cmd` and `npx.cmd` instead of `npm` / `npx`.)*
 
 ---
 

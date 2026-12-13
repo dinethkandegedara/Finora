@@ -16,13 +16,13 @@ export interface ApiPaginationMeta {
 }
 
 export interface ApiSuccessResponse<T> {
-  status: 'ok';
+  success: true;
   data: T;
   meta: ApiMeta;
 }
 
 export interface ApiPaginatedResponse<T> {
-  status: 'ok';
+  success: true;
   data: T[];
   meta: ApiMeta & {
     pagination: ApiPaginationMeta;
@@ -36,7 +36,7 @@ export interface ApiErrorDetail {
 }
 
 export interface ApiErrorResponse {
-  status: 'error';
+  success: false;
   error: ApiErrorDetail;
   meta?: Partial<ApiMeta>;
 }
