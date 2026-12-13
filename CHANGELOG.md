@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — `journal_entries` & `journal_lines` with MySQL `CHECK` Constraints (`FIN-P06-S04`, 2026-12-14)
+- Created `journal_entries` and `journal_lines` migrations (`DECIMAL(19,4)`, `DECIMAL(24,10)`, `ON DELETE RESTRICT` across all FKs, and 4 database-level `CHECK` constraints rejecting negative, zero, dual-side, or non-positive FX lines).
+- Created `JournalEntryStatus`, `JournalEntry` (immutable except reversal status/linkage), `JournalLine` (strictly append-only throwing `LogicException` on `update`/`delete`), and `JournalSchemaConstraintsTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `50/50` Pest passing).
+
 ### Added — `ledger_accounts` Chart & `SystemLedgerProvisioner` (`FIN-P06-S03`, 2026-12-14)
 - Created `ledger_accounts` migration, `LedgerAccountType`, `NormalBalance`, `SystemLedgerKey` (10 canonical system accounts), `LedgerAccount` model (`BelongsToUser` + system deletion guard), `SystemLedgerProvisioner`, and `ProvisionUserSystemLedgerAccounts` listener wired to `UserRegistered`.
 - Added `SystemLedgerProvisionerTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `49/49` Pest passing).
