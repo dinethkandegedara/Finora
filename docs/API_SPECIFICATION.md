@@ -148,3 +148,45 @@ Unauthenticated readiness endpoint returning `200 OK` (or `503 Service Unavailab
   "meta": { "request_id": "..." }
 }
 ```
+
+### 6.2 Public Reference Catalog Endpoints (`FIN-P05-S01`)
+Read-only (`GET` only, `throttle:60,1`), cached via `Cache::remember` (24h TTL), supporting optional `?search=` substring filtering:
+
+- **`GET /api/v1/reference/currencies`** — Active ISO-4217 currencies (`48` seeded covering `0`, `2`, and `3` decimal digits):
+```json
+{
+  "success": true,
+  "data": [
+    { "code": "LKR", "name": "Sri Lankan Rupee", "symbol": "Rs", "decimal_digits": 2, "symbol_position": "prefix" }
+  ],
+  "meta": { "count": 1, "request_id": "..." }
+}
+```
+- **`GET /api/v1/reference/countries`** — Active ISO-3166-1 alpha-2 countries (`53` seeded with onboarding currency, financial year, locale & timezone defaults):
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "code": "LK",
+      "name": "Sri Lanka",
+      "default_currency_code": "LKR",
+      "default_fy_start_month": 4,
+      "default_fy_start_day": 1,
+      "default_locale": "en-LK",
+      "default_timezone": "Asia/Colombo"
+    }
+  ],
+  "meta": { "count": 1, "request_id": "..." }
+}
+```
+- **`GET /api/v1/reference/timezones`** — Full IANA timezone catalog derived from PHP `DateTimeZone::listIdentifiers()`:
+```json
+{
+  "success": true,
+  "data": [
+    { "identifier": "Asia/Colombo", "region": "Asia", "utc_offset": "UTC+05:30" }
+  ],
+  "meta": { "count": 1, "request_id": "..." }
+}
+```

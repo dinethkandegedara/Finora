@@ -16,6 +16,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -107,6 +108,25 @@ return Application::configure(basePath: dirname(__DIR__))
                 ErrorCode::RATE_LIMIT_EXCEEDED,
                 'Too many requests. Please retry after the cooldown period.',
                 429,
+                [],
+                $headers,
+            );
+        });
+
+        $exceptions->render(static function (MethodNotAllowedHttpException $e, Request $request) use ($isApi) {
+            if (! $isApi($request)) {
+                return null;
+            }
+
+            $headers = [];
+            foreach ($e->getHeaders() as $key => $value) {
+                $headers[(string) $key] = is_array($value) ? implode(', ', $value) : (string) $value;
+            }
+
+            return ApiResponder::error(
+                'METHOD_NOT_ALLOWED',
+                'The requested HTTP method is not allowed for this endpoint.',
+                405,
                 [],
                 $headers,
             );

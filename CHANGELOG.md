@@ -4,6 +4,12 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — ISO Reference Catalogs & Cached Endpoints (`FIN-P05-S01`, 2026-12-13)
+- Created `currencies` (`CHAR(3)` PK) and `countries` (`CHAR(2)` PK, FK `default_currency_code -> currencies.code ON DELETE RESTRICT`) migrations and Eloquent models in `App\Domains\Reference\Models\{Currency, Country}`.
+- Created idempotent `CurrencySeeder` (`48` ISO-4217 currencies covering `0`, `2`, and `3` decimal digits including `LKR`, `USD`, `JPY`, `KWD`) and `CountrySeeder` (`53` ISO-3166-1 alpha-2 countries with default currency, FY start, locale, and timezone), wired into `DatabaseSeeder`.
+- Implemented `App\Domains\Reference\Http\Controllers\ReferenceController` exposing public read-only cached (`24h` TTL) `GET /api/v1/reference/{currencies,countries,timezones}` endpoints with `?search=` filtering and `throttle:60,1`.
+- Added `backend/tests/Feature/Api/V1/ReferenceTest.php` (`composer quality`: Pint pass, Larastan L6 `0` errors, `21/21` Pest tests passing); updated `docs/API_SPECIFICATION.md` and `docs/IMPLEMENTATION_STATUS.md` (`Next: FIN-P05-S02`).
+
 ### Completed — PHASE 04 Sign-Off & Full-Stack Handshake Verification (`FIN-P04-S11`, 2026-12-13)
 - Added `/system-status` diagnostic route and `frontend/src/modules/dashboard/views/SystemStatusView.vue` (plus `SystemStatusView.spec.ts`) calling live `GET /api/v1/health` and `ensureCsrfCookie()` inside `<AppShell>` with zero mock data, aligned `frontend/src/types/api.ts` envelope (`success: true`/`false`) with `ApiResponder`.
 - Verified live Vite dev proxy (`http://localhost:5173`) -> Laravel (`http://127.0.0.1:8000`): `/api/v1/health` (`200 OK` + `X-Request-Id`), `/sanctum/csrf-cookie` (`204 No Content` + `XSRF-TOKEN` & `finora-session` cookies), and strict CORS origin enforcement.
