@@ -7,6 +7,8 @@ namespace App\Providers;
 use App\Domains\Accounts\Listeners\SyncAccountBalanceOnLedgerPosted;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Policies\FinancialAccountPolicy;
+use App\Domains\Categories\Models\Category;
+use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Identity\Events\UserRegistered;
 use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Policies\UserSessionPolicy;
@@ -35,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(UserSession::class, UserSessionPolicy::class);
         Gate::policy(JournalEntry::class, JournalEntryPolicy::class);
         Gate::policy(FinancialAccount::class, FinancialAccountPolicy::class);
+        Gate::policy(Category::class, CategoryPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(JournalEntryPosted::class, SyncLedgerSnapshotsOnJournalPosted::class);

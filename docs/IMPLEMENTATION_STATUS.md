@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-14  
-**Current Project Stage:** Phase 07 Completed (Signed Off) — Financial Accounts, Transfers, Balance Charts & Reconciliation Workbench Complete (`FIN-P07-S10`)  
-**Next Recommended Prompt:** `FIN-P08-S01`  
+**Current Project Stage:** Phase 08 In Progress — Hierarchical `categories` Schema & Ledger Linkage Built (`FIN-P08-S01`)  
+**Next Recommended Prompt:** `FIN-P08-S02`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 7 (`PHASE 01` – `PHASE 07` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 72 |
-| **Pending Mini-Steps** | 187 |
+| **Completed Mini-Steps** | 73 |
+| **Pending Mini-Steps** | 186 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`71/71` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`45/45` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P08-S01` — Categories, Tags & Financial Organization (Phase 08 Start) |
+| **Current Test Status** | Backend `composer quality` (`73/73` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`45/45` Vitest) passing |
+| **Next Recommended Prompt** | `FIN-P08-S02` — Build Default Starter Category Catalog Seeder (Non-Country-Locked) Provisioned on User Registration |
 
 ---
 
@@ -33,7 +33,7 @@
 | **05** | Authentication, Security Controls & User Foundation | `FIN-P05-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 0 | Pending |
+| **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 1 | In Progress (`Next: FIN-P08-S02`) |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 0 | Pending |
 | **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 0 | Pending |
 | **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 0 | Pending |
@@ -130,12 +130,13 @@
 | `FIN-P07-S08` | 07 | Build Vue 3 Financial Accounts Overview & Create/Edit Modal | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `42/42` Vitest incl. `AccountsView.spec.ts`, `vite build`) |
 | `FIN-P07-S09` | 07 | Build Vue 3 Inter-Account & Cross-Currency Transfer Modal | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `43/43` Vitest incl. `AccountTransferModal.spec.ts`, `vite build`) |
 | `FIN-P07-S10` | 07 | Build Account Detail Register, Balance Chart, Reconciliation Workbench & Phase 07 Sign-Off | 2026-12-14 | Passed (`composer quality` `71/71` Pest + `npm run quality` `45/45` Vitest; Phase 07 Signed Off) |
+| `FIN-P08-S01` | 08 | Implement Hierarchical `categories` Schema (`income`, `expense`, `asset`, `liability`) & Linked Ledger Accounts | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `73/73` Pest passing incl. `CategoryModelTest`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `187` (`FIN-P08-S01` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `186` (`FIN-P08-S02` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -145,7 +146,7 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`71/71` Pest tests on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`73/73` Pest tests on `finora_testing`; Pint & Larastan L6 `0` errors) |
 | **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `45/45` Vitest tests, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 

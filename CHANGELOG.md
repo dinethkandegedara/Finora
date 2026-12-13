@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Hierarchical `categories` Schema & Ledger Linkage (`FIN-P08-S01`, 2026-12-14)
+- Created `categories` migration (`income`, `expense`, `asset`, `liability` domains, `ON DELETE RESTRICT` on `ledger_account_id` and self-referencing `parent_id`, `depth <= 2` hierarchy), `CategoryDomainType`, `Category` model (`BelongsToUser`), `CategoryPolicy`, and `CategoryFactory`.
+- Added `CategoryModelTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `73/73` Pest passing).
+
 ### Completed — PHASE 07 Sign-Off: Account Detail, Balance Chart & Reconciliation Workbench (`FIN-P07-S10`, 2026-12-14)
 - Installed `chart.js` and `vue-chartjs`, created privacy-blur-aware `FinLineChart.vue`, `ReconciliationWorkbenchModal.vue` (statement start, interactive cleared line toggling, discrepancy live banner, explicit adjustment posting option, and cancellation), and `AccountDetailView.vue` (balance history chart with `30d`/`90d`/`1y` ranges, paginated ledger register `FinDataTable` linked to `LedgerEntryInspectorDrawer`, reconciliation history, and 404 handling).
 - Registered `/accounts/:id` route, added `AccountDetailAndReconciliation.spec.ts`, verified full `composer quality` (`71/71` Pest, `853` assertions, Pint + Larastan L6 `0` err) and `npm run quality` (`45/45` Vitest, `vue-tsc`, `eslint`, `vite build`).
