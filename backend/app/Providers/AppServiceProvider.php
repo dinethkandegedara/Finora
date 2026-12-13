@@ -7,7 +7,11 @@ namespace App\Providers;
 use App\Domains\Identity\Events\UserRegistered;
 use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Policies\UserSessionPolicy;
+use App\Domains\Ledger\Events\JournalEntryPosted;
 use App\Domains\Ledger\Listeners\ProvisionUserSystemLedgerAccounts;
+use App\Domains\Ledger\Listeners\SyncLedgerSnapshotsOnJournalPosted;
+use App\Domains\Ledger\Models\JournalEntry;
+use App\Domains\Ledger\Policies\JournalEntryPolicy;
 use App\Shared\Money\MoneyMathService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
@@ -26,7 +30,9 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         Gate::policy(UserSession::class, UserSessionPolicy::class);
+        Gate::policy(JournalEntry::class, JournalEntryPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
+        Event::listen(JournalEntryPosted::class, SyncLedgerSnapshotsOnJournalPosted::class);
     }
 }

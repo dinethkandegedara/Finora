@@ -13,6 +13,7 @@ use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SettingsController;
 use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
+use App\Domains\Ledger\Http\Controllers\LedgerController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
@@ -94,5 +95,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('api.v1.exchange-rates.index');
         Route::post('/exchange-rates', [ExchangeRateController::class, 'store'])->name('api.v1.exchange-rates.store');
         Route::get('/exchange-rates/resolve', [ExchangeRateController::class, 'resolve'])->name('api.v1.exchange-rates.resolve');
+
+        Route::get('/ledger/entries', [LedgerController::class, 'index'])->name('api.v1.ledger.entries.index');
+        Route::get('/ledger/entries/{id}', [LedgerController::class, 'show'])->whereNumber('id')->name('api.v1.ledger.entries.show');
     });
 });
