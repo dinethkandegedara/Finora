@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — `exchange_rates` Schema & Historical FX Snapshot Resolver (`FIN-P06-S02`, 2026-12-14)
+- Created `exchange_rates` migration (`DECIMAL(24,10)`, `DATE`, `UNIQUE(user_id, from, to, rate_date)`), `ExchangeRate` model, `FxFeedProviderContract`, `FxRateUnavailableException`, `ExchangeRateResolverService` (5-tier priority: identity -> manual override -> direct user/system exact/prior -> inverse `1/rate` -> loud `422 FX_RATE_UNAVAILABLE`), and `/api/v1/exchange-rates` endpoints.
+- Added `ExchangeRateResolverTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `48/48` Pest passing).
+
 ### Added — Immutable `MoneyValue` & `MoneyMathService` (`FIN-P06-S01`, 2026-12-14)
 - Created `App\Shared\Money\{MoneyValue, MoneyMathService, CurrencyMismatchException, InvalidMonetaryAmountException}` using `Brick\Math\BigDecimal` with `RoundingMode::HalfUp`, 10-decimal internal FX conversion, Hamilton / Largest Remainder allocation (`allocateEqual` / `allocateByWeights`), and strict DoS-safe decimal string parsing (zero PHP `float` parameters).
 - Added `MoneyMathServiceTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `46/46` Pest passing).
