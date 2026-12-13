@@ -4,6 +4,10 @@ All notable architectural, planning, and implementation milestones for **Finora*
 
 ## [Unreleased]
 
+### Added — Atomic `LedgerPostingService` & Zero-Sum Validation (`FIN-P06-S05`, 2026-12-14)
+- Created `JournalPostingDraft`, `JournalLineDraft`, `JournalEntryPosted`, `UnbalancedJournalException`, and `LedgerPostingService` enforcing deadlock-safe ascending `lockForUpdate()` on `ledger_accounts`, tenant ownership verification, FX snapshot conversion, strict `0.0000` zero-sum validation (`BigDecimal::compareTo`), sequential `JE-YYYYMM-NNNNNN` numbering, and `AuditLogger` correlation.
+- Added `LedgerPostingServiceTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `52/52` Pest passing).
+
 ### Added — `journal_entries` & `journal_lines` with MySQL `CHECK` Constraints (`FIN-P06-S04`, 2026-12-14)
 - Created `journal_entries` and `journal_lines` migrations (`DECIMAL(19,4)`, `DECIMAL(24,10)`, `ON DELETE RESTRICT` across all FKs, and 4 database-level `CHECK` constraints rejecting negative, zero, dual-side, or non-positive FX lines).
 - Created `JournalEntryStatus`, `JournalEntry` (immutable except reversal status/linkage), `JournalLine` (strictly append-only throwing `LogicException` on `update`/`delete`), and `JournalSchemaConstraintsTest.php` (`composer quality`: Pint, Larastan L6 `0` err, `50/50` Pest passing).
