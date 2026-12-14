@@ -22,7 +22,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     items: [
       { key: 'dashboard', label: 'Dashboard', icon: 'zmdi zmdi-view-dashboard', to: '/', minTier: 'essential', implemented: true },
       { key: 'accounts', label: 'Accounts', icon: 'zmdi zmdi-balance-wallet', to: '/accounts', minTier: 'essential', implemented: true },
-      { key: 'transactions', label: 'Transactions', icon: 'zmdi zmdi-swap', minTier: 'essential' },
+      { key: 'transactions', label: 'Transactions', icon: 'zmdi zmdi-swap', to: '/transactions', minTier: 'essential', implemented: true },
       { key: 'calendar', label: 'Financial Calendar', icon: 'zmdi zmdi-calendar', minTier: 'essential' },
     ],
   },
