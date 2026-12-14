@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import SubscriptionsTab from '@/modules/expenses/components/SubscriptionsTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
 import { useCategoriesStore } from '@/stores/categories';
@@ -249,16 +250,8 @@ onMounted(() => {
         </div>
       </section>
 
-      <!-- Placeholder slots wired in FIN-P11-S08, S09, S10 -->
-      <FinCard
-        v-else-if="activeTab === 'subscriptions'"
-        title="Subscriptions"
-      >
-        <FinEmptyState
-          title="Subscriptions Registry"
-          description="Track active subscriptions and annual run-rates."
-        />
-      </FinCard>
+      <!-- TAB 2: Subscriptions -->
+      <SubscriptionsTab v-else-if="activeTab === 'subscriptions'" />
 
       <FinCard
         v-else-if="activeTab === 'shared'"
