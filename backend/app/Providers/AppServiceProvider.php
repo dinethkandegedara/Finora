@@ -22,8 +22,10 @@ use App\Domains\Ledger\Listeners\ProvisionUserSystemLedgerAccounts;
 use App\Domains\Ledger\Listeners\SyncLedgerSnapshotsOnJournalPosted;
 use App\Domains\Ledger\Models\JournalEntry;
 use App\Domains\Ledger\Policies\JournalEntryPolicy;
+use App\Domains\Transactions\Models\ImportBatch;
 use App\Domains\Transactions\Models\Transaction;
 use App\Domains\Transactions\Models\TransactionTemplate;
+use App\Domains\Transactions\Policies\ImportBatchPolicy;
 use App\Domains\Transactions\Policies\TransactionPolicy;
 use App\Domains\Transactions\Policies\TransactionTemplatePolicy;
 use App\Shared\Money\MoneyMathService;
@@ -51,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CategorizationRule::class, CategorizationRulePolicy::class);
         Gate::policy(Transaction::class, TransactionPolicy::class);
         Gate::policy(TransactionTemplate::class, TransactionTemplatePolicy::class);
+        Gate::policy(ImportBatch::class, ImportBatchPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);

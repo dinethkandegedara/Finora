@@ -23,6 +23,7 @@ use App\Domains\Ledger\Http\Controllers\LedgerController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
+use App\Domains\Transactions\Http\Controllers\TransactionImportController;
 use App\Domains\Transactions\Http\Controllers\TransactionTemplateController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
@@ -219,6 +220,18 @@ Route::prefix('v1')->group(function (): void {
                 ->whereNumber('id')
                 ->middleware('idempotent')
                 ->name('api.v1.transaction-templates.apply');
+        });
+
+        Route::prefix('imports/transactions')->group(function (): void {
+            Route::get('/', [TransactionImportController::class, 'index'])->name('api.v1.imports.transactions.index');
+            Route::post('/upload', [TransactionImportController::class, 'upload'])->name('api.v1.imports.transactions.upload');
+            Route::get('/{id}', [TransactionImportController::class, 'show'])->whereNumber('id')->name('api.v1.imports.transactions.show');
+            Route::post('/{id}/preview', [TransactionImportController::class, 'preview'])->whereNumber('id')->name('api.v1.imports.transactions.preview');
+            Route::post('/{id}/commit', [TransactionImportController::class, 'commit'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.imports.transactions.commit');
+            Route::post('/{id}/rollback', [TransactionImportController::class, 'rollback'])->whereNumber('id')->name('api.v1.imports.transactions.rollback');
         });
     });
 });
