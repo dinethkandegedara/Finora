@@ -17,6 +17,7 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import SharedExpensesTab from '@/modules/expenses/components/SharedExpensesTab.vue';
+import SpendingLimitsAndMerchantsTab from '@/modules/expenses/components/SpendingLimitsAndMerchantsTab.vue';
 import SubscriptionsTab from '@/modules/expenses/components/SubscriptionsTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
@@ -257,15 +258,8 @@ onMounted(() => {
       <!-- TAB 3: Shared Expenses & Reimbursements -->
       <SharedExpensesTab v-else-if="activeTab === 'shared'" />
 
-      <FinCard
-        v-else
-        title="Spending Limits & Merchants"
-      >
-        <FinEmptyState
-          title="Spending Limits & Merchants"
-          description="Configure spending caps and clean up duplicate merchants."
-        />
-      </FinCard>
+      <!-- TAB 4: Spending Limits & Merchants -->
+      <SpendingLimitsAndMerchantsTab v-else />
     </div>
   </AppShell>
 </template>

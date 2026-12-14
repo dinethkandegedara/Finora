@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-15  
-**Current Project Stage:** Phase 10 Completed & Signed Off (`FIN-P10-S01` – `FIN-P10-S10`) — Income Management & Forecasting  
-**Next Recommended Prompt:** `FIN-P11-S01`  
+**Current Project Stage:** Phase 11 Completed & Signed Off (`FIN-P11-S01` – `FIN-P11-S10`) — Expense Management, Shared Expenses & Spending Controls  
+**Next Recommended Prompt:** `FIN-P12-S01`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -12,13 +12,13 @@
 | Metric | Value |
 | :--- | :--- |
 | **Total Major Phases** | 25 |
-| **Completed Phases** | 10 (`PHASE 01` – `PHASE 10` Signed Off) |
+| **Completed Phases** | 11 (`PHASE 01` – `PHASE 11` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 104 |
-| **Pending Mini-Steps** | 155 |
+| **Completed Mini-Steps** | 114 |
+| **Pending Mini-Steps** | 145 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`97/97` Pest, `1,251` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`64/64` Vitest, `vue-tsc`, `eslint`, `vite build`) passing |
-| **Next Recommended Prompt** | `FIN-P11-S01` — Expense Management, Shared Expenses & Spending Controls |
+| **Current Test Status** | Backend `composer quality` (`100/100` Pest, `1,330` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`68/68` Vitest, `vue-tsc`, `eslint`, `vite build`) passing |
+| **Next Recommended Prompt** | `FIN-P12-S01` — Budgeting & Money Allocation Engine |
 
 ---
 
@@ -36,7 +36,7 @@
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 12 | **Completed (Signed Off)** |
 | **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 0 | Pending |
+| **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **12** | Budgeting & Money Allocation Engine | `FIN-P12-S01` – `S10` | 10 | 0 | Pending |
 | **13** | Liability, Debt & Gold Pawn Management | `FIN-P13-S01` – `S12` | 12 | 0 | Pending |
 | **14** | Asset Management, Investments & Net Worth Engine | `FIN-P14-S01` – `S11` | 11 | 0 | Pending |
@@ -162,12 +162,22 @@
 | `FIN-P10-S08` | 10 | Build Vue 3 Progressive Income / Payslip Entry Drawer & Income History Tab | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `62/62` Vitest incl. `IncomeRecordDrawer.spec.ts`, `vite build`) |
 | `FIN-P10-S09` | 10 | Build Vue 3 Expected vs Received Income Pipeline & Match-to-Deposit Modal | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `63/63` Vitest incl. `ExpectedIncomeTab.spec.ts`, `vite build`) |
 | `FIN-P10-S10` | 10 | Build Reusable `FinBarChart` & `FinDoughnutChart`, Income Forecast Tab & Phase 10 Sign-Off | 2026-12-15 | Passed (`composer quality` `97/97` Pest + `npm run quality` `64/64` Vitest; Phase 10 Signed Off) |
+| `FIN-P11-S01` | 11 | Implement `expense_details`, `merchants` & `spending_limits` Schema | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `98/98` Pest) |
+| `FIN-P11-S02` | 11 | Implement `subscriptions` Registry, Billing Cycle Normalizer & Price-Change Detector | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `98/98` Pest incl. `ExpenseSchemaAndSubscriptionTest`) |
+| `FIN-P11-S03` | 11 | Implement Shared Expenses & `shared_expense_splits` Receivable Posting Service | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `99/99` Pest incl. `SharedExpenseAndReimbursementTest`) |
+| `FIN-P11-S04` | 11 | Implement `expense_reimbursements` Settlement & Partial/Multi-Split Matching Service | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `99/99` Pest, zero income distortion) |
+| `FIN-P11-S05` | 11 | Implement Category/Merchant Spending Limits Evaluator & Expense Velocity Analytics API | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `100/100` Pest incl. `SpendingLimitsAndMerchantsTest`) |
+| `FIN-P11-S06` | 11 | Implement Merchant Payee Directory, Merge/Cleanup & Top-Merchants Breakdown API | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `100/100` Pest) |
+| `FIN-P11-S07` | 11 | Build Vue 3 Expense Management Workspace & Overview Tab | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `65/65` Vitest incl. `ExpensesView.spec.ts`, `vite build`) |
+| `FIN-P11-S08` | 11 | Build Vue 3 Subscription Manager, Renewal Strip & Annual Run-Rate Calculator UI | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `66/66` Vitest incl. `SubscriptionsTab.spec.ts`, `vite build`) |
+| `FIN-P11-S09` | 11 | Build Vue 3 Shared Expense Splitter & Contact Reimbursement Tracker UI | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `67/67` Vitest incl. `SharedExpensesTab.spec.ts`, `vite build`) |
+| `FIN-P11-S10` | 11 | Build Vue 3 Spending Limits, Merchant Merge UI & Phase 11 Sign-Off | 2026-12-15 | Passed (`composer quality` `100/100` Pest + `npm run quality` `68/68` Vitest; Phase 11 Signed Off) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `155` (`FIN-P11-S01` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `145` (`FIN-P12-S01` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -177,8 +187,8 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`97/97` Pest tests, `1,251` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
-| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `64/64` Vitest tests across 25 files, `vite build`) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`100/100` Pest tests, `1,330` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `68/68` Vitest tests across 29 files, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---
