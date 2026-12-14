@@ -18,6 +18,7 @@ use App\Domains\Identity\Http\Controllers\ProfileController;
 use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SettingsController;
 use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
+use App\Domains\Income\Http\Controllers\IncomeRecordController;
 use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
@@ -241,6 +242,15 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{id}', [IncomeSourceController::class, 'show'])->whereNumber('id')->name('api.v1.income-sources.show');
             Route::patch('/{id}', [IncomeSourceController::class, 'update'])->whereNumber('id')->name('api.v1.income-sources.update');
             Route::delete('/{id}', [IncomeSourceController::class, 'destroy'])->whereNumber('id')->name('api.v1.income-sources.destroy');
+        });
+
+        Route::prefix('income-records')->group(function (): void {
+            Route::get('/', [IncomeRecordController::class, 'index'])->name('api.v1.income-records.index');
+            Route::post('/', [IncomeRecordController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.income-records.store');
+            Route::get('/{id}', [IncomeRecordController::class, 'show'])->whereNumber('id')->name('api.v1.income-records.show');
+            Route::post('/{id}/void', [IncomeRecordController::class, 'void'])->whereNumber('id')->name('api.v1.income-records.void');
         });
     });
 });
