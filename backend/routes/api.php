@@ -8,6 +8,7 @@ use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
+use App\Domains\Expenses\Http\Controllers\SharedExpenseController;
 use App\Domains\Expenses\Http\Controllers\SubscriptionController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
@@ -285,6 +286,20 @@ Route::prefix('v1')->group(function (): void {
                 ->whereNumber('id')
                 ->middleware('idempotent')
                 ->name('api.v1.subscriptions.pay');
+        });
+
+        Route::prefix('shared-expenses')->group(function (): void {
+            Route::get('/', [SharedExpenseController::class, 'index'])->name('api.v1.shared-expenses.index');
+            Route::get('/receivables-summary', [SharedExpenseController::class, 'receivablesSummary'])->name('api.v1.shared-expenses.receivables-summary');
+            Route::post('/', [SharedExpenseController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.shared-expenses.store');
+            Route::post('/reimbursements', [SharedExpenseController::class, 'reimburse'])
+                ->middleware('idempotent')
+                ->name('api.v1.shared-expenses.reimburse');
+            Route::post('/splits/{id}/forgive', [SharedExpenseController::class, 'forgive'])
+                ->whereNumber('id')
+                ->name('api.v1.shared-expenses.forgive');
         });
     });
 });
