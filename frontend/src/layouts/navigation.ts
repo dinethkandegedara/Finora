@@ -31,7 +31,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     label: 'Cash Flow & Control',
     items: [
       { key: 'income', label: 'Income', icon: 'zmdi zmdi-trending-up', to: '/income', minTier: 'essential', implemented: true },
-      { key: 'expenses', label: 'Expenses & Subscriptions', icon: 'zmdi zmdi-shopping-cart', minTier: 'balanced' },
+      { key: 'expenses', label: 'Expenses & Subscriptions', icon: 'zmdi zmdi-shopping-cart', to: '/expenses', minTier: 'essential', implemented: true },
       { key: 'budgets', label: 'Budgets', icon: 'zmdi zmdi-chart-donut', minTier: 'essential' },
       { key: 'goals', label: 'Savings & Goals', icon: 'zmdi zmdi-flag', minTier: 'essential' },
     ],
