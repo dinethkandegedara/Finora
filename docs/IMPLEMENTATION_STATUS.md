@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-15  
-**Current Project Stage:** Phase 09 Completed & Signed Off (`FIN-P09-S01` – `FIN-P09-S12`) — Core Transaction Management & CSV Ingestion  
-**Next Recommended Prompt:** `FIN-P10-S01`  
+**Current Project Stage:** Phase 10 Completed & Signed Off (`FIN-P10-S01` – `FIN-P10-S10`) — Income Management & Forecasting  
+**Next Recommended Prompt:** `FIN-P11-S01`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -12,13 +12,13 @@
 | Metric | Value |
 | :--- | :--- |
 | **Total Major Phases** | 25 |
-| **Completed Phases** | 9 (`PHASE 01` – `PHASE 09` Signed Off) |
+| **Completed Phases** | 10 (`PHASE 01` – `PHASE 10` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 94 |
-| **Pending Mini-Steps** | 165 |
+| **Completed Mini-Steps** | 104 |
+| **Pending Mini-Steps** | 155 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`92/92` Pest, `1,122` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`58/58` Vitest, `vue-tsc`, `eslint`, `vite build`) passing |
-| **Next Recommended Prompt** | `FIN-P10-S01` — Income Management & Forecasting |
+| **Current Test Status** | Backend `composer quality` (`97/97` Pest, `1,251` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`64/64` Vitest, `vue-tsc`, `eslint`, `vite build`) passing |
+| **Next Recommended Prompt** | `FIN-P11-S01` — Expense Management, Shared Expenses & Spending Controls |
 
 ---
 
@@ -35,7 +35,7 @@
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 12 | **Completed (Signed Off)** |
-| **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 0 | Pending |
+| **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 0 | Pending |
 | **12** | Budgeting & Money Allocation Engine | `FIN-P12-S01` – `S10` | 10 | 0 | Pending |
 | **13** | Liability, Debt & Gold Pawn Management | `FIN-P13-S01` – `S12` | 12 | 0 | Pending |
@@ -152,12 +152,22 @@
 | `FIN-P09-S10` | 09 | Build Vue 3 Transactions Ledger Screen (Search, Multi-Filter, Bulk Bar & Revision Drawer) | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `54/54` Vitest incl. `TransactionsView.spec.ts`, `vite build`) |
 | `FIN-P09-S11` | 09 | Build Vue 3 Progressive Transaction Entry Drawer & `FinSplitBalancer` Primitive | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `56/56` Vitest incl. `TransactionEntryDrawer.spec.ts`, `vite build`) |
 | `FIN-P09-S12` | 09 | Build Vue 3 Guided 4-Step CSV Import Wizard, Rollback UI & Phase 09 Sign-Off | 2026-12-15 | Passed (`composer quality` `92/92` Pest + `npm run quality` `58/58` Vitest; Phase 09 Signed Off) |
+| `FIN-P10-S01` | 10 | Implement `income_sources` Schema (All 9 Income Types, Fixed vs Variable, Pay Cadence & Payer Metadata) | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `94/94` Pest incl. `IncomeSourceCrudTest`) |
+| `FIN-P10-S02` | 10 | Implement `income_records` & Itemized `income_deductions` Schema Linked to Transactions & Ledger | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, MySQL `CHECK` constraints verified) |
+| `FIN-P10-S03` | 10 | Implement Gross-to-Net Income Posting Service (Balanced Gross Income, Withholding Deductions & Net Deposit) | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `95/95` Pest incl. `IncomePostingTest`) |
+| `FIN-P10-S04` | 10 | Implement `expected_incomes` Pipeline (Expected Invoices/Paychecks, Partial Receipts & Deposit Matching) | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `96/96` Pest incl. `ExpectedIncomeTest`) |
+| `FIN-P10-S05` | 10 | Implement Income Stability Analyzer & Deterministic 3-Band Income Forecaster | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `97/97` Pest incl. `IncomeAnalyticsAndForecastTest`) |
+| `FIN-P10-S06` | 10 | Implement Income Analytics Endpoints (Gross vs Net Breakdown, Deduction Summary & Source Concentration) | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `97/97` Pest incl. `IncomeAnalyticsAndForecastTest`) |
+| `FIN-P10-S07` | 10 | Build Vue 3 Income Hub & Income Sources Directory UI | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `60/60` Vitest incl. `IncomeHubView.spec.ts`, `vite build`) |
+| `FIN-P10-S08` | 10 | Build Vue 3 Progressive Income / Payslip Entry Drawer & Income History Tab | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `62/62` Vitest incl. `IncomeRecordDrawer.spec.ts`, `vite build`) |
+| `FIN-P10-S09` | 10 | Build Vue 3 Expected vs Received Income Pipeline & Match-to-Deposit Modal | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `63/63` Vitest incl. `ExpectedIncomeTab.spec.ts`, `vite build`) |
+| `FIN-P10-S10` | 10 | Build Reusable `FinBarChart` & `FinDoughnutChart`, Income Forecast Tab & Phase 10 Sign-Off | 2026-12-15 | Passed (`composer quality` `97/97` Pest + `npm run quality` `64/64` Vitest; Phase 10 Signed Off) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `165` (`FIN-P10-S01` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `155` (`FIN-P11-S01` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -167,8 +177,8 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`92/92` Pest tests, `1,122` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
-| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `58/58` Vitest tests across 21 files, `vite build`) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`97/97` Pest tests, `1,251` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `64/64` Vitest tests across 25 files, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---

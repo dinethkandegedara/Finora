@@ -1,6 +1,9 @@
 export { default as FinBadge } from './FinBadge.vue';
 export type { BadgeTone } from './FinBadge.vue';
 
+export { default as FinBarChart } from './FinBarChart.vue';
+export type { BarChartSeries } from './FinBarChart.vue';
+
 export { default as FinBrandLogo } from './FinBrandLogo.vue';
 
 export { default as FinButton } from './FinButton.vue';
@@ -24,6 +27,9 @@ export { default as FinDataTable } from './FinDataTable.vue';
 export type { DataTableColumn, DataTableSort, SortDirection, TableRow } from './FinDataTable.vue';
 
 export { default as FinDatePicker } from './FinDatePicker.vue';
+
+export { default as FinDoughnutChart } from './FinDoughnutChart.vue';
+export type { DoughnutSlice } from './FinDoughnutChart.vue';
 
 export { default as FinDrawer } from './FinDrawer.vue';
 export type { DrawerSide } from './FinDrawer.vue';

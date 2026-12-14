@@ -17,6 +17,7 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import ExpectedIncomeTab from '@/modules/income/components/ExpectedIncomeTab.vue';
+import IncomeForecastTab from '@/modules/income/components/IncomeForecastTab.vue';
 import IncomeRecordDrawer from '@/modules/income/components/IncomeRecordDrawer.vue';
 import IncomeSourceFormModal from '@/modules/income/components/IncomeSourceFormModal.vue';
 import { useAccountsStore } from '@/stores/accounts';
@@ -445,15 +446,8 @@ onMounted(() => {
       <!-- TAB 3: Expected Income Pipeline -->
       <ExpectedIncomeTab v-else-if="activeTab === 'expected'" />
 
-      <FinCard
-        v-else
-        title="Trends & Forecast"
-      >
-        <FinEmptyState
-          title="Income Trends & 3-Band Forecast"
-          description="Visualizations and stability scoring will appear here."
-        />
-      </FinCard>
+      <!-- TAB 4: Trends & Forecast -->
+      <IncomeForecastTab v-else />
     </div>
 
     <IncomeSourceFormModal
