@@ -21,6 +21,7 @@ use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
+use App\Domains\Transactions\Http\Controllers\TransactionController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -181,6 +182,15 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/dry-run', [CategorizationRuleController::class, 'dryRun'])->name('api.v1.categorization-rules.dry-run');
             Route::patch('/{id}', [CategorizationRuleController::class, 'update'])->whereNumber('id')->name('api.v1.categorization-rules.update');
             Route::delete('/{id}', [CategorizationRuleController::class, 'destroy'])->whereNumber('id')->name('api.v1.categorization-rules.destroy');
+        });
+
+        Route::prefix('transactions')->group(function (): void {
+            Route::post('/', [TransactionController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.transactions.store');
+            Route::get('/{id}', [TransactionController::class, 'show'])
+                ->whereNumber('id')
+                ->name('api.v1.transactions.show');
         });
     });
 });
