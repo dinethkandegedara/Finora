@@ -191,6 +191,15 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{id}', [TransactionController::class, 'show'])
                 ->whereNumber('id')
                 ->name('api.v1.transactions.show');
+            Route::patch('/{id}', [TransactionController::class, 'update'])
+                ->whereNumber('id')
+                ->name('api.v1.transactions.update');
+            Route::post('/{id}/void', [TransactionController::class, 'void'])
+                ->whereNumber('id')
+                ->name('api.v1.transactions.void');
+            Route::get('/{id}/revisions', [TransactionController::class, 'revisions'])
+                ->whereNumber('id')
+                ->name('api.v1.transactions.revisions');
         });
     });
 });

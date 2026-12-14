@@ -9,8 +9,12 @@ use App\Domains\Transactions\DTOs\CreateTransactionDto;
 use App\Domains\Transactions\DTOs\TransactionSplitDto;
 use App\Domains\Transactions\Enums\TransactionType;
 use App\Domains\Transactions\Http\Requests\StoreTransactionRequest;
+use App\Domains\Transactions\Http\Requests\UpdateTransactionRequest;
+use App\Domains\Transactions\Http\Requests\VoidTransactionRequest;
 use App\Domains\Transactions\Http\Resources\TransactionResource;
 use App\Domains\Transactions\Models\Transaction;
+use App\Domains\Transactions\Models\TransactionRevision;
+use App\Domains\Transactions\Services\TransactionMutationService;
 use App\Domains\Transactions\Services\TransactionPostingService;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
@@ -22,6 +26,7 @@ class TransactionController
 {
     public function __construct(
         private readonly TransactionPostingService $postingService,
+        private readonly TransactionMutationService $mutationService,
     ) {}
 
     public function store(StoreTransactionRequest $request): JsonResponse
@@ -91,5 +96,74 @@ class TransactionController
         }
 
         return ApiResponder::ok((new TransactionResource($txn))->resolve($request));
+    }
+
+    public function update(UpdateTransactionRequest $request, int $id): JsonResponse
+    {
+        /** @var Transaction|null $txn */
+        $txn = Transaction::query()->withoutTenantScope()->find($id);
+        if ($txn === null || Gate::denies('update', $txn)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'The requested transaction was not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        $updated = $this->mutationService->update($user, $txn, $request->validated());
+
+        return ApiResponder::ok((new TransactionResource($updated))->resolve($request));
+    }
+
+    public function void(VoidTransactionRequest $request, int $id): JsonResponse
+    {
+        /** @var Transaction|null $txn */
+        $txn = Transaction::query()->withoutTenantScope()->find($id);
+        if ($txn === null || Gate::denies('void', $txn)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'The requested transaction was not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        /** @var array<string, mixed> $validated */
+        $validated = $request->validated();
+        $voided = $this->mutationService->void(
+            $user,
+            $txn,
+            (string) $validated['reason'],
+            (bool) ($validated['confirm_reconciled_override'] ?? false),
+        );
+
+        return ApiResponder::ok((new TransactionResource($voided))->resolve($request));
+    }
+
+    public function revisions(int $id): JsonResponse
+    {
+        /** @var Transaction|null $txn */
+        $txn = Transaction::query()->withoutTenantScope()->find($id);
+        if ($txn === null || Gate::denies('view', $txn)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'The requested transaction was not found.', 404);
+        }
+
+        $revisions = TransactionRevision::query()
+            ->withoutTenantScope()
+            ->where('transaction_id', $txn->id)
+            ->orderBy('revision_number')
+            ->get();
+
+        $payload = [];
+        foreach ($revisions as $rev) {
+            $payload[] = [
+                'id' => $rev->id,
+                'revision_number' => $rev->revision_number,
+                'action' => $rev->action,
+                'previous_journal_entry_id' => $rev->previous_journal_entry_id,
+                'new_journal_entry_id' => $rev->new_journal_entry_id,
+                'snapshot_before' => $rev->snapshot_before,
+                'snapshot_after' => $rev->snapshot_after,
+                'change_reason' => $rev->change_reason,
+                'created_at' => $rev->created_at->toIso8601String(),
+            ];
+        }
+
+        return ApiResponder::ok($payload);
     }
 }
