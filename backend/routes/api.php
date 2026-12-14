@@ -369,6 +369,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/close', [BudgetPeriodController::class, 'close'])
                 ->whereNumber('id')
                 ->name('api.v1.budget-periods.close');
+            Route::get('/{id}/alerts', [BudgetPeriodController::class, 'alerts'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.alerts');
         });
     });
 });

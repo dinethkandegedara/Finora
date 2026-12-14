@@ -9,6 +9,7 @@ use App\Domains\Budgets\Enums\RolloverMode;
 use App\Domains\Budgets\Models\Budget;
 use App\Domains\Budgets\Models\BudgetAllocation;
 use App\Domains\Budgets\Models\BudgetPeriod;
+use App\Domains\Budgets\Services\BudgetAlertEvaluatorService;
 use App\Domains\Budgets\Services\BudgetAllocationStrategyService;
 use App\Domains\Budgets\Services\BudgetLifecycleService;
 use App\Domains\Budgets\Services\BudgetRolloverService;
@@ -29,6 +30,7 @@ class BudgetPeriodController
         private readonly BudgetVarianceService $varianceService,
         private readonly BudgetAllocationStrategyService $strategyService,
         private readonly BudgetRolloverService $rolloverService,
+        private readonly BudgetAlertEvaluatorService $alertEvaluatorService,
     ) {}
 
     public function index(int $budgetId): JsonResponse
@@ -198,6 +200,19 @@ class BudgetPeriodController
         }
 
         return ApiResponder::ok($this->rolloverService->previewClose($period));
+    }
+
+    public function alerts(Request $request, int $periodId): JsonResponse
+    {
+        /** @var BudgetPeriod|null $period */
+        $period = BudgetPeriod::query()->withoutTenantScope()->with('budget')->find($periodId);
+        if ($period === null || Gate::denies('view', $period->budget)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Budget period not found.', 404);
+        }
+
+        $dispatch = $request->boolean('dispatch', false);
+
+        return ApiResponder::ok($this->alertEvaluatorService->evaluate($period, $dispatch));
     }
 
     public function close(Request $request, int $periodId): JsonResponse
