@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-15  
-**Current Project Stage:** Phase 12 Completed & Signed Off (`FIN-P12-S01` – `FIN-P12-S10`) — Budgeting & Money Allocation Engine  
-**Next Recommended Prompt:** `FIN-P13-S01`  
+**Current Project Stage:** Phase 13 In Progress (`FIN-P13-S01` complete) — Liability, Debt & Gold Pawn Management  
+**Next Recommended Prompt:** `FIN-P13-S02`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -14,11 +14,11 @@
 | **Total Major Phases** | 25 |
 | **Completed Phases** | 12 (`PHASE 01` – `PHASE 12` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 124 |
-| **Pending Mini-Steps** | 135 |
+| **Completed Mini-Steps** | 125 |
+| **Pending Mini-Steps** | 134 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`107/107` Pest, `1,446` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`74/74` Vitest, `vue-tsc`, `eslint`, `vite build`) passing |
-| **Next Recommended Prompt** | `FIN-P13-S01` — Liability, Debt & Gold Pawn Management |
+| **Current Test Status** | Backend `composer quality` (`111/111` Pest, `1,481` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`74/74` Vitest, `vue-tsc`, `eslint`, `vite build`) passing |
+| **Next Recommended Prompt** | `FIN-P13-S02` — Pluggable InterestCalculationStrategy Engine |
 
 ---
 
@@ -38,7 +38,7 @@
 | **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **12** | Budgeting & Money Allocation Engine | `FIN-P12-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **13** | Liability, Debt & Gold Pawn Management | `FIN-P13-S01` – `S12` | 12 | 0 | Pending |
+| **13** | Liability, Debt & Gold Pawn Management | `FIN-P13-S01` – `S12` | 12 | 1 | In Progress |
 | **14** | Asset Management, Investments & Net Worth Engine | `FIN-P14-S01` – `S11` | 11 | 0 | Pending |
 | **15** | Recurring Payments, Schedules & Financial Calendar | `FIN-P15-S01` – `S10` | 10 | 0 | Pending |
 | **16** | Savings & Financial Goals | `FIN-P16-S01` – `S10` | 10 | 0 | Pending |
@@ -182,12 +182,13 @@
 | `FIN-P12-S08` | 12 | Build Vue 3 Budgets Overview, Methodology Selector, Variance Cards & Live `/budgets` Navigation | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `69/69` Vitest incl. `BudgetsView.spec.ts`, `vite build`) |
 | `FIN-P12-S09` | 12 | Build Vue 3 ZBB / Percentage Allocation Worksheet & Unallocated Funds Banner | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `72/72` Vitest incl. `BudgetAllocationWorksheetTab.spec.ts`, `vite build`) |
 | `FIN-P12-S10` | 12 | Build Vue 3 Virtual Envelope Board, Reallocate Modal, Period-End Rollover Wizard & Phase 12 Sign-Off | 2026-12-15 | Passed (`composer quality` `107/107` Pest + `npm run quality` `74/74` Vitest; Phase 12 Signed Off) |
+| `FIN-P13-S01` | 13 | Implement `liabilities`, `liability_schedules`, `liability_payments` & `debt_receivables` Schema | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `111/111` Pest incl. `LiabilitySchemaTest`) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `135` (`FIN-P13-S01` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `134` (`FIN-P13-S02` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -197,7 +198,7 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`107/107` Pest tests, `1,446` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`111/111` Pest tests, `1,481` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
 | **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err, `74/74` Vitest tests across 32 files, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
