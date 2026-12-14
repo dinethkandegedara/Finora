@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import SharedExpensesTab from '@/modules/expenses/components/SharedExpensesTab.vue';
 import SubscriptionsTab from '@/modules/expenses/components/SubscriptionsTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
@@ -253,15 +254,8 @@ onMounted(() => {
       <!-- TAB 2: Subscriptions -->
       <SubscriptionsTab v-else-if="activeTab === 'subscriptions'" />
 
-      <FinCard
-        v-else-if="activeTab === 'shared'"
-        title="Shared Expenses & Reimbursements"
-      >
-        <FinEmptyState
-          title="Shared Expenses & Reimbursements"
-          description="Split bills and track reimbursements cleanly."
-        />
-      </FinCard>
+      <!-- TAB 3: Shared Expenses & Reimbursements -->
+      <SharedExpensesTab v-else-if="activeTab === 'shared'" />
 
       <FinCard
         v-else
