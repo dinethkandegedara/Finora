@@ -14,7 +14,9 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import BudgetAllocationWorksheetTab from '@/modules/budgets/components/BudgetAllocationWorksheetTab.vue';
 import BudgetFormModal from '@/modules/budgets/components/BudgetFormModal.vue';
+import UnallocatedFundsBanner from '@/modules/budgets/components/UnallocatedFundsBanner.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBudgetsStore, type CreateBudgetPayload } from '@/stores/budgets';
 import { useCategoriesStore } from '@/stores/categories';
@@ -271,6 +273,8 @@ onMounted(async () => {
           </ul>
         </div>
 
+        <UnallocatedFundsBanner :data="budgetsStore.unallocatedFunds" />
+
         <FinMetricStrip :items="kpiItems" />
 
         <FinTabs v-model="activeTab" :items="tabs" />
@@ -375,12 +379,18 @@ onMounted(async () => {
           </FinCard>
         </div>
 
-        <!-- TAB 2 & TAB 3 placeholders wired cleanly in S09 & S10 -->
-        <FinCard v-else-if="activeTab === 'worksheet'" title="Allocation Worksheet">
-          <p class="text-sm text-white/65">Worksheet ready for ZBB and Percentage allocation editing.</p>
-        </FinCard>
+        <!-- TAB 2: Allocation Worksheet (ZBB / Percentage) -->
+        <BudgetAllocationWorksheetTab
+          v-else-if="activeTab === 'worksheet' && selectedPeriod"
+          :budget="selectedBudget"
+          :period="selectedPeriod"
+        />
 
-        <FinCard v-else-if="activeTab === 'envelopes'" title="Virtual Envelopes">
+        <!-- TAB 3 placeholder wired cleanly in S10 -->
+        <FinCard
+          v-else-if="activeTab === 'envelopes'"
+          title="Virtual Envelopes"
+        >
           <p class="text-sm text-white/65">Virtual envelopes board ready for funding and reallocation.</p>
         </FinCard>
       </template>
