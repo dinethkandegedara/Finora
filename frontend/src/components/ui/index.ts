@@ -61,6 +61,9 @@ export type { SelectOption } from './FinSelect.vue';
 export { default as FinSkeleton } from './FinSkeleton.vue';
 export type { SkeletonVariant } from './FinSkeleton.vue';
 
+export { default as FinSplitBalancer } from './FinSplitBalancer.vue';
+export type { SplitRowDraft } from './FinSplitBalancer.vue';
+
 export { default as FinTabs } from './FinTabs.vue';
 export type { TabItem } from './FinTabs.vue';
 

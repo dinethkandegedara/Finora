@@ -6,7 +6,9 @@ import AppSidebar from '@/layouts/AppSidebar.vue';
 import AppTopbar from '@/layouts/AppTopbar.vue';
 import BackToTopButton from '@/layouts/BackToTopButton.vue';
 import ThemeSwitcherDrawer from '@/layouts/ThemeSwitcherDrawer.vue';
+import TransactionEntryDrawer from '@/modules/transactions/components/TransactionEntryDrawer.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useTransactionsStore } from '@/stores/transactions';
 import { useUiStore } from '@/stores/ui';
 import type { ExperienceMode } from '@/types/money';
 
@@ -39,8 +41,14 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const authStore = useAuthStore();
+const transactionsStore = useTransactionsStore();
 const uiStore = useUiStore();
 const scrolled = ref(false);
+
+function handleOpenQuickAdd(): void {
+  emit('open-quick-add');
+  transactionsStore.openCreateDrawer();
+}
 
 const resolvedUserName = computed<string>(() => props.userName ?? authStore.user?.name ?? 'Finora User');
 const resolvedUserEmail = computed<string>(() => props.userEmail ?? authStore.user?.email ?? 'account@finora.local');
@@ -121,7 +129,7 @@ onBeforeUnmount(() => {
       :user-email="resolvedUserEmail"
       :unread-count="props.unreadCount"
       @toggle-sidebar="handleToggleSidebar"
-      @open-quick-add="emit('open-quick-add')"
+      @open-quick-add="handleOpenQuickAdd"
       @open-search="emit('open-search')"
       @logout="handleLogout"
     >
@@ -175,6 +183,7 @@ onBeforeUnmount(() => {
       <AppFooter />
     </div>
 
+    <TransactionEntryDrawer />
     <ThemeSwitcherDrawer />
     <BackToTopButton />
   </div>
