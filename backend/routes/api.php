@@ -329,6 +329,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::prefix('budgets')->group(function (): void {
             Route::get('/', [BudgetController::class, 'index'])->name('api.v1.budgets.index');
+            Route::get('/unallocated-funds', [BudgetController::class, 'unallocatedFunds'])->name('api.v1.budgets.unallocated-funds');
             Route::post('/', [BudgetController::class, 'store'])->name('api.v1.budgets.store');
             Route::patch('/{id}', [BudgetController::class, 'update'])->whereNumber('id')->name('api.v1.budgets.update');
             Route::delete('/{id}', [BudgetController::class, 'destroy'])->whereNumber('id')->name('api.v1.budgets.destroy');
@@ -362,6 +363,12 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/apply-percentage-targets', [BudgetPeriodController::class, 'applyPercentageTargets'])
                 ->whereNumber('id')
                 ->name('api.v1.budget-periods.apply-percentage-targets');
+            Route::get('/{id}/preview-close', [BudgetPeriodController::class, 'previewClose'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.preview-close');
+            Route::post('/{id}/close', [BudgetPeriodController::class, 'close'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.close');
         });
     });
 });

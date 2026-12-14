@@ -11,6 +11,7 @@ use App\Domains\Budgets\Models\BudgetAllocation;
 use App\Domains\Budgets\Models\BudgetPeriod;
 use App\Domains\Budgets\Services\BudgetAllocationStrategyService;
 use App\Domains\Budgets\Services\BudgetLifecycleService;
+use App\Domains\Budgets\Services\BudgetRolloverService;
 use App\Domains\Budgets\Services\BudgetVarianceService;
 use App\Domains\Identity\Models\User;
 use App\Shared\Enums\ErrorCode;
@@ -27,6 +28,7 @@ class BudgetPeriodController
         private readonly BudgetLifecycleService $lifecycleService,
         private readonly BudgetVarianceService $varianceService,
         private readonly BudgetAllocationStrategyService $strategyService,
+        private readonly BudgetRolloverService $rolloverService,
     ) {}
 
     public function index(int $budgetId): JsonResponse
@@ -184,6 +186,45 @@ class BudgetPeriodController
         return ApiResponder::ok([
             'period' => $this->serializePeriod($updated),
             'strategy' => $this->strategyService->strategySummary($updated),
+        ]);
+    }
+
+    public function previewClose(int $periodId): JsonResponse
+    {
+        /** @var BudgetPeriod|null $period */
+        $period = BudgetPeriod::query()->withoutTenantScope()->with('budget')->find($periodId);
+        if ($period === null || Gate::denies('view', $period->budget)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Budget period not found.', 404);
+        }
+
+        return ApiResponder::ok($this->rolloverService->previewClose($period));
+    }
+
+    public function close(Request $request, int $periodId): JsonResponse
+    {
+        /** @var BudgetPeriod|null $period */
+        $period = BudgetPeriod::query()->withoutTenantScope()->with('budget')->find($periodId);
+        if ($period === null || Gate::denies('update', $period->budget)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Budget period not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        $v = $request->validate([
+            'savings_envelope_id' => ['nullable', 'integer', Rule::exists('budget_envelopes', 'id')->where('user_id', $user->id)],
+        ]);
+
+        $res = $this->rolloverService->closeAndRollover(
+            $user,
+            $period,
+            isset($v['savings_envelope_id']) ? (int) $v['savings_envelope_id'] : null,
+        );
+
+        return ApiResponder::ok([
+            'closed_period' => $this->serializePeriod($res['closed_period']),
+            'next_period' => $this->serializePeriod($res['next_period']),
+            'total_rollover_in' => $res['total_rollover_in'],
+            'total_sweep_to_savings' => $res['total_sweep_to_savings'],
         ]);
     }
 

@@ -9,6 +9,7 @@ use App\Domains\Budgets\Enums\BudgetMethodology;
 use App\Domains\Budgets\Enums\RolloverMode;
 use App\Domains\Budgets\Models\Budget;
 use App\Domains\Budgets\Services\BudgetLifecycleService;
+use App\Domains\Budgets\Services\UnallocatedFundsService;
 use App\Domains\Identity\Models\User;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
@@ -24,7 +25,16 @@ class BudgetController
 {
     public function __construct(
         private readonly BudgetLifecycleService $lifecycleService,
+        private readonly UnallocatedFundsService $unallocatedFundsService,
     ) {}
+
+    public function unallocatedFunds(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return ApiResponder::ok($this->unallocatedFundsService->calculate($user));
+    }
 
     public function index(Request $request): JsonResponse
     {

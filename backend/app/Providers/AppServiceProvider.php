@@ -7,6 +7,8 @@ namespace App\Providers;
 use App\Domains\Accounts\Listeners\SyncAccountBalanceOnLedgerPosted;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Policies\FinancialAccountPolicy;
+use App\Domains\Budgets\Contracts\EarmarkedGoalsTotalContract;
+use App\Domains\Budgets\Contracts\NullEarmarkedGoalsTotal;
 use App\Domains\Budgets\Models\Budget;
 use App\Domains\Budgets\Policies\BudgetPolicy;
 use App\Domains\Categories\Listeners\ProvisionUserStarterCategories;
@@ -53,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(MoneyMathService::class);
+        $this->app->bind(EarmarkedGoalsTotalContract::class, NullEarmarkedGoalsTotal::class);
     }
 
     public function boot(): void
