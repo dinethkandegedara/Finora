@@ -14,8 +14,6 @@ use App\Domains\Categories\Models\Tag;
 use App\Domains\Categories\Policies\CategorizationRulePolicy;
 use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Categories\Policies\TagPolicy;
-use App\Domains\Transactions\Models\Transaction;
-use App\Domains\Transactions\Policies\TransactionPolicy;
 use App\Domains\Identity\Events\UserRegistered;
 use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Policies\UserSessionPolicy;
