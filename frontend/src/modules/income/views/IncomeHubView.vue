@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import ExpectedIncomeTab from '@/modules/income/components/ExpectedIncomeTab.vue';
 import IncomeRecordDrawer from '@/modules/income/components/IncomeRecordDrawer.vue';
 import IncomeSourceFormModal from '@/modules/income/components/IncomeSourceFormModal.vue';
 import { useAccountsStore } from '@/stores/accounts';
@@ -441,15 +442,8 @@ onMounted(() => {
         </div>
       </FinCard>
 
-      <FinCard
-        v-else-if="activeTab === 'expected'"
-        title="Expected Income Pipeline"
-      >
-        <FinEmptyState
-          title="Expected Income Pipeline"
-          description="Track upcoming invoices and paychecks without affecting real account balances until received."
-        />
-      </FinCard>
+      <!-- TAB 3: Expected Income Pipeline -->
+      <ExpectedIncomeTab v-else-if="activeTab === 'expected'" />
 
       <FinCard
         v-else
