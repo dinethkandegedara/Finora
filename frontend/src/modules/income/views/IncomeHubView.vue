@@ -16,13 +16,14 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import IncomeRecordDrawer from '@/modules/income/components/IncomeRecordDrawer.vue';
 import IncomeSourceFormModal from '@/modules/income/components/IncomeSourceFormModal.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
 import { useCategoriesStore } from '@/stores/categories';
 import { useIncomeStore } from '@/stores/income';
 import { useToastStore } from '@/stores/toast';
-import type { IncomeSourceItem, IncomeStabilityType } from '@/types/income';
+import type { IncomeRecordItem, IncomeSourceItem, IncomeStabilityType } from '@/types/income';
 
 type IncomeTab = 'sources' | 'history' | 'expected' | 'forecast';
 
@@ -37,6 +38,10 @@ const sourceModalOpen = ref(false);
 const editingSource = ref<IncomeSourceItem | null>(null);
 const deletingSource = ref<IncomeSourceItem | null>(null);
 const deleteDialogOpen = ref(false);
+const recordDrawerOpen = ref(false);
+const preselectedSourceId = ref<number | null>(null);
+const voidingRecord = ref<IncomeRecordItem | null>(null);
+const voidDialogOpen = ref(false);
 const busy = ref(false);
 
 const baseCurrency = computed(
@@ -105,6 +110,32 @@ function openCreateSource(): void {
   sourceModalOpen.value = true;
 }
 
+function openRecordIncome(sourceId: number | null = null): void {
+  preselectedSourceId.value = sourceId;
+  recordDrawerOpen.value = true;
+}
+
+function promptVoidRecord(rec: IncomeRecordItem): void {
+  voidingRecord.value = rec;
+  voidDialogOpen.value = true;
+}
+
+async function confirmVoidRecord(): Promise<void> {
+  if (!voidingRecord.value) {
+    return;
+  }
+  busy.value = true;
+  try {
+    await incomeStore.voidRecord(voidingRecord.value.id, 'Voided from Income History');
+    toastStore.push({ tone: 'success', message: 'Income record voided and ledger reversed.' });
+    voidDialogOpen.value = false;
+    voidingRecord.value = null;
+    await Promise.all([accountsStore.fetchAccounts(), incomeStore.fetchAnalytics(), incomeStore.fetchForecast(6)]);
+  } finally {
+    busy.value = false;
+  }
+}
+
 function openEditSource(source: IncomeSourceItem): void {
   editingSource.value = source;
   sourceModalOpen.value = true;
@@ -163,6 +194,15 @@ onMounted(() => {
         @click="openCreateSource"
       >
         <i class="zmdi zmdi-plus" /> Add Income Source
+      </FinButton>
+      <FinButton
+        variant="primary"
+        size="sm"
+        :disabled="incomeStore.activeSources.length === 0"
+        data-testid="record-income-btn"
+        @click="openRecordIncome(null)"
+      >
+        <i class="zmdi zmdi-money-box" /> Record Income
       </FinButton>
     </template>
 
@@ -270,6 +310,14 @@ onMounted(() => {
 
             <div class="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--fin-border)] pt-3">
               <FinButton
+                v-if="source.is_active"
+                variant="secondary"
+                size="sm"
+                @click="openRecordIncome(source.id)"
+              >
+                + Record
+              </FinButton>
+              <FinButton
                 variant="ghost"
                 size="sm"
                 @click="openEditSource(source)"
@@ -289,15 +337,108 @@ onMounted(() => {
         </div>
       </section>
 
-      <!-- Placeholder slots wired in FIN-P10-S08, S09, S10 -->
+      <!-- TAB 2: Income History -->
       <FinCard
         v-else-if="activeTab === 'history'"
         title="Income History"
       >
         <FinEmptyState
-          title="Income History loading..."
-          description="Use Record Income to log simple net or gross-to-net payslip entries."
+          v-if="incomeStore.records.length === 0"
+          title="No income receipts recorded yet"
+          description="Record a simple net deposit or an itemized gross-to-net payslip to start building your income history."
+          action-label="Record Income"
+          @action="openRecordIncome(null)"
         />
+        <div
+          v-else
+          class="overflow-x-auto"
+        >
+          <table class="min-w-full divide-y divide-[var(--fin-border)] text-left text-xs">
+            <thead class="text-[var(--fin-text-secondary)]">
+              <tr>
+                <th class="px-3 py-2 font-semibold">
+                  Date
+                </th>
+                <th class="px-3 py-2 font-semibold">
+                  Source &amp; Account
+                </th>
+                <th class="px-3 py-2 text-right font-semibold">
+                  Gross
+                </th>
+                <th class="px-3 py-2 text-right font-semibold">
+                  Deductions
+                </th>
+                <th class="px-3 py-2 text-right font-semibold">
+                  Net Deposited
+                </th>
+                <th class="px-3 py-2 font-semibold">
+                  Status
+                </th>
+                <th class="px-3 py-2 text-right font-semibold">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--fin-border)]">
+              <tr
+                v-for="rec in incomeStore.records"
+                :key="rec.id"
+                :class="[rec.transaction_status === 'voided' ? 'opacity-55 line-through' : '']"
+              >
+                <td class="whitespace-nowrap px-3 py-2.5 font-mono">
+                  {{ rec.received_date }}
+                </td>
+                <td class="px-3 py-2.5">
+                  <div class="font-medium text-[var(--fin-text-primary)]">
+                    {{ rec.income_source?.name ?? `Source #${rec.income_source_id}` }}
+                  </div>
+                  <div class="text-[11px] text-[var(--fin-text-muted)]">
+                    {{ rec.financial_account?.name ?? 'Account' }}
+                    <span v-if="rec.deductions.length > 0">
+                      · {{ rec.deductions.length }} deduction{{ rec.deductions.length === 1 ? '' : 's' }}
+                    </span>
+                  </div>
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono">
+                  <FinMoneyDisplay
+                    :amount="rec.gross_amount"
+                    :currency-code="rec.currency_code"
+                  />
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono">
+                  <FinMoneyDisplay
+                    :amount="rec.total_deductions_amount"
+                    :currency-code="rec.currency_code"
+                    color-mode="expense"
+                  />
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono font-semibold">
+                  <FinMoneyDisplay
+                    :amount="rec.net_amount"
+                    :currency-code="rec.currency_code"
+                    color-mode="income"
+                  />
+                </td>
+                <td class="px-3 py-2.5">
+                  <FinBadge
+                    :label="rec.transaction_status ?? 'posted'"
+                    :tone="rec.transaction_status === 'voided' ? 'danger' : 'income'"
+                  />
+                </td>
+                <td class="px-3 py-2.5 text-right">
+                  <FinButton
+                    v-if="rec.transaction_status !== 'voided'"
+                    variant="ghost"
+                    size="sm"
+                    @click="promptVoidRecord(rec)"
+                  >
+                    <span class="text-rose-400">Void</span>
+                  </FinButton>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </FinCard>
 
       <FinCard
@@ -326,6 +467,23 @@ onMounted(() => {
       :editing-source="editingSource"
       @close="sourceModalOpen = false"
       @saved="incomeStore.fetchAnalytics()"
+    />
+
+    <IncomeRecordDrawer
+      :open="recordDrawerOpen"
+      :preselected-source-id="preselectedSourceId"
+      @close="recordDrawerOpen = false"
+    />
+
+    <FinConfirmDialog
+      :open="voidDialogOpen"
+      title="Void Income Receipt"
+      impact-summary="Voiding this income receipt will post a full reversing journal entry, deduct the net deposit from your bank account, and reverse any asset-tracked pension deductions."
+      confirm-label="Void Receipt"
+      tier="standard"
+      :loading="busy"
+      @confirm="confirmVoidRecord"
+      @cancel="voidDialogOpen = false"
     />
 
     <FinConfirmDialog
