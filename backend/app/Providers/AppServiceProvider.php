@@ -14,6 +14,12 @@ use App\Domains\Categories\Models\Tag;
 use App\Domains\Categories\Policies\CategorizationRulePolicy;
 use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Categories\Policies\TagPolicy;
+use App\Domains\Expenses\Models\Merchant;
+use App\Domains\Expenses\Models\SpendingLimit;
+use App\Domains\Expenses\Models\Subscription;
+use App\Domains\Expenses\Policies\MerchantPolicy;
+use App\Domains\Expenses\Policies\SpendingLimitPolicy;
+use App\Domains\Expenses\Policies\SubscriptionPolicy;
 use App\Domains\Identity\Events\UserRegistered;
 use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Policies\UserSessionPolicy;
@@ -63,6 +69,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(IncomeSource::class, IncomeSourcePolicy::class);
         Gate::policy(IncomeRecord::class, IncomeRecordPolicy::class);
         Gate::policy(ExpectedIncome::class, ExpectedIncomePolicy::class);
+        Gate::policy(Merchant::class, MerchantPolicy::class);
+        Gate::policy(SpendingLimit::class, SpendingLimitPolicy::class);
+        Gate::policy(Subscription::class, SubscriptionPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);

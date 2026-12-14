@@ -8,6 +8,7 @@ use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
+use App\Domains\Expenses\Http\Controllers\SubscriptionController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
@@ -272,6 +273,18 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/match-record', [ExpectedIncomeController::class, 'matchRecord'])
                 ->whereNumber('id')
                 ->name('api.v1.expected-incomes.match-record');
+        });
+
+        Route::prefix('subscriptions')->group(function (): void {
+            Route::get('/', [SubscriptionController::class, 'index'])->name('api.v1.subscriptions.index');
+            Route::get('/summary', [SubscriptionController::class, 'summary'])->name('api.v1.subscriptions.summary');
+            Route::post('/', [SubscriptionController::class, 'store'])->name('api.v1.subscriptions.store');
+            Route::patch('/{id}', [SubscriptionController::class, 'update'])->whereNumber('id')->name('api.v1.subscriptions.update');
+            Route::delete('/{id}', [SubscriptionController::class, 'destroy'])->whereNumber('id')->name('api.v1.subscriptions.destroy');
+            Route::post('/{id}/pay', [SubscriptionController::class, 'pay'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.subscriptions.pay');
         });
     });
 });
