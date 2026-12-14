@@ -19,6 +19,7 @@ use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SettingsController;
 use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
 use App\Domains\Income\Http\Controllers\ExpectedIncomeController;
+use App\Domains\Income\Http\Controllers\IncomeAnalyticsController;
 use App\Domains\Income\Http\Controllers\IncomeRecordController;
 use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
@@ -235,6 +236,11 @@ Route::prefix('v1')->group(function (): void {
                 ->middleware('idempotent')
                 ->name('api.v1.imports.transactions.commit');
             Route::post('/{id}/rollback', [TransactionImportController::class, 'rollback'])->whereNumber('id')->name('api.v1.imports.transactions.rollback');
+        });
+
+        Route::prefix('income')->group(function (): void {
+            Route::get('/forecast', [IncomeAnalyticsController::class, 'forecast'])->name('api.v1.income.forecast');
+            Route::get('/analytics', [IncomeAnalyticsController::class, 'analytics'])->name('api.v1.income.analytics');
         });
 
         Route::prefix('income-sources')->group(function (): void {
