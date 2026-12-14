@@ -7,6 +7,8 @@ namespace App\Providers;
 use App\Domains\Accounts\Listeners\SyncAccountBalanceOnLedgerPosted;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Policies\FinancialAccountPolicy;
+use App\Domains\Budgets\Models\Budget;
+use App\Domains\Budgets\Policies\BudgetPolicy;
 use App\Domains\Categories\Listeners\ProvisionUserStarterCategories;
 use App\Domains\Categories\Models\CategorizationRule;
 use App\Domains\Categories\Models\Category;
@@ -72,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Merchant::class, MerchantPolicy::class);
         Gate::policy(SpendingLimit::class, SpendingLimitPolicy::class);
         Gate::policy(Subscription::class, SubscriptionPolicy::class);
+        Gate::policy(Budget::class, BudgetPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);
