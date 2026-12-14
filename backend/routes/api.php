@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
+use App\Domains\Budgets\Http\Controllers\BudgetController;
+use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
@@ -322,6 +324,21 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/{id}', [MerchantController::class, 'update'])->whereNumber('id')->name('api.v1.merchants.update');
             Route::delete('/{id}', [MerchantController::class, 'destroy'])->whereNumber('id')->name('api.v1.merchants.destroy');
             Route::post('/{id}/merge', [MerchantController::class, 'merge'])->whereNumber('id')->name('api.v1.merchants.merge');
+        });
+
+        Route::prefix('budgets')->group(function (): void {
+            Route::get('/', [BudgetController::class, 'index'])->name('api.v1.budgets.index');
+            Route::post('/', [BudgetController::class, 'store'])->name('api.v1.budgets.store');
+            Route::patch('/{id}', [BudgetController::class, 'update'])->whereNumber('id')->name('api.v1.budgets.update');
+            Route::delete('/{id}', [BudgetController::class, 'destroy'])->whereNumber('id')->name('api.v1.budgets.destroy');
+            Route::get('/{id}/periods', [BudgetPeriodController::class, 'index'])->whereNumber('id')->name('api.v1.budgets.periods.index');
+            Route::post('/{id}/periods/generate', [BudgetPeriodController::class, 'generate'])->whereNumber('id')->name('api.v1.budgets.periods.generate');
+        });
+
+        Route::prefix('budget-periods')->group(function (): void {
+            Route::put('/{id}/allocations', [BudgetPeriodController::class, 'upsertAllocations'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.allocations.upsert');
         });
     });
 });
