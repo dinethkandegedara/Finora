@@ -18,6 +18,7 @@ use App\Domains\Identity\Http\Controllers\ProfileController;
 use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SettingsController;
 use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
+use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
@@ -232,6 +233,14 @@ Route::prefix('v1')->group(function (): void {
                 ->middleware('idempotent')
                 ->name('api.v1.imports.transactions.commit');
             Route::post('/{id}/rollback', [TransactionImportController::class, 'rollback'])->whereNumber('id')->name('api.v1.imports.transactions.rollback');
+        });
+
+        Route::prefix('income-sources')->group(function (): void {
+            Route::get('/', [IncomeSourceController::class, 'index'])->name('api.v1.income-sources.index');
+            Route::post('/', [IncomeSourceController::class, 'store'])->name('api.v1.income-sources.store');
+            Route::get('/{id}', [IncomeSourceController::class, 'show'])->whereNumber('id')->name('api.v1.income-sources.show');
+            Route::patch('/{id}', [IncomeSourceController::class, 'update'])->whereNumber('id')->name('api.v1.income-sources.update');
+            Route::delete('/{id}', [IncomeSourceController::class, 'destroy'])->whereNumber('id')->name('api.v1.income-sources.destroy');
         });
     });
 });

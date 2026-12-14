@@ -17,6 +17,10 @@ use App\Domains\Categories\Policies\TagPolicy;
 use App\Domains\Identity\Events\UserRegistered;
 use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Policies\UserSessionPolicy;
+use App\Domains\Income\Models\IncomeRecord;
+use App\Domains\Income\Models\IncomeSource;
+use App\Domains\Income\Policies\IncomeRecordPolicy;
+use App\Domains\Income\Policies\IncomeSourcePolicy;
 use App\Domains\Ledger\Events\JournalEntryPosted;
 use App\Domains\Ledger\Listeners\ProvisionUserSystemLedgerAccounts;
 use App\Domains\Ledger\Listeners\SyncLedgerSnapshotsOnJournalPosted;
@@ -54,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Transaction::class, TransactionPolicy::class);
         Gate::policy(TransactionTemplate::class, TransactionTemplatePolicy::class);
         Gate::policy(ImportBatch::class, ImportBatchPolicy::class);
+        Gate::policy(IncomeSource::class, IncomeSourcePolicy::class);
+        Gate::policy(IncomeRecord::class, IncomeRecordPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);
