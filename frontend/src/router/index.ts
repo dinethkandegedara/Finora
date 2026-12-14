@@ -73,6 +73,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/income',
+      name: 'income.index',
+      component: () => import('@/modules/income/views/IncomeHubView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/categories',
       name: 'categories.index',
       component: () => import('@/modules/categories/views/CategoriesView.vue'),
