@@ -41,8 +41,12 @@ function handleChange(event: Event): void {
   <div class="space-y-1">
     <label
       :for="checkboxId"
-      class="min-h-[40px] items-start py-1.5"
-      :class="[variantClass, disabled ? 'cursor-not-allowed opacity-60' : '']"
+      class="flex w-full cursor-pointer select-none gap-2.5 py-1"
+      :class="[
+        variantClass,
+        description ? 'items-start' : 'items-center',
+        disabled ? 'cursor-not-allowed opacity-60' : '',
+      ]"
     >
       <input
         :id="checkboxId"
@@ -51,7 +55,8 @@ function handleChange(event: Event): void {
         :disabled="disabled"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error ? errorId : undefined"
-        class="mt-0.5 shrink-0"
+        class="shrink-0"
+        :class="description ? 'mt-0.5' : ''"
         @change="handleChange"
       >
       <span class="min-w-0">
