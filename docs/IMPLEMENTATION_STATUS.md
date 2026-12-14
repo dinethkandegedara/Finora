@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
-**Last Updated:** 2026-12-14  
-**Current Project Stage:** Phase 09 In Progress — `transactions`, `transaction_splits` & `transaction_revisions` Schema Built (`FIN-P09-S01`)  
-**Next Recommended Prompt:** `FIN-P09-S02`  
+**Last Updated:** 2026-12-15  
+**Current Project Stage:** Phase 09 Completed & Signed Off (`FIN-P09-S01` – `FIN-P09-S12`) — Core Transaction Management & CSV Ingestion  
+**Next Recommended Prompt:** `FIN-P10-S01`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -12,13 +12,13 @@
 | Metric | Value |
 | :--- | :--- |
 | **Total Major Phases** | 25 |
-| **Completed Phases** | 8 (`PHASE 01` – `PHASE 08` Signed Off) |
+| **Completed Phases** | 9 (`PHASE 01` – `PHASE 09` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 83 |
-| **Pending Mini-Steps** | 176 |
+| **Completed Mini-Steps** | 94 |
+| **Pending Mini-Steps** | 165 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`84/84` Pest, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`53/53` Vitest) passing |
-| **Next Recommended Prompt** | `FIN-P09-S02` — Implement `TransactionPostingService` for Standard Income, Expense, Transfer, Refund & Balance Adjustment |
+| **Current Test Status** | Backend `composer quality` (`92/92` Pest, `1,122` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`58/58` Vitest, `vue-tsc`, `eslint`, `vite build`) passing |
+| **Next Recommended Prompt** | `FIN-P10-S01` — Income Management & Forecasting |
 
 ---
 
@@ -34,7 +34,7 @@
 | **06** | Accounting Ledger, Multi-Currency & Financial Engine | `FIN-P06-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **07** | Financial Accounts & Reconciliation | `FIN-P07-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **08** | Categories, Tags & Financial Organization | `FIN-P08-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 1 | In Progress (`Next: FIN-P09-S02`) |
+| **09** | Core Transaction Management & CSV Ingestion | `FIN-P09-S01` – `S12` | 12 | 12 | **Completed (Signed Off)** |
 | **10** | Income Management & Forecasting | `FIN-P10-S01` – `S10` | 10 | 0 | Pending |
 | **11** | Expense Management, Shared Expenses & Spending Controls | `FIN-P11-S01` – `S10` | 10 | 0 | Pending |
 | **12** | Budgeting & Money Allocation Engine | `FIN-P12-S01` – `S10` | 10 | 0 | Pending |
@@ -141,12 +141,23 @@
 | `FIN-P08-S09` | 08 | Build Vue 3 Categorization Rule Builder & Dry-Run Rule Tester Modal | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `51/51` Vitest incl. `CategorizationRules.spec.ts`, `vite build`) |
 | `FIN-P08-S10` | 08 | Build Reusable `FinCategorySelect` & `FinTagInput` Components, Update UI Navigation & Phase 08 Sign-Off | 2026-12-14 | Passed (`composer quality` `79/79` Pest + `npm run quality` `53/53` Vitest; Phase 08 Signed Off) |
 | `FIN-P09-S01` | 09 | Implement `transactions`, `transaction_splits` & `transaction_revisions` Migrations and Models | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `84/84` Pest passing incl. `TransactionSchemaTest`) |
+| `FIN-P09-S02` | 09 | Implement `TransactionPostingService` for Standard Income, Expense, Transfer, Refund & Balance Adjustment | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `86/86` Pest incl. `TransactionPostingTest`) |
+| `FIN-P09-S03` | 09 | Implement Multi-Line Split Transaction Posting Engine & Exact-Sum Validation | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `86/86` Pest incl. `SplitTransactionTest`) |
+| `FIN-P09-S04` | 09 | Implement Transaction Ledger Extension Hooks for Debt, Asset & Investment Modules | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `87/87` Pest incl. `CustomDomainTransactionTest`) |
+| `FIN-P09-S05` | 09 | Implement Ledger-Safe Transaction Editing, Voiding & Revision History API | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `88/88` Pest incl. `TransactionEditAndVoidTest`) |
+| `FIN-P09-S06` | 09 | Implement Reusable Transaction Templates & Quick-Apply API | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `90/90` Pest incl. `TransactionTemplateTest`) |
+| `FIN-P09-S07` | 09 | Implement Duplicate Detection Fingerprinting & Bulk Transaction Operations API | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `90/90` Pest incl. `TransactionDuplicatesAndBulkTest`) |
+| `FIN-P09-S08` | 09 | Implement High-Performance Transaction Search, Multi-Filter & Pagination API | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `91/91` Pest incl. `TransactionSearchTest`) |
+| `FIN-P09-S09` | 09 | Implement CSV Transaction Import Pipeline (Upload, Mapping, Dry-Run Preview, Commit & Rollback) | 2026-12-14 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `92/92` Pest incl. `CsvTransactionImportTest`) |
+| `FIN-P09-S10` | 09 | Build Vue 3 Transactions Ledger Screen (Search, Multi-Filter, Bulk Bar & Revision Drawer) | 2026-12-14 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `54/54` Vitest incl. `TransactionsView.spec.ts`, `vite build`) |
+| `FIN-P09-S11` | 09 | Build Vue 3 Progressive Transaction Entry Drawer & `FinSplitBalancer` Primitive | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `56/56` Vitest incl. `TransactionEntryDrawer.spec.ts`, `vite build`) |
+| `FIN-P09-S12` | 09 | Build Vue 3 Guided 4-Step CSV Import Wizard, Rollback UI & Phase 09 Sign-Off | 2026-12-15 | Passed (`composer quality` `92/92` Pest + `npm run quality` `58/58` Vitest; Phase 09 Signed Off) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `176` (`FIN-P09-S02` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `165` (`FIN-P10-S01` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -156,8 +167,8 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`84/84` Pest tests on `finora_testing`; Pint & Larastan L6 `0` errors) |
-| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `53/53` Vitest tests, `vite build`) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`92/92` Pest tests, `1,122` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err/`0` warn, `58/58` Vitest tests across 21 files, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---
