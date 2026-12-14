@@ -10,6 +10,7 @@ use App\Domains\Budgets\Models\Budget;
 use App\Domains\Budgets\Models\BudgetAllocation;
 use App\Domains\Budgets\Models\BudgetPeriod;
 use App\Domains\Budgets\Services\BudgetLifecycleService;
+use App\Domains\Budgets\Services\BudgetVarianceService;
 use App\Domains\Identity\Models\User;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
@@ -23,6 +24,7 @@ class BudgetPeriodController
 {
     public function __construct(
         private readonly BudgetLifecycleService $lifecycleService,
+        private readonly BudgetVarianceService $varianceService,
     ) {}
 
     public function index(int $budgetId): JsonResponse
@@ -98,6 +100,17 @@ class BudgetPeriodController
         $updated = $this->lifecycleService->upsertAllocations($period, $allocs, $expectedIncome);
 
         return ApiResponder::ok($this->serializePeriod($updated));
+    }
+
+    public function variance(int $periodId): JsonResponse
+    {
+        /** @var BudgetPeriod|null $period */
+        $period = BudgetPeriod::query()->withoutTenantScope()->with('budget')->find($periodId);
+        if ($period === null || Gate::denies('view', $period->budget)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Budget period not found.', 404);
+        }
+
+        return ApiResponder::ok($this->varianceService->calculate($period));
     }
 
     /**

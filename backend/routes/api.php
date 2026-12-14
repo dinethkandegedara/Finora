@@ -339,6 +339,9 @@ Route::prefix('v1')->group(function (): void {
             Route::put('/{id}/allocations', [BudgetPeriodController::class, 'upsertAllocations'])
                 ->whereNumber('id')
                 ->name('api.v1.budget-periods.allocations.upsert');
+            Route::get('/{id}/variance', [BudgetPeriodController::class, 'variance'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.variance');
         });
     });
 });
