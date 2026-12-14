@@ -59,6 +59,8 @@ class TransactionResource extends JsonResource
             'is_split' => $this->is_split,
             'is_reconciled' => $this->is_reconciled,
             'import_batch_id' => $this->import_batch_id,
+            'source_module' => $this->source_module,
+            'source_record_id' => $this->source_record_id,
             'voided_at' => $this->voided_at?->toIso8601String(),
             'void_reason' => $this->void_reason,
             'tags' => $this->relationLoaded('tags')

@@ -22,6 +22,7 @@ use App\Domains\Ledger\Services\LedgerPostingService;
 use App\Domains\Ledger\Services\SystemLedgerProvisioner;
 use App\Domains\Reference\Models\Currency;
 use App\Domains\Transactions\DTOs\CreateTransactionDto;
+use App\Domains\Transactions\DTOs\CustomDomainTransactionDto;
 use App\Domains\Transactions\DTOs\TransactionSplitDto;
 use App\Domains\Transactions\Enums\TransactionStatus;
 use App\Domains\Transactions\Enums\TransactionType;
@@ -274,6 +275,98 @@ class TransactionPostingService
         event(new TransactionPosted($transaction));
 
         return $transaction->load(['financialAccount', 'counterAccount', 'category', 'tags', 'splits.category', 'splits.tags', 'journalEntry.lines']);
+    }
+
+    public function postCustomJournalTransaction(User $user, CustomDomainTransactionDto $dto): Transaction
+    {
+        $amount = MoneyMathService::normalizeDecimal($dto->amount, 4);
+        if (BigDecimal::of($amount)->compareTo(BigDecimal::zero()) <= 0) {
+            throw new FinoraDomainException(
+                ErrorCode::INVALID_MONETARY_AMOUNT,
+                'Transaction amount must be strictly positive.',
+                422,
+                ['amount' => ['Amount must be greater than zero.']],
+            );
+        }
+
+        $transaction = DB::transaction(function () use ($user, $dto, $amount): Transaction {
+            /** @var FinancialAccount|null $account */
+            $account = FinancialAccount::query()
+                ->withoutTenantScope()
+                ->where('user_id', $user->id)
+                ->find($dto->financialAccountId);
+
+            if ($account === null) {
+                throw new FinoraDomainException(ErrorCode::NOT_FOUND, 'Financial account not found.', 404);
+            }
+            if ($account->is_archived) {
+                throw new FinoraDomainException(ErrorCode::ACCOUNT_ARCHIVED, 'Cannot post to an archived account.', 422);
+            }
+
+            $journalEntry = $this->ledgerPosting->post($user, $dto->journalDraft)->load('lines');
+
+            $accountLines = $journalEntry->lines->filter(
+                fn ($line): bool => $line->ledger_account_id === $account->ledger_account_id,
+            );
+
+            $touchedNative = BigDecimal::zero();
+            $touchedBase = BigDecimal::zero();
+            $fxRate = '1.0000000000';
+
+            foreach ($accountLines as $line) {
+                $touchedNative = $touchedNative
+                    ->plus(BigDecimal::of($line->debit_native_amount))
+                    ->plus(BigDecimal::of($line->credit_native_amount));
+                $touchedBase = $touchedBase
+                    ->plus(BigDecimal::of($line->debit_base_amount))
+                    ->plus(BigDecimal::of($line->credit_base_amount));
+                $fxRate = $line->fx_rate_to_base;
+            }
+
+            if ($touchedNative->compareTo(BigDecimal::of($amount)) !== 0) {
+                throw new FinoraDomainException(
+                    ErrorCode::LEDGER_UNBALANCED_ENTRY,
+                    'Custom domain journal entry must touch the financial account for the exact transaction amount.',
+                    422,
+                );
+            }
+
+            $baseCurrencyRaw = $user->financialProfile()->value('base_currency_code');
+            $baseCurrencyCode = is_string($baseCurrencyRaw) && strlen($baseCurrencyRaw) === 3 ? $baseCurrencyRaw : 'USD';
+
+            $txn = $this->persistTransactionRow(
+                user: $user,
+                journalEntryId: $journalEntry->id,
+                account: $account,
+                counterAccountId: null,
+                categoryId: $dto->categoryId,
+                parentTransactionId: null,
+                type: $dto->transactionType,
+                date: $dto->transactionDate,
+                amount: $amount,
+                baseCurrencyCode: $baseCurrencyCode,
+                fxRate: $fxRate,
+                baseAmount: (string) $touchedBase->toScale(4, RoundingMode::HalfUp),
+                payee: $dto->payee,
+                description: $dto->description,
+                notes: $dto->notes,
+                referenceNumber: $dto->referenceNumber,
+                isSplit: false,
+                importBatchId: null,
+                tagIds: $dto->tagIds,
+            );
+
+            $txn->forceFill([
+                'source_module' => $dto->sourceModule,
+                'source_record_id' => $dto->sourceRecordId,
+            ])->save();
+
+            return $txn->refresh();
+        });
+
+        event(new TransactionPosted($transaction));
+
+        return $transaction->load(['financialAccount', 'category', 'tags', 'journalEntry.lines']);
     }
 
     public static function computeFingerprint(

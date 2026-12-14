@@ -43,6 +43,8 @@ use Illuminate\Support\Carbon;
  * @property bool $is_reconciled
  * @property string|null $duplicate_fingerprint
  * @property int|null $import_batch_id
+ * @property string|null $source_module
+ * @property int|null $source_record_id
  * @property Carbon|null $voided_at
  * @property string|null $void_reason
  * @property Carbon $created_at
@@ -89,6 +91,8 @@ class Transaction extends Model
         'is_reconciled',
         'duplicate_fingerprint',
         'import_batch_id',
+        'source_module',
+        'source_record_id',
         'voided_at',
         'void_reason',
     ];
