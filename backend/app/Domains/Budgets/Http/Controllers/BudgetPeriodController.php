@@ -9,6 +9,7 @@ use App\Domains\Budgets\Enums\RolloverMode;
 use App\Domains\Budgets\Models\Budget;
 use App\Domains\Budgets\Models\BudgetAllocation;
 use App\Domains\Budgets\Models\BudgetPeriod;
+use App\Domains\Budgets\Services\BudgetAllocationStrategyService;
 use App\Domains\Budgets\Services\BudgetLifecycleService;
 use App\Domains\Budgets\Services\BudgetVarianceService;
 use App\Domains\Identity\Models\User;
@@ -25,6 +26,7 @@ class BudgetPeriodController
     public function __construct(
         private readonly BudgetLifecycleService $lifecycleService,
         private readonly BudgetVarianceService $varianceService,
+        private readonly BudgetAllocationStrategyService $strategyService,
     ) {}
 
     public function index(int $budgetId): JsonResponse
@@ -111,6 +113,78 @@ class BudgetPeriodController
         }
 
         return ApiResponder::ok($this->varianceService->calculate($period));
+    }
+
+    public function strategySummary(int $periodId): JsonResponse
+    {
+        /** @var BudgetPeriod|null $period */
+        $period = BudgetPeriod::query()->withoutTenantScope()->with('budget')->find($periodId);
+        if ($period === null || Gate::denies('view', $period->budget)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Budget period not found.', 404);
+        }
+
+        return ApiResponder::ok($this->strategyService->strategySummary($period));
+    }
+
+    public function autoAssignZbbRemainder(Request $request, int $periodId): JsonResponse
+    {
+        /** @var BudgetPeriod|null $period */
+        $period = BudgetPeriod::query()->withoutTenantScope()->with('budget')->find($periodId);
+        if ($period === null || Gate::denies('update', $period->budget)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Budget period not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        /** @var array<string, mixed> $v */
+        $v = $request->validate([
+            'allocation_group' => ['sometimes', 'string', Rule::in(AllocationGroup::values())],
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', $user->id)],
+            'label' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $group = AllocationGroup::from((string) ($v['allocation_group'] ?? AllocationGroup::SAVINGS->value));
+        $updated = $this->strategyService->autoAssignZbbRemainder(
+            $period,
+            $group,
+            isset($v['category_id']) ? (int) $v['category_id'] : null,
+            isset($v['label']) ? (string) $v['label'] : null,
+        );
+
+        return ApiResponder::ok([
+            'period' => $this->serializePeriod($updated),
+            'strategy' => $this->strategyService->strategySummary($updated),
+        ]);
+    }
+
+    public function applyPercentageTargets(Request $request, int $periodId): JsonResponse
+    {
+        /** @var BudgetPeriod|null $period */
+        $period = BudgetPeriod::query()->withoutTenantScope()->with('budget')->find($periodId);
+        if ($period === null || Gate::denies('update', $period->budget)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Budget period not found.', 404);
+        }
+
+        /** @var array<string, mixed> $v */
+        $v = $request->validate([
+            'percentage_rules' => ['nullable', 'array'],
+        ]);
+
+        /** @var array<string, string>|null $rules */
+        $rules = null;
+        if (isset($v['percentage_rules']) && is_array($v['percentage_rules'])) {
+            $rules = [];
+            foreach ($v['percentage_rules'] as $k => $val) {
+                $rules[(string) $k] = (string) $val;
+            }
+        }
+
+        $updated = $this->strategyService->applyPercentageTargets($period, $rules);
+
+        return ApiResponder::ok([
+            'period' => $this->serializePeriod($updated),
+            'strategy' => $this->strategyService->strategySummary($updated),
+        ]);
     }
 
     /**

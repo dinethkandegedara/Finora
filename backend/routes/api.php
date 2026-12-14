@@ -342,6 +342,15 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{id}/variance', [BudgetPeriodController::class, 'variance'])
                 ->whereNumber('id')
                 ->name('api.v1.budget-periods.variance');
+            Route::get('/{id}/strategy-summary', [BudgetPeriodController::class, 'strategySummary'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.strategy-summary');
+            Route::post('/{id}/auto-assign-zbb-remainder', [BudgetPeriodController::class, 'autoAssignZbbRemainder'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.auto-assign-zbb-remainder');
+            Route::post('/{id}/apply-percentage-targets', [BudgetPeriodController::class, 'applyPercentageTargets'])
+                ->whereNumber('id')
+                ->name('api.v1.budget-periods.apply-percentage-targets');
         });
     });
 });
