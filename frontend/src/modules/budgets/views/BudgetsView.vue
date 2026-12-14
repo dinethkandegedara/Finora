@@ -15,7 +15,9 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import BudgetAllocationWorksheetTab from '@/modules/budgets/components/BudgetAllocationWorksheetTab.vue';
+import BudgetEnvelopesTab from '@/modules/budgets/components/BudgetEnvelopesTab.vue';
 import BudgetFormModal from '@/modules/budgets/components/BudgetFormModal.vue';
+import PeriodRolloverWizardModal from '@/modules/budgets/components/PeriodRolloverWizardModal.vue';
 import UnallocatedFundsBanner from '@/modules/budgets/components/UnallocatedFundsBanner.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBudgetsStore, type CreateBudgetPayload } from '@/stores/budgets';
@@ -33,6 +35,7 @@ const toastStore = useToastStore();
 
 const activeTab = ref<BudgetTab>('variance');
 const showCreateModal = ref(false);
+const showRolloverModal = ref(false);
 
 const baseCurrency = computed(
   () =>
@@ -220,6 +223,15 @@ onMounted(async () => {
             </option>
           </select>
 
+          <button
+            v-if="selectedPeriod && selectedPeriod.status !== 'closed'"
+            type="button"
+            class="fin-btn-secondary px-3.5 py-2 text-xs"
+            @click="showRolloverModal = true"
+          >
+            <i class="zmdi zmdi-check-circle mr-1" /> Close Period &amp; Rollover
+          </button>
+
           <button type="button" class="fin-btn-primary px-3.5 py-2 text-xs" @click="showCreateModal = true">
             <i class="zmdi zmdi-plus mr-1" /> New Budget
           </button>
@@ -386,13 +398,11 @@ onMounted(async () => {
           :period="selectedPeriod"
         />
 
-        <!-- TAB 3 placeholder wired cleanly in S10 -->
-        <FinCard
+        <!-- TAB 3: Virtual Envelopes Board -->
+        <BudgetEnvelopesTab
           v-else-if="activeTab === 'envelopes'"
-          title="Virtual Envelopes"
-        >
-          <p class="text-sm text-white/65">Virtual envelopes board ready for funding and reallocation.</p>
-        </FinCard>
+          :budget="selectedBudget"
+        />
       </template>
     </div>
 
@@ -401,6 +411,12 @@ onMounted(async () => {
       :default-currency="baseCurrency"
       @close="showCreateModal = false"
       @submit="handleCreateBudget"
+    />
+
+    <PeriodRolloverWizardModal
+      :open="showRolloverModal"
+      :period-id="budgetsStore.selectedPeriodId"
+      @close="showRolloverModal = false"
     />
   </AppShell>
 </template>
