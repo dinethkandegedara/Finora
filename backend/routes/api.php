@@ -8,7 +8,10 @@ use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
+use App\Domains\Expenses\Http\Controllers\ExpenseAnalyticsController;
+use App\Domains\Expenses\Http\Controllers\MerchantController;
 use App\Domains\Expenses\Http\Controllers\SharedExpenseController;
+use App\Domains\Expenses\Http\Controllers\SpendingLimitController;
 use App\Domains\Expenses\Http\Controllers\SubscriptionController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
@@ -300,6 +303,25 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/splits/{id}/forgive', [SharedExpenseController::class, 'forgive'])
                 ->whereNumber('id')
                 ->name('api.v1.shared-expenses.forgive');
+        });
+
+        Route::get('/expenses/analytics', [ExpenseAnalyticsController::class, 'analytics'])
+            ->name('api.v1.expenses.analytics');
+
+        Route::prefix('spending-limits')->group(function (): void {
+            Route::get('/', [SpendingLimitController::class, 'index'])->name('api.v1.spending-limits.index');
+            Route::post('/', [SpendingLimitController::class, 'store'])->name('api.v1.spending-limits.store');
+            Route::patch('/{id}', [SpendingLimitController::class, 'update'])->whereNumber('id')->name('api.v1.spending-limits.update');
+            Route::delete('/{id}', [SpendingLimitController::class, 'destroy'])->whereNumber('id')->name('api.v1.spending-limits.destroy');
+        });
+
+        Route::prefix('merchants')->group(function (): void {
+            Route::get('/', [MerchantController::class, 'index'])->name('api.v1.merchants.index');
+            Route::get('/top', [MerchantController::class, 'top'])->name('api.v1.merchants.top');
+            Route::post('/', [MerchantController::class, 'store'])->name('api.v1.merchants.store');
+            Route::patch('/{id}', [MerchantController::class, 'update'])->whereNumber('id')->name('api.v1.merchants.update');
+            Route::delete('/{id}', [MerchantController::class, 'destroy'])->whereNumber('id')->name('api.v1.merchants.destroy');
+            Route::post('/{id}/merge', [MerchantController::class, 'merge'])->whereNumber('id')->name('api.v1.merchants.merge');
         });
     });
 });
