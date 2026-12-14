@@ -76,20 +76,9 @@ describe('BudgetEnvelopesTab, ReallocateModal & PeriodRolloverWizardModal (FIN-P
     expect(wrapper.text()).toContain('Groceries Envelope');
     expect(wrapper.text()).toContain('Savings Reserve');
 
-    // Reallocate modal client-side insufficient balance guard
-    const modal = mount(EnvelopeReallocateModal, {
-      props: {
-        open: true,
-        envelopes: [envA, envB],
-        initialFromId: 11,
-        currencyCode: 'USD',
-      },
-    });
-    await flushPromises();
-
-    // Open prop watcher runs on change, set amount > 300
     const modalClosed = mount(EnvelopeReallocateModal, {
       props: { open: false, envelopes: [envA, envB], initialFromId: 11, currencyCode: 'USD' },
+      global: { stubs: { Teleport: true } },
     });
     await modalClosed.setProps({ open: true });
     await flushPromises();
@@ -102,7 +91,6 @@ describe('BudgetEnvelopesTab, ReallocateModal & PeriodRolloverWizardModal (FIN-P
 
     expect(modalClosed.text()).toContain('Insufficient balance');
     expect(modalClosed.emitted('submit')).toBeUndefined();
-    modal.unmount();
   });
 
   it('loads period close preview and executes close rollover on confirmation', async () => {
@@ -147,6 +135,7 @@ describe('BudgetEnvelopesTab, ReallocateModal & PeriodRolloverWizardModal (FIN-P
 
     const wrapper = mount(PeriodRolloverWizardModal, {
       props: { open: false, periodId: 10 },
+      global: { stubs: { Teleport: true } },
     });
     await wrapper.setProps({ open: true });
     await flushPromises();

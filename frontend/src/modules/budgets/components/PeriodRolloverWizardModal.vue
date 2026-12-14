@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { FinBadge, FinMoneyDisplay } from '@/components/ui';
+import {
+  FinBadge,
+  FinButton,
+  FinModal,
+  FinMoneyDisplay,
+  FinSelect,
+} from '@/components/ui';
 import { useBudgetsStore } from '@/stores/budgets';
 import { useToastStore } from '@/stores/toast';
 
@@ -19,11 +25,18 @@ const toastStore = useToastStore();
 
 const loadingPreview = ref(false);
 const closing = ref(false);
-const savingsEnvelopeId = ref<number | null>(null);
+const savingsEnvelopeId = ref('');
 
 const preview = computed(() => budgetsStore.closePreview);
 const activeEnvelopes = computed(() => budgetsStore.envelopes.filter((e) => !e.is_archived));
 const hasSweep = computed(() => Number(preview.value?.total_sweep_to_savings ?? '0') > 0);
+const envelopeOptions = computed(() => [
+  { value: '', label: 'Do not credit an envelope (keep unallocated)' },
+  ...activeEnvelopes.value.map((env) => ({
+    value: String(env.id),
+    label: `${env.name} (Current: ${env.current_balance})`,
+  })),
+]);
 
 watch(
   () => props.open,
@@ -32,7 +45,7 @@ watch(
       loadingPreview.value = true;
       try {
         await budgetsStore.fetchClosePreview(props.periodId);
-        savingsEnvelopeId.value = activeEnvelopes.value[0]?.id ?? null;
+        savingsEnvelopeId.value = activeEnvelopes.value[0] ? String(activeEnvelopes.value[0].id) : '';
       } catch (err: unknown) {
         toastStore.push({
           tone: 'error',
@@ -51,7 +64,7 @@ async function confirmClose(): Promise<void> {
   try {
     await budgetsStore.closePeriod(
       props.periodId,
-      hasSweep.value ? savingsEnvelopeId.value : null,
+      hasSweep.value && savingsEnvelopeId.value ? Number(savingsEnvelopeId.value) : null,
     );
     toastStore.push({ tone: 'success', message: 'Budget period closed and rolled over to the next period.' });
     emit('closed');
@@ -68,170 +81,127 @@ async function confirmClose(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="rollover-wizard-title"
+  <FinModal
+    :open="props.open"
+    title="Close Period & Rollover Wizard"
+    subtitle="Review closing variances, carryovers, and savings sweeps before locking this period permanently."
+    size="xl"
+    @close="emit('close')"
   >
-    <div class="fin-card max-h-[90vh] w-full max-w-3xl overflow-y-auto p-6">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div>
-          <h2
-            id="rollover-wizard-title"
-            class="text-lg font-semibold text-white"
-          >
-            Close Period &amp; Rollover Wizard
-          </h2>
-          <p class="text-xs text-white/60">
-            Review closing variances, carryovers, and savings sweeps before locking this period permanently.
-          </p>
-        </div>
-        <button
-          type="button"
-          class="rounded-md p-1.5 text-white/60 hover:bg-white/10 hover:text-white"
-          aria-label="Close modal"
-          @click="emit('close')"
-        >
-          <i class="zmdi zmdi-close text-lg" />
-        </button>
-      </div>
+    <div
+      v-if="loadingPreview"
+      class="py-8 text-center text-sm text-white/60"
+    >
+      Calculating period-end rollover preview...
+    </div>
 
-      <div
-        v-if="loadingPreview"
-        class="py-8 text-center text-sm text-white/60"
-      >
-        Calculating period-end rollover preview...
-      </div>
-
-      <div
-        v-else-if="preview"
-        class="mt-4 space-y-4"
-      >
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div class="rounded-lg border border-white/10 bg-white/5 p-3 text-xs">
-            <span class="block text-white/50">Next Period</span>
-            <span class="mt-1 block font-semibold text-white">
-              {{ preview.next_period_start }} &rarr; {{ preview.next_period_end }}
-            </span>
-          </div>
-          <div class="rounded-lg border border-white/10 bg-white/5 p-3 text-xs">
-            <span class="block text-white/50">Total Rollover In</span>
-            <FinMoneyDisplay
-              :amount="preview.total_next_rollover_in"
-              :currency-code="preview.currency_code"
-              color-mode="income"
-            />
-          </div>
-          <div class="rounded-lg border border-white/10 bg-white/5 p-3 text-xs">
-            <span class="block text-white/50">Total Sweep to Savings</span>
-            <FinMoneyDisplay
-              :amount="preview.total_sweep_to_savings"
-              :currency-code="preview.currency_code"
-              color-mode="income"
-            />
-          </div>
-        </div>
-
-        <div class="overflow-x-auto rounded-lg border border-white/10">
-          <table class="w-full text-left text-xs">
-            <thead class="border-b border-white/10 bg-white/5 text-white/60">
-              <tr>
-                <th class="px-3 py-2">Category</th>
-                <th class="px-3 py-2">Mode</th>
-                <th class="px-3 py-2 text-right">Closing Variance</th>
-                <th class="px-3 py-2 text-right">Next Rollover</th>
-                <th class="px-3 py-2 text-right">Savings Sweep</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-white/10 text-white/85">
-              <tr
-                v-for="row in preview.rows"
-                :key="row.allocation_id"
-              >
-                <td class="px-3 py-2 font-medium">{{ row.category_name }}</td>
-                <td class="px-3 py-2">
-                  <FinBadge
-                    :label="row.rollover_mode.replace('_', ' ')"
-                    tone="neutral"
-                  />
-                </td>
-                <td class="px-3 py-2 text-right">
-                  <FinMoneyDisplay
-                    :amount="row.closing_variance"
-                    :currency-code="preview.currency_code"
-                    :color-mode="Number(row.closing_variance) < 0 ? 'expense' : 'income'"
-                  />
-                </td>
-                <td class="px-3 py-2 text-right">
-                  <FinMoneyDisplay
-                    :amount="row.next_rollover_in"
-                    :currency-code="preview.currency_code"
-                    color-mode="neutral"
-                  />
-                </td>
-                <td class="px-3 py-2 text-right">
-                  <FinMoneyDisplay
-                    :amount="row.sweep_to_savings_amount"
-                    :currency-code="preview.currency_code"
-                    color-mode="income"
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div
-          v-if="hasSweep && activeEnvelopes.length > 0"
-          class="rounded-lg border border-emerald-400/30 bg-emerald-500/10 p-3"
-        >
-          <label
-            for="sweep-envelope"
-            class="mb-1 block text-xs font-medium text-emerald-200"
-          >
-            Target Savings Envelope for Surplus Sweep
-          </label>
-          <select
-            id="sweep-envelope"
-            v-model.number="savingsEnvelopeId"
-            class="fin-input w-full text-xs"
-          >
-            <option :value="null">Do not credit an envelope (keep unallocated)</option>
-            <option
-              v-for="env in activeEnvelopes"
-              :key="env.id"
-              :value="env.id"
-            >
-              {{ env.name }} (Current: {{ env.current_balance }})
-            </option>
-          </select>
-        </div>
-
-        <div class="flex items-center justify-between border-t border-white/10 pt-4">
-          <span class="text-xs text-amber-200">
-            <i class="zmdi zmdi-lock mr-1" /> Closing locks this period permanently.
+    <div
+      v-else-if="preview"
+      class="space-y-4"
+    >
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-lg border border-white/10 bg-white/5 p-3 text-xs">
+          <span class="block text-white/50">Next Period</span>
+          <span class="mt-1 block font-semibold text-white">
+            {{ preview.next_period_start }} &rarr; {{ preview.next_period_end }}
           </span>
-          <div class="flex gap-2">
-            <button
-              type="button"
-              class="fin-btn-secondary px-4 py-2 text-xs"
-              @click="emit('close')"
+        </div>
+        <div class="rounded-lg border border-white/10 bg-white/5 p-3 text-xs">
+          <span class="block text-white/50">Total Rollover In</span>
+          <FinMoneyDisplay
+            :amount="preview.total_next_rollover_in"
+            :currency-code="preview.currency_code"
+            color-mode="income"
+          />
+        </div>
+        <div class="rounded-lg border border-white/10 bg-white/5 p-3 text-xs">
+          <span class="block text-white/50">Total Sweep to Savings</span>
+          <FinMoneyDisplay
+            :amount="preview.total_sweep_to_savings"
+            :currency-code="preview.currency_code"
+            color-mode="income"
+          />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border border-white/10">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-white/10 bg-white/5 text-white/60">
+            <tr>
+              <th class="px-3 py-2">Category</th>
+              <th class="px-3 py-2">Mode</th>
+              <th class="px-3 py-2 text-right">Closing Variance</th>
+              <th class="px-3 py-2 text-right">Next Rollover</th>
+              <th class="px-3 py-2 text-right">Savings Sweep</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/10 text-white/85">
+            <tr
+              v-for="row in preview.rows"
+              :key="row.allocation_id"
             >
-              Cancel
-            </button>
-            <button
-              type="button"
-              class="fin-btn-primary px-4 py-2 text-xs disabled:opacity-50"
-              :disabled="closing"
-              @click="confirmClose"
-            >
-              {{ closing ? 'Closing...' : 'Confirm Close & Rollover' }}
-            </button>
-          </div>
+              <td class="px-3 py-2 font-medium">{{ row.category_name }}</td>
+              <td class="px-3 py-2">
+                <FinBadge
+                  :label="row.rollover_mode.replace('_', ' ')"
+                  tone="neutral"
+                />
+              </td>
+              <td class="px-3 py-2 text-right">
+                <FinMoneyDisplay
+                  :amount="row.closing_variance"
+                  :currency-code="preview.currency_code"
+                  :color-mode="Number(row.closing_variance) < 0 ? 'expense' : 'income'"
+                />
+              </td>
+              <td class="px-3 py-2 text-right">
+                <FinMoneyDisplay
+                  :amount="row.next_rollover_in"
+                  :currency-code="preview.currency_code"
+                  color-mode="neutral"
+                />
+              </td>
+              <td class="px-3 py-2 text-right">
+                <FinMoneyDisplay
+                  :amount="row.sweep_to_savings_amount"
+                  :currency-code="preview.currency_code"
+                  color-mode="income"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <FinSelect
+        v-if="hasSweep && activeEnvelopes.length > 0"
+        v-model="savingsEnvelopeId"
+        label="Target Savings Envelope for Surplus Sweep"
+        :options="envelopeOptions"
+      />
+
+      <div class="flex items-center justify-between pt-2">
+        <span class="text-xs text-amber-200">
+          <i class="zmdi zmdi-lock mr-1" /> Closing locks this period permanently.
+        </span>
+        <div class="flex gap-2">
+          <FinButton
+            variant="ghost"
+            type="button"
+            @click="emit('close')"
+          >
+            Cancel
+          </FinButton>
+          <FinButton
+            variant="primary"
+            type="button"
+            :loading="closing"
+            @click="confirmClose"
+          >
+            Confirm Close &amp; Rollover
+          </FinButton>
         </div>
       </div>
     </div>
-  </div>
+  </FinModal>
 </template>
