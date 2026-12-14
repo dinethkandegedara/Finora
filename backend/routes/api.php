@@ -6,6 +6,7 @@ use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
+use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
@@ -333,6 +334,16 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('/{id}', [BudgetController::class, 'destroy'])->whereNumber('id')->name('api.v1.budgets.destroy');
             Route::get('/{id}/periods', [BudgetPeriodController::class, 'index'])->whereNumber('id')->name('api.v1.budgets.periods.index');
             Route::post('/{id}/periods/generate', [BudgetPeriodController::class, 'generate'])->whereNumber('id')->name('api.v1.budgets.periods.generate');
+            Route::get('/{id}/envelopes', [BudgetEnvelopeController::class, 'index'])->whereNumber('id')->name('api.v1.budgets.envelopes.index');
+            Route::post('/{id}/envelopes', [BudgetEnvelopeController::class, 'store'])->whereNumber('id')->name('api.v1.budgets.envelopes.store');
+        });
+
+        Route::prefix('budget-envelopes')->group(function (): void {
+            Route::post('/reallocate', [BudgetEnvelopeController::class, 'reallocate'])->name('api.v1.budget-envelopes.reallocate');
+            Route::patch('/{id}', [BudgetEnvelopeController::class, 'update'])->whereNumber('id')->name('api.v1.budget-envelopes.update');
+            Route::delete('/{id}', [BudgetEnvelopeController::class, 'destroy'])->whereNumber('id')->name('api.v1.budget-envelopes.destroy');
+            Route::post('/{id}/fund', [BudgetEnvelopeController::class, 'fund'])->whereNumber('id')->name('api.v1.budget-envelopes.fund');
+            Route::post('/{id}/release', [BudgetEnvelopeController::class, 'release'])->whereNumber('id')->name('api.v1.budget-envelopes.release');
         });
 
         Route::prefix('budget-periods')->group(function (): void {
