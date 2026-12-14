@@ -18,6 +18,7 @@ use App\Domains\Identity\Http\Controllers\ProfileController;
 use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SettingsController;
 use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
+use App\Domains\Income\Http\Controllers\ExpectedIncomeController;
 use App\Domains\Income\Http\Controllers\IncomeRecordController;
 use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
@@ -251,6 +252,20 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.income-records.store');
             Route::get('/{id}', [IncomeRecordController::class, 'show'])->whereNumber('id')->name('api.v1.income-records.show');
             Route::post('/{id}/void', [IncomeRecordController::class, 'void'])->whereNumber('id')->name('api.v1.income-records.void');
+        });
+
+        Route::prefix('expected-incomes')->group(function (): void {
+            Route::get('/', [ExpectedIncomeController::class, 'index'])->name('api.v1.expected-incomes.index');
+            Route::post('/', [ExpectedIncomeController::class, 'store'])->name('api.v1.expected-incomes.store');
+            Route::patch('/{id}', [ExpectedIncomeController::class, 'update'])->whereNumber('id')->name('api.v1.expected-incomes.update');
+            Route::delete('/{id}', [ExpectedIncomeController::class, 'destroy'])->whereNumber('id')->name('api.v1.expected-incomes.destroy');
+            Route::post('/{id}/receive', [ExpectedIncomeController::class, 'receive'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.expected-incomes.receive');
+            Route::post('/{id}/match-record', [ExpectedIncomeController::class, 'matchRecord'])
+                ->whereNumber('id')
+                ->name('api.v1.expected-incomes.match-record');
         });
     });
 });
