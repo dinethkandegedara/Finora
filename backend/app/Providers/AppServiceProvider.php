@@ -23,7 +23,9 @@ use App\Domains\Ledger\Listeners\SyncLedgerSnapshotsOnJournalPosted;
 use App\Domains\Ledger\Models\JournalEntry;
 use App\Domains\Ledger\Policies\JournalEntryPolicy;
 use App\Domains\Transactions\Models\Transaction;
+use App\Domains\Transactions\Models\TransactionTemplate;
 use App\Domains\Transactions\Policies\TransactionPolicy;
+use App\Domains\Transactions\Policies\TransactionTemplatePolicy;
 use App\Shared\Money\MoneyMathService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
@@ -48,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Tag::class, TagPolicy::class);
         Gate::policy(CategorizationRule::class, CategorizationRulePolicy::class);
         Gate::policy(Transaction::class, TransactionPolicy::class);
+        Gate::policy(TransactionTemplate::class, TransactionTemplatePolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);

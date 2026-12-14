@@ -21,7 +21,9 @@ use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
+use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
+use App\Domains\Transactions\Http\Controllers\TransactionTemplateController;
 use App\Shared\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -188,6 +190,10 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/', [TransactionController::class, 'store'])
                 ->middleware('idempotent')
                 ->name('api.v1.transactions.store');
+            Route::post('/check-duplicates', [TransactionBulkController::class, 'checkDuplicates'])
+                ->name('api.v1.transactions.check-duplicates');
+            Route::post('/bulk', [TransactionBulkController::class, 'bulk'])
+                ->name('api.v1.transactions.bulk');
             Route::get('/{id}', [TransactionController::class, 'show'])
                 ->whereNumber('id')
                 ->name('api.v1.transactions.show');
@@ -200,6 +206,17 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{id}/revisions', [TransactionController::class, 'revisions'])
                 ->whereNumber('id')
                 ->name('api.v1.transactions.revisions');
+        });
+
+        Route::prefix('transaction-templates')->group(function (): void {
+            Route::get('/', [TransactionTemplateController::class, 'index'])->name('api.v1.transaction-templates.index');
+            Route::post('/', [TransactionTemplateController::class, 'store'])->name('api.v1.transaction-templates.store');
+            Route::patch('/{id}', [TransactionTemplateController::class, 'update'])->whereNumber('id')->name('api.v1.transaction-templates.update');
+            Route::delete('/{id}', [TransactionTemplateController::class, 'destroy'])->whereNumber('id')->name('api.v1.transaction-templates.destroy');
+            Route::post('/{id}/apply', [TransactionTemplateController::class, 'apply'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.transaction-templates.apply');
         });
     });
 });
