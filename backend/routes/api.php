@@ -187,6 +187,8 @@ Route::prefix('v1')->group(function (): void {
         });
 
         Route::prefix('transactions')->group(function (): void {
+            Route::get('/', [TransactionController::class, 'index'])
+                ->name('api.v1.transactions.index');
             Route::post('/', [TransactionController::class, 'store'])
                 ->middleware('idempotent')
                 ->name('api.v1.transactions.store');

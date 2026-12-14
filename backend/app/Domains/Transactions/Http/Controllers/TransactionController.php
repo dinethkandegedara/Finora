@@ -8,6 +8,7 @@ use App\Domains\Identity\Models\User;
 use App\Domains\Transactions\DTOs\CreateTransactionDto;
 use App\Domains\Transactions\DTOs\TransactionSplitDto;
 use App\Domains\Transactions\Enums\TransactionType;
+use App\Domains\Transactions\Http\Requests\ListTransactionsRequest;
 use App\Domains\Transactions\Http\Requests\StoreTransactionRequest;
 use App\Domains\Transactions\Http\Requests\UpdateTransactionRequest;
 use App\Domains\Transactions\Http\Requests\VoidTransactionRequest;
@@ -16,6 +17,7 @@ use App\Domains\Transactions\Models\Transaction;
 use App\Domains\Transactions\Models\TransactionRevision;
 use App\Domains\Transactions\Services\TransactionMutationService;
 use App\Domains\Transactions\Services\TransactionPostingService;
+use App\Domains\Transactions\Services\TransactionQueryService;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +29,31 @@ class TransactionController
     public function __construct(
         private readonly TransactionPostingService $postingService,
         private readonly TransactionMutationService $mutationService,
+        private readonly TransactionQueryService $queryService,
     ) {}
+
+    public function index(ListTransactionsRequest $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $result = $this->queryService->search($user, $request->validated());
+        $paginator = $result['paginator'];
+
+        return ApiResponder::ok(
+            TransactionResource::collection($paginator->items())->resolve($request),
+            [
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'last_page' => $paginator->lastPage(),
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                ],
+                'summary' => $result['summary'],
+            ],
+        );
+    }
 
     public function store(StoreTransactionRequest $request): JsonResponse
     {
