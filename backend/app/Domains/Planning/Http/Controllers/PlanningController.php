@@ -7,6 +7,7 @@ namespace App\Domains\Planning\Http\Controllers;
 use App\Domains\Identity\Models\User;
 use App\Domains\Planning\Services\CashFlowProjectionService;
 use App\Domains\Planning\Services\DebtPayoffPlannerService;
+use App\Domains\Planning\Services\PurchaseAffordabilityService;
 use App\Domains\Planning\Services\SafetyMarginService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ final class PlanningController extends Controller
         private readonly CashFlowProjectionService $cashFlowService,
         private readonly SafetyMarginService $safetyMarginService,
         private readonly DebtPayoffPlannerService $debtPayoffService,
+        private readonly PurchaseAffordabilityService $affordabilityService,
     ) {}
 
     public function cashFlow(Request $request): JsonResponse
@@ -36,6 +38,26 @@ final class PlanningController extends Controller
 
         return response()->json([
             'data' => $this->cashFlowService->project($user, $granularity, $horizonDays),
+        ]);
+    }
+
+    public function affordability(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'item_name' => ['required', 'string', 'max:140'],
+            'purchase_price' => ['required', 'numeric', 'min:0.01'],
+            'purchase_date' => ['sometimes', 'date_format:Y-m-d'],
+            'payment_mode' => ['sometimes', Rule::in(['cash', 'financed'])],
+            'down_payment' => ['nullable', 'numeric', 'min:0'],
+            'monthly_installment' => ['nullable', 'numeric', 'min:0'],
+            'term_months' => ['nullable', 'integer', 'min:1', 'max:360'],
+        ]);
+
+        return response()->json([
+            'data' => $this->affordabilityService->analyze($user, $validated),
         ]);
     }
 

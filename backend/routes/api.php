@@ -506,6 +506,7 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/safety-rules', [PlanningController::class, 'getSafetyRules'])->name('api.v1.planning.safety-rules.show');
             Route::put('/safety-rules', [PlanningController::class, 'updateSafetyRules'])->name('api.v1.planning.safety-rules.update');
             Route::post('/debt-payoff', [PlanningController::class, 'debtPayoff'])->name('api.v1.planning.debt-payoff');
+            Route::post('/affordability', [PlanningController::class, 'affordability'])->name('api.v1.planning.affordability');
         });
 
         Route::prefix('goals')->group(function (): void {
