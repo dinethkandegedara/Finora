@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import {
   FinBadge,
   FinButton,
-  FinCard,
   FinErrorBanner,
   FinMetricStrip,
   FinModal,
@@ -16,6 +15,7 @@ import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import FinFinancialCalendar from '@/modules/calendar/components/FinFinancialCalendar.vue';
 import RecurringSchedulesTab from '@/modules/calendar/components/RecurringSchedulesTab.vue';
+import UpcomingObligationsTab from '@/modules/calendar/components/UpcomingObligationsTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
 import { useCalendarStore } from '@/stores/calendar';
@@ -188,13 +188,11 @@ onMounted(async () => {
         />
       </div>
 
-      <!-- TAB 2 & TAB 3 wired in S08 & S09 -->
-      <FinCard
+      <!-- TAB 2: Upcoming & Overdue Action Queue -->
+      <UpcomingObligationsTab
         v-else-if="activeTab === 'upcoming'"
-        title="Upcoming & Overdue Action Queue"
-      >
-        <p class="text-sm text-white/65">Action Queue loading in FIN-P15-S09.</p>
-      </FinCard>
+        @refresh="loadRange(currentRange.dateFrom, currentRange.dateTo)"
+      />
 
       <!-- TAB 3: Recurring Schedules -->
       <RecurringSchedulesTab
