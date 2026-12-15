@@ -7,6 +7,7 @@ namespace App\Domains\Activities\Http\Controllers;
 use App\Domains\Activities\Models\FuelLog;
 use App\Domains\Activities\Models\OdometerLog;
 use App\Domains\Activities\Models\Vehicle;
+use App\Domains\Activities\Services\VehicleMaintenanceService;
 use App\Domains\Identity\Models\User;
 use App\Http\Controllers\Controller;
 use Brick\Math\BigDecimal;
@@ -19,6 +20,10 @@ use Illuminate\Validation\ValidationException;
 
 final class VehicleController extends Controller
 {
+    public function __construct(
+        private readonly VehicleMaintenanceService $maintenanceService,
+    ) {}
+
     public function index(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -26,7 +31,7 @@ final class VehicleController extends Controller
 
         $vehicles = Vehicle::query()
             ->where('user_id', $user->id)
-            ->with(['linkedAsset', 'odometerLogs', 'fuelLogs'])
+            ->with(['linkedAsset', 'odometerLogs', 'fuelLogs', 'serviceRecords', 'componentRules'])
             ->orderByDesc('created_at')
             ->get();
 
@@ -73,7 +78,7 @@ final class VehicleController extends Controller
     public function show(Vehicle $vehicle): JsonResponse
     {
         Gate::authorize('view', $vehicle);
-        $vehicle->load(['linkedAsset', 'odometerLogs', 'fuelLogs']);
+        $vehicle->load(['linkedAsset', 'odometerLogs', 'fuelLogs', 'serviceRecords', 'componentRules']);
 
         return response()->json(['data' => $vehicle]);
     }
@@ -150,5 +155,66 @@ final class VehicleController extends Controller
         }
 
         return response()->json(['data' => $log], 201);
+    }
+
+    public function upsertComponentRule(Request $request, Vehicle $vehicle): JsonResponse
+    {
+        Gate::authorize('update', $vehicle);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'component_type' => ['required', 'string', 'max:40'],
+            'interval_km' => ['nullable', 'numeric', 'min:1'],
+            'interval_months' => ['nullable', 'integer', 'min:1', 'max:120'],
+            'estimated_replacement_cost' => ['sometimes', 'numeric', 'min:0'],
+            'last_serviced_km' => ['sometimes', 'numeric', 'min:0'],
+            'last_serviced_date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        return response()->json([
+            'data' => $this->maintenanceService->upsertComponentRule($user, $vehicle, $validated),
+        ], 201);
+    }
+
+    public function recordService(Request $request, Vehicle $vehicle): JsonResponse
+    {
+        Gate::authorize('update', $vehicle);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'service_type' => ['required', 'string', 'max:40'],
+            'service_date' => ['required', 'date_format:Y-m-d'],
+            'odometer_km' => ['nullable', 'numeric', 'min:0'],
+            'cost_amount' => ['required', 'numeric', 'min:0'],
+            'service_provider' => ['nullable', 'string', 'max:140'],
+            'financial_account_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('financial_accounts', 'id')->where('user_id', $user->id),
+            ],
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->where('user_id', $user->id),
+            ],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        return response()->json([
+            'data' => $this->maintenanceService->recordService($user, $vehicle, $validated),
+        ], 201);
+    }
+
+    public function componentHealth(Vehicle $vehicle): JsonResponse
+    {
+        Gate::authorize('view', $vehicle);
+
+        return response()->json([
+            'data' => $this->maintenanceService->getComponentHealth($vehicle),
+        ]);
     }
 }

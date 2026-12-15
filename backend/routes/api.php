@@ -510,6 +510,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{vehicle}', [VehicleController::class, 'show'])->whereNumber('vehicle')->name('api.v1.vehicles.show');
             Route::post('/{vehicle}/odometer', [VehicleController::class, 'logOdometer'])->whereNumber('vehicle')->name('api.v1.vehicles.odometer.store');
             Route::post('/{vehicle}/fuel', [VehicleController::class, 'logFuel'])->whereNumber('vehicle')->name('api.v1.vehicles.fuel.store');
+            Route::post('/{vehicle}/component-rules', [VehicleController::class, 'upsertComponentRule'])->whereNumber('vehicle')->name('api.v1.vehicles.component-rules.store');
+            Route::post('/{vehicle}/services', [VehicleController::class, 'recordService'])
+                ->whereNumber('vehicle')
+                ->middleware('idempotent')
+                ->name('api.v1.vehicles.services.store');
+            Route::get('/{vehicle}/component-health', [VehicleController::class, 'componentHealth'])->whereNumber('vehicle')->name('api.v1.vehicles.component-health');
         });
 
         Route::prefix('activities')->group(function (): void {
