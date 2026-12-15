@@ -6,6 +6,7 @@ use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Assets\Http\Controllers\AssetController;
+use App\Domains\Assets\Http\Controllers\AssetValuationController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
@@ -447,6 +448,14 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.assets.store');
             Route::get('/{id}', [AssetController::class, 'show'])->whereNumber('id')->name('api.v1.assets.show');
             Route::patch('/{id}', [AssetController::class, 'update'])->whereNumber('id')->name('api.v1.assets.update');
+            Route::get('/{id}/valuations', [AssetValuationController::class, 'index'])->whereNumber('id')->name('api.v1.assets.valuations.index');
+            Route::post('/{id}/valuations', [AssetValuationController::class, 'store'])->whereNumber('id')->name('api.v1.assets.valuations.store');
+            Route::post('/{id}/valuations/apply-depreciation', [AssetValuationController::class, 'applyDepreciation'])
+                ->whereNumber('id')
+                ->name('api.v1.assets.valuations.apply-depreciation');
+            Route::get('/{id}/depreciation-schedule', [AssetValuationController::class, 'depreciationSchedule'])
+                ->whereNumber('id')
+                ->name('api.v1.assets.depreciation-schedule');
         });
     });
 });
