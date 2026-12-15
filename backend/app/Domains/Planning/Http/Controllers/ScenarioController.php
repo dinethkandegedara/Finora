@@ -7,6 +7,7 @@ namespace App\Domains\Planning\Http\Controllers;
 use App\Domains\Identity\Models\User;
 use App\Domains\Planning\Models\FinancialScenario;
 use App\Domains\Planning\Models\ScenarioAdjustment;
+use App\Domains\Planning\Services\ScenarioComparisonService;
 use App\Http\Controllers\Controller;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -18,6 +19,30 @@ use Illuminate\Validation\Rule;
 
 final class ScenarioController extends Controller
 {
+    public function __construct(
+        private readonly ScenarioComparisonService $comparisonService,
+    ) {}
+
+    public function compare(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'scenario_ids' => ['required', 'array', 'min:1', 'max:3'],
+            'scenario_ids.*' => ['integer'],
+            'horizon_days' => ['sometimes', 'integer', 'min:7', 'max:365'],
+        ]);
+
+        /** @var list<int> $ids */
+        $ids = array_values(array_map('intval', $validated['scenario_ids']));
+        $horizon = isset($validated['horizon_days']) ? (int) $validated['horizon_days'] : 90;
+
+        return response()->json([
+            'data' => $this->comparisonService->compare($user, $ids, $horizon),
+        ]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         /** @var User $user */

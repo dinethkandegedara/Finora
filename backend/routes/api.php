@@ -510,6 +510,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/affordability', [PlanningController::class, 'affordability'])->name('api.v1.planning.affordability');
             Route::get('/scenarios', [ScenarioController::class, 'index'])->name('api.v1.planning.scenarios.index');
             Route::post('/scenarios', [ScenarioController::class, 'store'])->name('api.v1.planning.scenarios.store');
+            Route::post('/scenarios/compare', [ScenarioController::class, 'compare'])->name('api.v1.planning.scenarios.compare');
             Route::get('/scenarios/{scenario}', [ScenarioController::class, 'show'])->whereNumber('scenario')->name('api.v1.planning.scenarios.show');
             Route::delete('/scenarios/{scenario}', [ScenarioController::class, 'destroy'])->whereNumber('scenario')->name('api.v1.planning.scenarios.destroy');
         });
