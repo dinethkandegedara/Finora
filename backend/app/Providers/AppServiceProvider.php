@@ -40,8 +40,10 @@ use App\Domains\Ledger\Models\JournalEntry;
 use App\Domains\Ledger\Policies\JournalEntryPolicy;
 use App\Domains\Liabilities\Models\DebtReceivable;
 use App\Domains\Liabilities\Models\Liability;
+use App\Domains\Liabilities\Models\PawnPledge;
 use App\Domains\Liabilities\Policies\DebtReceivablePolicy;
 use App\Domains\Liabilities\Policies\LiabilityPolicy;
+use App\Domains\Liabilities\Policies\PawnPledgePolicy;
 use App\Domains\Transactions\Models\ImportBatch;
 use App\Domains\Transactions\Models\Transaction;
 use App\Domains\Transactions\Models\TransactionTemplate;
@@ -84,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Budget::class, BudgetPolicy::class);
         Gate::policy(Liability::class, LiabilityPolicy::class);
         Gate::policy(DebtReceivable::class, DebtReceivablePolicy::class);
+        Gate::policy(PawnPledge::class, PawnPledgePolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);
