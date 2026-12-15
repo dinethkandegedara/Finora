@@ -133,6 +133,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/goals',
+      name: 'goals.index',
+      component: () => import('@/modules/goals/views/GoalsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/calendar',
       name: 'calendar.index',
       component: () => import('@/modules/calendar/views/CalendarView.vue'),
