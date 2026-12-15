@@ -32,6 +32,7 @@ use App\Domains\Income\Http\Controllers\IncomeRecordController;
 use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
+use App\Domains\Liabilities\Http\Controllers\DebtReceivableController;
 use App\Domains\Liabilities\Http\Controllers\GoldPawnController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityPaymentController;
@@ -422,6 +423,20 @@ Route::prefix('v1')->group(function (): void {
                 ->whereNumber('id')
                 ->middleware('idempotent')
                 ->name('api.v1.gold-pawns.redeem');
+        });
+
+        Route::prefix('debt-receivables')->group(function (): void {
+            Route::get('/', [DebtReceivableController::class, 'index'])->name('api.v1.debt-receivables.index');
+            Route::post('/', [DebtReceivableController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.debt-receivables.store');
+            Route::post('/{id}/repayments', [DebtReceivableController::class, 'recordRepayment'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.debt-receivables.repayments.store');
+            Route::post('/{id}/write-off', [DebtReceivableController::class, 'writeOff'])
+                ->whereNumber('id')
+                ->name('api.v1.debt-receivables.write-off');
         });
     });
 });
