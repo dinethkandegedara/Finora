@@ -33,6 +33,7 @@ use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityController;
+use App\Domains\Liabilities\Http\Controllers\LiabilityPaymentController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
@@ -376,8 +377,21 @@ Route::prefix('v1')->group(function (): void {
         });
 
         Route::prefix('liabilities')->group(function (): void {
+            Route::get('/', [LiabilityController::class, 'index'])->name('api.v1.liabilities.index');
             Route::post('/preview-schedule', [LiabilityController::class, 'previewSchedule'])
                 ->name('api.v1.liabilities.preview-schedule');
+            Route::post('/', [LiabilityController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.liabilities.store');
+            Route::get('/{id}', [LiabilityController::class, 'show'])->whereNumber('id')->name('api.v1.liabilities.show');
+            Route::patch('/{id}', [LiabilityController::class, 'update'])->whereNumber('id')->name('api.v1.liabilities.update');
+            Route::post('/{id}/repayments', [LiabilityPaymentController::class, 'store'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.liabilities.repayments.store');
+            Route::post('/{id}/payments/{paymentId}/void', [LiabilityPaymentController::class, 'void'])
+                ->whereNumber(['id', 'paymentId'])
+                ->name('api.v1.liabilities.payments.void');
         });
     });
 });
