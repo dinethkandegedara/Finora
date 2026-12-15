@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
+use App\Domains\Activities\Http\Controllers\ActivityController;
 use App\Domains\Assets\Http\Controllers\AssetController;
 use App\Domains\Assets\Http\Controllers\AssetValuationController;
 use App\Domains\Assets\Http\Controllers\InvestmentController;
@@ -500,6 +501,17 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/current', [NetWorthController::class, 'current'])->name('api.v1.net-worth.current');
             Route::get('/history', [NetWorthController::class, 'history'])->name('api.v1.net-worth.history');
             Route::post('/snapshots', [NetWorthController::class, 'captureSnapshot'])->name('api.v1.net-worth.snapshots.store');
+        });
+
+        Route::prefix('activities')->group(function (): void {
+            Route::get('/', [ActivityController::class, 'index'])->name('api.v1.activities.index');
+            Route::post('/', [ActivityController::class, 'store'])->name('api.v1.activities.store');
+            Route::get('/{activity}', [ActivityController::class, 'show'])->whereNumber('activity')->name('api.v1.activities.show');
+            Route::patch('/{activity}', [ActivityController::class, 'update'])->whereNumber('activity')->name('api.v1.activities.update');
+            Route::post('/{activity}/summaries', [ActivityController::class, 'logSummary'])
+                ->whereNumber('activity')
+                ->middleware('idempotent')
+                ->name('api.v1.activities.summaries.store');
         });
 
         Route::prefix('planning')->group(function (): void {
