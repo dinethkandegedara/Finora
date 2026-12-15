@@ -16,6 +16,7 @@ import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import CreateAssetModal from '@/modules/assets/components/CreateAssetModal.vue';
 import InvestmentsTab from '@/modules/assets/components/InvestmentsTab.vue';
+import NetWorthStatementTab from '@/modules/assets/components/NetWorthStatementTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAssetsStore } from '@/stores/assets';
 import { useAuthStore } from '@/stores/auth';
@@ -204,12 +205,11 @@ onMounted(async () => {
         :default-currency="baseCurrency"
       />
 
-      <FinCard
+      <!-- TAB 3: Executive Net Worth Statement -->
+      <NetWorthStatementTab
         v-else-if="activeTab === 'net_worth'"
-        title="Executive Net Worth Statement"
-      >
-        <p class="text-sm text-white/65">Net Worth statement loading in FIN-P14-S11.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
     </div>
 
     <CreateAssetModal
