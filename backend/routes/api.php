@@ -501,6 +501,7 @@ Route::prefix('v1')->group(function (): void {
         });
 
         Route::prefix('goals')->group(function (): void {
+            Route::get('/emergency-fund/readiness', [GoalController::class, 'emergencyReadiness'])->name('api.v1.goals.emergency-readiness');
             Route::get('/', [GoalController::class, 'index'])->name('api.v1.goals.index');
             Route::post('/', [GoalController::class, 'store'])->name('api.v1.goals.store');
             Route::get('/{goal}', [GoalController::class, 'show'])->whereNumber('goal')->name('api.v1.goals.show');

@@ -8,6 +8,8 @@ use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Goals\Enums\GoalStatus;
 use App\Domains\Goals\Enums\GoalType;
 use App\Domains\Goals\Models\FinancialGoal;
+use App\Domains\Goals\Services\DebtFreeGoalSyncService;
+use App\Domains\Goals\Services\EmergencyFundCalculatorService;
 use App\Domains\Goals\Services\GoalEarmarkService;
 use App\Domains\Goals\Services\GoalManagementService;
 use App\Domains\Identity\Models\User;
@@ -22,6 +24,8 @@ final class GoalController extends Controller
     public function __construct(
         private readonly GoalManagementService $managementService,
         private readonly GoalEarmarkService $earmarkService,
+        private readonly EmergencyFundCalculatorService $emergencyCalculator,
+        private readonly DebtFreeGoalSyncService $debtFreeSync,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -35,6 +39,10 @@ final class GoalController extends Controller
             ->orderBy('priority')
             ->orderBy('target_date')
             ->get();
+
+        foreach ($goals as $g) {
+            $this->debtFreeSync->syncGoal($g);
+        }
 
         return response()->json(['data' => $goals]);
     }
@@ -77,6 +85,7 @@ final class GoalController extends Controller
     {
         Gate::authorize('view', $goal);
         $goal->load(['fundingAccounts.financialAccount', 'milestones', 'contributions', 'linkedLiability']);
+        $this->debtFreeSync->syncGoal($goal);
 
         return response()->json(['data' => $goal]);
     }
@@ -116,6 +125,20 @@ final class GoalController extends Controller
         $cancelled = $this->managementService->cancelGoal($goal);
 
         return response()->json(['data' => $cancelled]);
+    }
+
+    public function emergencyReadiness(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'lookback_months' => ['sometimes', 'integer', 'min:1', 'max:24'],
+        ]);
+
+        $months = isset($validated['lookback_months']) ? (int) $validated['lookback_months'] : 6;
+
+        return response()->json(['data' => $this->emergencyCalculator->calculateReadiness($user, $months)]);
     }
 
     public function earmarkAvailability(Request $request, FinancialAccount $account): JsonResponse
