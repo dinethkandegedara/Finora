@@ -12,6 +12,7 @@ use App\Domains\Assets\Http\Controllers\NetWorthController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
+use App\Domains\Calendar\Http\Controllers\RecurringScheduleController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
@@ -493,6 +494,22 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/current', [NetWorthController::class, 'current'])->name('api.v1.net-worth.current');
             Route::get('/history', [NetWorthController::class, 'history'])->name('api.v1.net-worth.history');
             Route::post('/snapshots', [NetWorthController::class, 'captureSnapshot'])->name('api.v1.net-worth.snapshots.store');
+        });
+
+        Route::prefix('recurring-schedules')->group(function (): void {
+            Route::get('/', [RecurringScheduleController::class, 'index'])->name('api.v1.recurring-schedules.index');
+            Route::post('/', [RecurringScheduleController::class, 'store'])->name('api.v1.recurring-schedules.store');
+            Route::get('/{schedule}', [RecurringScheduleController::class, 'show'])->whereNumber('schedule')->name('api.v1.recurring-schedules.show');
+            Route::patch('/{schedule}', [RecurringScheduleController::class, 'update'])->whereNumber('schedule')->name('api.v1.recurring-schedules.update');
+            Route::post('/{schedule}/pause', [RecurringScheduleController::class, 'pause'])->whereNumber('schedule')->name('api.v1.recurring-schedules.pause');
+            Route::post('/{schedule}/resume', [RecurringScheduleController::class, 'resume'])->whereNumber('schedule')->name('api.v1.recurring-schedules.resume');
+            Route::post('/{schedule}/cancel', [RecurringScheduleController::class, 'cancel'])->whereNumber('schedule')->name('api.v1.recurring-schedules.cancel');
+        });
+
+        Route::prefix('schedule-occurrences')->group(function (): void {
+            Route::patch('/{occurrence}', [RecurringScheduleController::class, 'overrideOccurrence'])
+                ->whereNumber('occurrence')
+                ->name('api.v1.schedule-occurrences.override');
         });
     });
 });
