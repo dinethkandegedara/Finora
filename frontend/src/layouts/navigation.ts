@@ -42,7 +42,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     items: [
       { key: 'liabilities', label: 'Liabilities & Gold Pawn', icon: 'zmdi zmdi-balance', to: '/liabilities', minTier: 'balanced', implemented: true },
       { key: 'assets', label: 'Assets & Net Worth', icon: 'zmdi zmdi-layers', to: '/assets', minTier: 'balanced', implemented: true },
-      { key: 'planning', label: 'Cash-Flow & What-If', icon: 'zmdi zmdi-compass', minTier: 'balanced' },
+      { key: 'planning', label: 'Cash-Flow & What-If', icon: 'zmdi zmdi-compass', to: '/planning', minTier: 'balanced', implemented: true },
     ],
   },
   {
