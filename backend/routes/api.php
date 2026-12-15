@@ -13,6 +13,7 @@ use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
 use App\Domains\Calendar\Http\Controllers\RecurringScheduleController;
+use App\Domains\Calendar\Http\Controllers\ScheduleOccurrenceController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
@@ -510,6 +511,19 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/{occurrence}', [RecurringScheduleController::class, 'overrideOccurrence'])
                 ->whereNumber('occurrence')
                 ->name('api.v1.schedule-occurrences.override');
+            Route::post('/{occurrence}/pay', [ScheduleOccurrenceController::class, 'pay'])
+                ->whereNumber('occurrence')
+                ->middleware('idempotent')
+                ->name('api.v1.schedule-occurrences.pay');
+            Route::post('/{occurrence}/match', [ScheduleOccurrenceController::class, 'match'])
+                ->whereNumber('occurrence')
+                ->name('api.v1.schedule-occurrences.match');
+            Route::post('/{occurrence}/skip', [ScheduleOccurrenceController::class, 'skip'])
+                ->whereNumber('occurrence')
+                ->name('api.v1.schedule-occurrences.skip');
+            Route::post('/{occurrence}/snooze', [ScheduleOccurrenceController::class, 'snooze'])
+                ->whereNumber('occurrence')
+                ->name('api.v1.schedule-occurrences.snooze');
         });
     });
 });
