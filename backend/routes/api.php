@@ -523,6 +523,7 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [ActivityController::class, 'index'])->name('api.v1.activities.index');
             Route::post('/', [ActivityController::class, 'store'])->name('api.v1.activities.store');
             Route::get('/{activity}', [ActivityController::class, 'show'])->whereNumber('activity')->name('api.v1.activities.show');
+            Route::get('/{activity}/unit-economics', [ActivityController::class, 'unitEconomics'])->whereNumber('activity')->name('api.v1.activities.unit-economics');
             Route::patch('/{activity}', [ActivityController::class, 'update'])->whereNumber('activity')->name('api.v1.activities.update');
             Route::post('/{activity}/summaries', [ActivityController::class, 'logSummary'])
                 ->whereNumber('activity')

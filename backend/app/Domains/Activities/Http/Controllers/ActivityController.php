@@ -8,6 +8,7 @@ use App\Domains\Activities\Enums\ActivityStatus;
 use App\Domains\Activities\Enums\ActivityType;
 use App\Domains\Activities\Models\IncomeActivity;
 use App\Domains\Activities\Services\ActivitySummaryService;
+use App\Domains\Activities\Services\ActivityUnitEconomicsService;
 use App\Domains\Identity\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ final class ActivityController extends Controller
 {
     public function __construct(
         private readonly ActivitySummaryService $summaryService,
+        private readonly ActivityUnitEconomicsService $unitEconomicsService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -87,6 +89,15 @@ final class ActivityController extends Controller
         $activity->save();
 
         return response()->json(['data' => $activity]);
+    }
+
+    public function unitEconomics(IncomeActivity $activity): JsonResponse
+    {
+        Gate::authorize('view', $activity);
+
+        return response()->json([
+            'data' => $this->unitEconomicsService->analyze($activity),
+        ]);
     }
 
     public function logSummary(Request $request, IncomeActivity $activity): JsonResponse
