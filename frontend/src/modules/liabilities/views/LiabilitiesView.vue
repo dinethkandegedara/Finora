@@ -16,6 +16,7 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import CreateLiabilityModal from '@/modules/liabilities/components/CreateLiabilityModal.vue';
+import GoldPawnVaultTab from '@/modules/liabilities/components/GoldPawnVaultTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
 import { useLiabilitiesStore } from '@/stores/liabilities';
@@ -233,13 +234,11 @@ onMounted(async () => {
         />
       </div>
 
-      <!-- TAB 2 & TAB 3 wired in S11 & S12 -->
-      <FinCard
+      <!-- TAB 2: Gold Pawn Vault -->
+      <GoldPawnVaultTab
         v-else-if="activeTab === 'gold_pawn'"
-        title="Gold Pawn Vault"
-      >
-        <p class="text-sm text-white/65">Gold Pawn Vault loading in FIN-P13-S11.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
 
       <FinCard
         v-else-if="activeTab === 'money_lent'"
