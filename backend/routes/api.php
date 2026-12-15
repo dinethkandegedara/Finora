@@ -45,6 +45,7 @@ use App\Domains\Liabilities\Http\Controllers\DebtReceivableController;
 use App\Domains\Liabilities\Http\Controllers\GoldPawnController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityPaymentController;
+use App\Domains\Planning\Http\Controllers\PlanningController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
@@ -498,6 +499,10 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/current', [NetWorthController::class, 'current'])->name('api.v1.net-worth.current');
             Route::get('/history', [NetWorthController::class, 'history'])->name('api.v1.net-worth.history');
             Route::post('/snapshots', [NetWorthController::class, 'captureSnapshot'])->name('api.v1.net-worth.snapshots.store');
+        });
+
+        Route::prefix('planning')->group(function (): void {
+            Route::get('/cash-flow', [PlanningController::class, 'cashFlow'])->name('api.v1.planning.cash-flow');
         });
 
         Route::prefix('goals')->group(function (): void {
