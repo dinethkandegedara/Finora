@@ -6,6 +6,7 @@ namespace App\Domains\Planning\Http\Controllers;
 
 use App\Domains\Identity\Models\User;
 use App\Domains\Planning\Services\CashFlowProjectionService;
+use App\Domains\Planning\Services\DebtPayoffPlannerService;
 use App\Domains\Planning\Services\SafetyMarginService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,7 @@ final class PlanningController extends Controller
     public function __construct(
         private readonly CashFlowProjectionService $cashFlowService,
         private readonly SafetyMarginService $safetyMarginService,
+        private readonly DebtPayoffPlannerService $debtPayoffService,
     ) {}
 
     public function cashFlow(Request $request): JsonResponse
@@ -34,6 +36,24 @@ final class PlanningController extends Controller
 
         return response()->json([
             'data' => $this->cashFlowService->project($user, $granularity, $horizonDays),
+        ]);
+    }
+
+    public function debtPayoff(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'extra_monthly_payment' => ['sometimes', 'numeric', 'min:0'],
+        ]);
+
+        $extra = isset($validated['extra_monthly_payment'])
+            ? (string) $validated['extra_monthly_payment']
+            : '0.0000';
+
+        return response()->json([
+            'data' => $this->debtPayoffService->compareStrategies($user, $extra),
         ]);
     }
 
