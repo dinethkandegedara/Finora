@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
+use App\Domains\Assets\Http\Controllers\AssetController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
@@ -437,6 +438,15 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/write-off', [DebtReceivableController::class, 'writeOff'])
                 ->whereNumber('id')
                 ->name('api.v1.debt-receivables.write-off');
+        });
+
+        Route::prefix('assets')->group(function (): void {
+            Route::get('/', [AssetController::class, 'index'])->name('api.v1.assets.index');
+            Route::post('/', [AssetController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.assets.store');
+            Route::get('/{id}', [AssetController::class, 'show'])->whereNumber('id')->name('api.v1.assets.show');
+            Route::patch('/{id}', [AssetController::class, 'update'])->whereNumber('id')->name('api.v1.assets.update');
         });
     });
 });
