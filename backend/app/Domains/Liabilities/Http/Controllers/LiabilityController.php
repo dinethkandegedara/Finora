@@ -18,6 +18,7 @@ use App\Domains\Liabilities\Models\LiabilityPayment;
 use App\Domains\Liabilities\Models\LiabilitySchedule;
 use App\Domains\Liabilities\Services\AmortizationScheduleService;
 use App\Domains\Liabilities\Services\LiabilityManagementService;
+use App\Domains\Liabilities\Services\LiabilitySettlementService;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,7 @@ class LiabilityController
     public function __construct(
         private readonly AmortizationScheduleService $scheduleService,
         private readonly LiabilityManagementService $managementService,
+        private readonly LiabilitySettlementService $settlementService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -149,6 +151,91 @@ class LiabilityController
         $schedule = $this->scheduleService->buildSchedule($terms, $startDate, $firstPaymentDate);
 
         return ApiResponder::ok($schedule->toArray());
+    }
+
+    public function recordLateFee(Request $request, int $id): JsonResponse
+    {
+        /** @var Liability|null $liability */
+        $liability = Liability::query()->withoutTenantScope()->find($id);
+        if ($liability === null || Gate::denies('update', $liability)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Liability not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        /** @var array<string, mixed> $v */
+        $v = $request->validate([
+            'fee_amount' => ['required', 'numeric', 'gt:0'],
+            'liability_schedule_id' => ['nullable', 'integer', Rule::exists('liability_schedules', 'id')->where('user_id', $user->id)],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $updated = $this->settlementService->recordLateFee(
+            $user,
+            $liability,
+            (string) $v['fee_amount'],
+            isset($v['liability_schedule_id']) ? (int) $v['liability_schedule_id'] : null,
+            isset($v['notes']) ? (string) $v['notes'] : null,
+        );
+
+        return ApiResponder::ok($this->serializeLiability($updated, true));
+    }
+
+    public function settlementQuote(Request $request, int $id): JsonResponse
+    {
+        /** @var Liability|null $liability */
+        $liability = Liability::query()->withoutTenantScope()->find($id);
+        if ($liability === null || Gate::denies('view', $liability)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Liability not found.', 404);
+        }
+
+        /** @var array<string, mixed> $v */
+        $v = $request->validate([
+            'settlement_date' => ['sometimes', 'date_format:Y-m-d'],
+            'early_termination_fee' => ['sometimes', 'numeric', 'min:0'],
+            'interest_rebate' => ['sometimes', 'numeric', 'min:0'],
+        ]);
+
+        $quote = $this->settlementService->quoteEarlySettlement(
+            $liability,
+            isset($v['settlement_date']) ? (string) $v['settlement_date'] : Carbon::today()->toDateString(),
+            isset($v['early_termination_fee']) ? (string) $v['early_termination_fee'] : '0.0000',
+            isset($v['interest_rebate']) ? (string) $v['interest_rebate'] : '0.0000',
+        );
+
+        return ApiResponder::ok($quote);
+    }
+
+    public function settle(Request $request, int $id): JsonResponse
+    {
+        /** @var Liability|null $liability */
+        $liability = Liability::query()->withoutTenantScope()->find($id);
+        if ($liability === null || Gate::denies('update', $liability)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Liability not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        /** @var array<string, mixed> $v */
+        $v = $request->validate([
+            'financial_account_id' => ['required', 'integer', Rule::exists('financial_accounts', 'id')->where('user_id', $user->id)],
+            'settlement_date' => ['required', 'date_format:Y-m-d'],
+            'early_termination_fee' => ['sometimes', 'numeric', 'min:0'],
+            'interest_rebate' => ['sometimes', 'numeric', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $result = $this->settlementService->settleEarly(
+            $user,
+            $liability,
+            (int) $v['financial_account_id'],
+            (string) $v['settlement_date'],
+            isset($v['early_termination_fee']) ? (string) $v['early_termination_fee'] : '0.0000',
+            isset($v['interest_rebate']) ? (string) $v['interest_rebate'] : '0.0000',
+            isset($v['notes']) ? (string) $v['notes'] : null,
+        );
+
+        return ApiResponder::ok($result);
     }
 
     /** @return array<string, mixed> */

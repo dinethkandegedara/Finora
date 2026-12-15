@@ -392,6 +392,16 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{id}/payments/{paymentId}/void', [LiabilityPaymentController::class, 'void'])
                 ->whereNumber(['id', 'paymentId'])
                 ->name('api.v1.liabilities.payments.void');
+            Route::post('/{id}/late-fees', [LiabilityController::class, 'recordLateFee'])
+                ->whereNumber('id')
+                ->name('api.v1.liabilities.late-fees.store');
+            Route::get('/{id}/settlement-quote', [LiabilityController::class, 'settlementQuote'])
+                ->whereNumber('id')
+                ->name('api.v1.liabilities.settlement-quote');
+            Route::post('/{id}/settle', [LiabilityController::class, 'settle'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.liabilities.settle');
         });
     });
 });
