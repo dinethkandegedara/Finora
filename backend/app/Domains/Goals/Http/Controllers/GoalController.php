@@ -8,10 +8,12 @@ use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Goals\Enums\GoalStatus;
 use App\Domains\Goals\Enums\GoalType;
 use App\Domains\Goals\Models\FinancialGoal;
+use App\Domains\Goals\Models\GoalMilestone;
 use App\Domains\Goals\Services\DebtFreeGoalSyncService;
 use App\Domains\Goals\Services\EmergencyFundCalculatorService;
 use App\Domains\Goals\Services\GoalEarmarkService;
 use App\Domains\Goals\Services\GoalManagementService;
+use App\Domains\Goals\Services\GoalMilestoneService;
 use App\Domains\Goals\Services\GoalProjectionService;
 use App\Domains\Identity\Models\User;
 use App\Http\Controllers\Controller;
@@ -28,6 +30,7 @@ final class GoalController extends Controller
         private readonly EmergencyFundCalculatorService $emergencyCalculator,
         private readonly DebtFreeGoalSyncService $debtFreeSync,
         private readonly GoalProjectionService $projectionService,
+        private readonly GoalMilestoneService $milestoneService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -127,6 +130,50 @@ final class GoalController extends Controller
         $cancelled = $this->managementService->cancelGoal($goal);
 
         return response()->json(['data' => $cancelled]);
+    }
+
+    public function storeMilestone(Request $request, FinancialGoal $goal): JsonResponse
+    {
+        Gate::authorize('update', $goal);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'target_amount' => ['required', 'numeric', 'min:0.01'],
+        ]);
+
+        $milestone = $this->milestoneService->createCustomMilestone($user, $goal, $validated);
+
+        return response()->json(['data' => $milestone], 201);
+    }
+
+    public function destroyMilestone(FinancialGoal $goal, GoalMilestone $milestone): JsonResponse
+    {
+        Gate::authorize('update', $goal);
+        if ($milestone->financial_goal_id !== $goal->id) {
+            abort(404);
+        }
+        $milestone->delete();
+
+        return response()->json(['data' => ['deleted' => true]]);
+    }
+
+    public function adjust(Request $request, FinancialGoal $goal): JsonResponse
+    {
+        Gate::authorize('update', $goal);
+
+        $validated = $request->validate([
+            'target_amount' => ['sometimes', 'numeric', 'min:0.01'],
+            'target_date' => ['nullable', 'date_format:Y-m-d'],
+            'priority' => ['sometimes', 'integer', 'min:1', 'max:5'],
+            'planned_monthly_contribution' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $adjusted = $this->milestoneService->adjustGoal($goal, $validated);
+
+        return response()->json(['data' => $adjusted]);
     }
 
     public function projection(Request $request, FinancialGoal $goal): JsonResponse
