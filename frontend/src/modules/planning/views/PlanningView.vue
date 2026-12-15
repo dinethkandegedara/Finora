@@ -13,6 +13,7 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import AffordabilityTab from '@/modules/planning/components/AffordabilityTab.vue';
 import DebtPayoffPlannerTab from '@/modules/planning/components/DebtPayoffPlannerTab.vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePlanningStore } from '@/stores/planning';
@@ -256,12 +257,11 @@ onMounted(async () => {
         :default-currency="baseCurrency"
       />
 
-      <FinCard
+      <!-- TAB 3: Purchase Affordability -->
+      <AffordabilityTab
         v-else-if="activeTab === 'affordability'"
-        title="Purchase Affordability"
-      >
-        <p class="text-sm text-white/65">Loading in FIN-P17-S09.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
 
       <FinCard
         v-else-if="activeTab === 'scenarios'"
