@@ -46,6 +46,7 @@ use App\Domains\Liabilities\Http\Controllers\GoldPawnController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityPaymentController;
 use App\Domains\Planning\Http\Controllers\PlanningController;
+use App\Domains\Planning\Http\Controllers\ScenarioController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
@@ -507,6 +508,10 @@ Route::prefix('v1')->group(function (): void {
             Route::put('/safety-rules', [PlanningController::class, 'updateSafetyRules'])->name('api.v1.planning.safety-rules.update');
             Route::post('/debt-payoff', [PlanningController::class, 'debtPayoff'])->name('api.v1.planning.debt-payoff');
             Route::post('/affordability', [PlanningController::class, 'affordability'])->name('api.v1.planning.affordability');
+            Route::get('/scenarios', [ScenarioController::class, 'index'])->name('api.v1.planning.scenarios.index');
+            Route::post('/scenarios', [ScenarioController::class, 'store'])->name('api.v1.planning.scenarios.store');
+            Route::get('/scenarios/{scenario}', [ScenarioController::class, 'show'])->whereNumber('scenario')->name('api.v1.planning.scenarios.show');
+            Route::delete('/scenarios/{scenario}', [ScenarioController::class, 'destroy'])->whereNumber('scenario')->name('api.v1.planning.scenarios.destroy');
         });
 
         Route::prefix('goals')->group(function (): void {

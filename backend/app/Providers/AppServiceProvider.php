@@ -54,6 +54,8 @@ use App\Domains\Liabilities\Models\PawnPledge;
 use App\Domains\Liabilities\Policies\DebtReceivablePolicy;
 use App\Domains\Liabilities\Policies\LiabilityPolicy;
 use App\Domains\Liabilities\Policies\PawnPledgePolicy;
+use App\Domains\Planning\Models\FinancialScenario;
+use App\Domains\Planning\Policies\FinancialScenarioPolicy;
 use App\Domains\Transactions\Models\ImportBatch;
 use App\Domains\Transactions\Models\Transaction;
 use App\Domains\Transactions\Models\TransactionTemplate;
@@ -96,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(RecurringSchedule::class, RecurringSchedulePolicy::class);
         Gate::policy(ScheduleOccurrence::class, RecurringSchedulePolicy::class);
         Gate::policy(FinancialGoal::class, FinancialGoalPolicy::class);
+        Gate::policy(FinancialScenario::class, FinancialScenarioPolicy::class);
         Gate::policy(Budget::class, BudgetPolicy::class);
         Gate::policy(Liability::class, LiabilityPolicy::class);
         Gate::policy(DebtReceivable::class, DebtReceivablePolicy::class);
