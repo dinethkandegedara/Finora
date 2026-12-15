@@ -13,7 +13,9 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import CalendarBalanceStrip from '@/modules/calendar/components/CalendarBalanceStrip.vue';
 import FinFinancialCalendar from '@/modules/calendar/components/FinFinancialCalendar.vue';
+import ObligationVarianceCard from '@/modules/calendar/components/ObligationVarianceCard.vue';
 import RecurringSchedulesTab from '@/modules/calendar/components/RecurringSchedulesTab.vue';
 import UpcomingObligationsTab from '@/modules/calendar/components/UpcomingObligationsTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
@@ -186,6 +188,11 @@ onMounted(async () => {
           @range-change="({ dateFrom, dateTo }) => loadRange(dateFrom, dateTo)"
           @select-event="(ev) => (selectedEvent = ev)"
         />
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <CalendarBalanceStrip />
+          <ObligationVarianceCard />
+        </div>
       </div>
 
       <!-- TAB 2: Upcoming & Overdue Action Queue -->
