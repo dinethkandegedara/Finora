@@ -11,7 +11,6 @@ use App\Domains\Assets\Listeners\SyncGoldAssetPledgeStatus;
 use App\Domains\Assets\Models\Asset;
 use App\Domains\Assets\Policies\AssetPolicy;
 use App\Domains\Budgets\Contracts\EarmarkedGoalsTotalContract;
-use App\Domains\Budgets\Contracts\NullEarmarkedGoalsTotal;
 use App\Domains\Budgets\Models\Budget;
 use App\Domains\Budgets\Policies\BudgetPolicy;
 use App\Domains\Calendar\Models\RecurringSchedule;
@@ -25,8 +24,6 @@ use App\Domains\Categories\Policies\CategorizationRulePolicy;
 use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Categories\Policies\TagPolicy;
 use App\Domains\Expenses\Models\Merchant;
-use App\Domains\Goals\Models\FinancialGoal;
-use App\Domains\Goals\Policies\FinancialGoalPolicy;
 use App\Domains\Expenses\Models\SpendingLimit;
 use App\Domains\Expenses\Models\Subscription;
 use App\Domains\Expenses\Policies\MerchantPolicy;
@@ -34,6 +31,7 @@ use App\Domains\Expenses\Policies\SpendingLimitPolicy;
 use App\Domains\Expenses\Policies\SubscriptionPolicy;
 use App\Domains\Goals\Models\FinancialGoal;
 use App\Domains\Goals\Policies\FinancialGoalPolicy;
+use App\Domains\Goals\Services\GoalEarmarkService;
 use App\Domains\Identity\Events\UserRegistered;
 use App\Domains\Identity\Models\UserSession;
 use App\Domains\Identity\Policies\UserSessionPolicy;
@@ -73,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(MoneyMathService::class);
-        $this->app->bind(EarmarkedGoalsTotalContract::class, NullEarmarkedGoalsTotal::class);
+        $this->app->bind(EarmarkedGoalsTotalContract::class, GoalEarmarkService::class);
     }
 
     public function boot(): void

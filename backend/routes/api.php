@@ -23,6 +23,7 @@ use App\Domains\Expenses\Http\Controllers\MerchantController;
 use App\Domains\Expenses\Http\Controllers\SharedExpenseController;
 use App\Domains\Expenses\Http\Controllers\SpendingLimitController;
 use App\Domains\Expenses\Http\Controllers\SubscriptionController;
+use App\Domains\Goals\Http\Controllers\GoalController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
 use App\Domains\Identity\Http\Controllers\EmailVerificationController;
@@ -497,6 +498,18 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/history', [NetWorthController::class, 'history'])->name('api.v1.net-worth.history');
             Route::post('/snapshots', [NetWorthController::class, 'captureSnapshot'])->name('api.v1.net-worth.snapshots.store');
         });
+
+        Route::prefix('goals')->group(function (): void {
+            Route::get('/', [GoalController::class, 'index'])->name('api.v1.goals.index');
+            Route::post('/', [GoalController::class, 'store'])->name('api.v1.goals.store');
+            Route::get('/{goal}', [GoalController::class, 'show'])->whereNumber('goal')->name('api.v1.goals.show');
+            Route::patch('/{goal}', [GoalController::class, 'update'])->whereNumber('goal')->name('api.v1.goals.update');
+            Route::delete('/{goal}', [GoalController::class, 'destroy'])->whereNumber('goal')->name('api.v1.goals.destroy');
+        });
+
+        Route::get('/financial-accounts/{account}/earmark-availability', [GoalController::class, 'earmarkAvailability'])
+            ->whereNumber('account')
+            ->name('api.v1.financial-accounts.earmark-availability');
 
         Route::prefix('calendar')->group(function (): void {
             Route::get('/events', [CalendarController::class, 'events'])->name('api.v1.calendar.events');

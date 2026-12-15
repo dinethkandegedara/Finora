@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Goals\Http\Controllers;
+
+use App\Domains\Accounts\Models\FinancialAccount;
+use App\Domains\Goals\Enums\GoalStatus;
+use App\Domains\Goals\Enums\GoalType;
+use App\Domains\Goals\Models\FinancialGoal;
+use App\Domains\Goals\Services\GoalEarmarkService;
+use App\Domains\Goals\Services\GoalManagementService;
+use App\Domains\Identity\Models\User;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
+final class GoalController extends Controller
+{
+    public function __construct(
+        private readonly GoalManagementService $managementService,
+        private readonly GoalEarmarkService $earmarkService,
+    ) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $goals = FinancialGoal::query()
+            ->where('user_id', $user->id)
+            ->with(['fundingAccounts.financialAccount', 'milestones', 'linkedLiability'])
+            ->orderBy('priority')
+            ->orderBy('target_date')
+            ->get();
+
+        return response()->json(['data' => $goals]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:140'],
+            'goal_type' => ['required', Rule::enum(GoalType::class)],
+            'currency_code' => ['required', 'string', 'size:3', 'exists:currencies,code'],
+            'target_amount' => ['required', 'numeric', 'min:0.01'],
+            'target_date' => ['nullable', 'date_format:Y-m-d'],
+            'priority' => ['sometimes', 'integer', 'min:1', 'max:5'],
+            'planned_monthly_contribution' => ['nullable', 'numeric', 'min:0'],
+            'linked_liability_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('liabilities', 'id')->where('user_id', $user->id),
+            ],
+            'emergency_months_target' => ['nullable', 'integer', 'min:1', 'max:36'],
+            'icon_key' => ['sometimes', 'string', 'max:64'],
+            'color_token' => ['sometimes', 'string', 'max:32'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'funding_account_ids' => ['sometimes', 'array'],
+            'funding_account_ids.*' => [
+                'integer',
+                Rule::exists('financial_accounts', 'id')->where('user_id', $user->id),
+            ],
+        ]);
+
+        $goal = $this->managementService->createGoal($user, $validated);
+
+        return response()->json(['data' => $goal], 201);
+    }
+
+    public function show(FinancialGoal $goal): JsonResponse
+    {
+        Gate::authorize('view', $goal);
+        $goal->load(['fundingAccounts.financialAccount', 'milestones', 'contributions', 'linkedLiability']);
+
+        return response()->json(['data' => $goal]);
+    }
+
+    public function update(Request $request, FinancialGoal $goal): JsonResponse
+    {
+        Gate::authorize('update', $goal);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['sometimes', 'string', 'max:140'],
+            'target_date' => ['nullable', 'date_format:Y-m-d'],
+            'priority' => ['sometimes', 'integer', 'min:1', 'max:5'],
+            'planned_monthly_contribution' => ['nullable', 'numeric', 'min:0'],
+            'status' => ['sometimes', Rule::enum(GoalStatus::class)],
+            'icon_key' => ['sometimes', 'string', 'max:64'],
+            'color_token' => ['sometimes', 'string', 'max:32'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'funding_account_ids' => ['sometimes', 'array'],
+            'funding_account_ids.*' => [
+                'integer',
+                Rule::exists('financial_accounts', 'id')->where('user_id', $user->id),
+            ],
+        ]);
+
+        $updated = $this->managementService->updateGoal($user, $goal, $validated);
+
+        return response()->json(['data' => $updated]);
+    }
+
+    public function destroy(FinancialGoal $goal): JsonResponse
+    {
+        Gate::authorize('delete', $goal);
+
+        $cancelled = $this->managementService->cancelGoal($goal);
+
+        return response()->json(['data' => $cancelled]);
+    }
+
+    public function earmarkAvailability(Request $request, FinancialAccount $account): JsonResponse
+    {
+        Gate::authorize('view', $account);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->json([
+            'data' => [
+                'financial_account_id' => $account->id,
+                'currency_code' => $account->currency_code,
+                'current_balance' => $account->current_balance,
+                'earmarked_total' => $this->earmarkService->getAccountEarmarkedTotal($user, $account),
+                'available_for_earmark' => $this->earmarkService->getAccountAvailableForEarmark($user, $account),
+            ],
+        ]);
+    }
+}
