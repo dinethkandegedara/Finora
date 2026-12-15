@@ -15,6 +15,7 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import CreateAssetModal from '@/modules/assets/components/CreateAssetModal.vue';
+import InvestmentsTab from '@/modules/assets/components/InvestmentsTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAssetsStore } from '@/stores/assets';
 import { useAuthStore } from '@/stores/auth';
@@ -197,13 +198,11 @@ onMounted(async () => {
         />
       </div>
 
-      <!-- TAB 2 & TAB 3 wired in S10 & S11 -->
-      <FinCard
+      <!-- TAB 2: Investments -->
+      <InvestmentsTab
         v-else-if="activeTab === 'investments'"
-        title="Investment Holdings"
-      >
-        <p class="text-sm text-white/65">Investments tab loading in FIN-P14-S10.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
 
       <FinCard
         v-else-if="activeTab === 'net_worth'"
