@@ -7,6 +7,8 @@ namespace App\Providers;
 use App\Domains\Accounts\Listeners\SyncAccountBalanceOnLedgerPosted;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Policies\FinancialAccountPolicy;
+use App\Domains\Assets\Models\Asset;
+use App\Domains\Assets\Policies\AssetPolicy;
 use App\Domains\Budgets\Contracts\EarmarkedGoalsTotalContract;
 use App\Domains\Budgets\Contracts\NullEarmarkedGoalsTotal;
 use App\Domains\Budgets\Models\Budget;
@@ -87,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Liability::class, LiabilityPolicy::class);
         Gate::policy(DebtReceivable::class, DebtReceivablePolicy::class);
         Gate::policy(PawnPledge::class, PawnPledgePolicy::class);
+        Gate::policy(Asset::class, AssetPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);

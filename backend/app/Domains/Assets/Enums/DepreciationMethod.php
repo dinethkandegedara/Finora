@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Assets\Enums;
+
+enum DepreciationMethod: string
+{
+    case NONE = 'none';
+    case STRAIGHT_LINE = 'straight_line';
+    case DECLINING_BALANCE = 'declining_balance';
+
+    /** @return list<string> */
+    public static function values(): array
+    {
+        return array_map(static fn (self $c): string => $c->value, self::cases());
+    }
+}
