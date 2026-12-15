@@ -8,6 +8,7 @@ use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Assets\Http\Controllers\AssetController;
 use App\Domains\Assets\Http\Controllers\AssetValuationController;
 use App\Domains\Assets\Http\Controllers\InvestmentController;
+use App\Domains\Assets\Http\Controllers\NetWorthController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
@@ -486,6 +487,12 @@ Route::prefix('v1')->group(function (): void {
                 ->whereNumber('id')
                 ->middleware('idempotent')
                 ->name('api.v1.investments.income');
+        });
+
+        Route::prefix('net-worth')->group(function (): void {
+            Route::get('/current', [NetWorthController::class, 'current'])->name('api.v1.net-worth.current');
+            Route::get('/history', [NetWorthController::class, 'history'])->name('api.v1.net-worth.history');
+            Route::post('/snapshots', [NetWorthController::class, 'captureSnapshot'])->name('api.v1.net-worth.snapshots.store');
         });
     });
 });
