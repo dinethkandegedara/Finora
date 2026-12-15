@@ -8,7 +8,9 @@ use App\Domains\Accounts\Listeners\SyncAccountBalanceOnLedgerPosted;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Policies\FinancialAccountPolicy;
 use App\Domains\Activities\Models\IncomeActivity;
+use App\Domains\Activities\Models\Vehicle;
 use App\Domains\Activities\Policies\IncomeActivityPolicy;
+use App\Domains\Activities\Policies\VehiclePolicy;
 use App\Domains\Assets\Listeners\SyncGoldAssetPledgeStatus;
 use App\Domains\Assets\Models\Asset;
 use App\Domains\Assets\Policies\AssetPolicy;
@@ -102,6 +104,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FinancialGoal::class, FinancialGoalPolicy::class);
         Gate::policy(FinancialScenario::class, FinancialScenarioPolicy::class);
         Gate::policy(IncomeActivity::class, IncomeActivityPolicy::class);
+        Gate::policy(Vehicle::class, VehiclePolicy::class);
         Gate::policy(Budget::class, BudgetPolicy::class);
         Gate::policy(Liability::class, LiabilityPolicy::class);
         Gate::policy(DebtReceivable::class, DebtReceivablePolicy::class);

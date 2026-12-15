@@ -6,6 +6,7 @@ use App\Domains\Accounts\Http\Controllers\AccountReconciliationController;
 use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Activities\Http\Controllers\ActivityController;
+use App\Domains\Activities\Http\Controllers\VehicleController;
 use App\Domains\Assets\Http\Controllers\AssetController;
 use App\Domains\Assets\Http\Controllers\AssetValuationController;
 use App\Domains\Assets\Http\Controllers\InvestmentController;
@@ -501,6 +502,14 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/current', [NetWorthController::class, 'current'])->name('api.v1.net-worth.current');
             Route::get('/history', [NetWorthController::class, 'history'])->name('api.v1.net-worth.history');
             Route::post('/snapshots', [NetWorthController::class, 'captureSnapshot'])->name('api.v1.net-worth.snapshots.store');
+        });
+
+        Route::prefix('vehicles')->group(function (): void {
+            Route::get('/', [VehicleController::class, 'index'])->name('api.v1.vehicles.index');
+            Route::post('/', [VehicleController::class, 'store'])->name('api.v1.vehicles.store');
+            Route::get('/{vehicle}', [VehicleController::class, 'show'])->whereNumber('vehicle')->name('api.v1.vehicles.show');
+            Route::post('/{vehicle}/odometer', [VehicleController::class, 'logOdometer'])->whereNumber('vehicle')->name('api.v1.vehicles.odometer.store');
+            Route::post('/{vehicle}/fuel', [VehicleController::class, 'logFuel'])->whereNumber('vehicle')->name('api.v1.vehicles.fuel.store');
         });
 
         Route::prefix('activities')->group(function (): void {
