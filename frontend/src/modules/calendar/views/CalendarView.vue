@@ -15,6 +15,7 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import FinFinancialCalendar from '@/modules/calendar/components/FinFinancialCalendar.vue';
+import RecurringSchedulesTab from '@/modules/calendar/components/RecurringSchedulesTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
 import { useCalendarStore } from '@/stores/calendar';
@@ -195,12 +196,12 @@ onMounted(async () => {
         <p class="text-sm text-white/65">Action Queue loading in FIN-P15-S09.</p>
       </FinCard>
 
-      <FinCard
+      <!-- TAB 3: Recurring Schedules -->
+      <RecurringSchedulesTab
         v-else-if="activeTab === 'schedules'"
-        title="Recurring Schedules"
-      >
-        <p class="text-sm text-white/65">Recurring Schedules loading in FIN-P15-S08.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+        @refresh="loadRange(currentRange.dateFrom, currentRange.dateTo)"
+      />
     </div>
 
     <!-- Quick-Action Event Inspector Modal -->
