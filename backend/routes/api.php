@@ -32,6 +32,7 @@ use App\Domains\Income\Http\Controllers\IncomeRecordController;
 use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
+use App\Domains\Liabilities\Http\Controllers\GoldPawnController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityPaymentController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
@@ -402,6 +403,25 @@ Route::prefix('v1')->group(function (): void {
                 ->whereNumber('id')
                 ->middleware('idempotent')
                 ->name('api.v1.liabilities.settle');
+        });
+
+        Route::prefix('gold-pawns')->group(function (): void {
+            Route::get('/', [GoldPawnController::class, 'index'])->name('api.v1.gold-pawns.index');
+            Route::post('/', [GoldPawnController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('api.v1.gold-pawns.store');
+            Route::get('/{id}', [GoldPawnController::class, 'show'])->whereNumber('id')->name('api.v1.gold-pawns.show');
+            Route::get('/{id}/redemption-quote', [GoldPawnController::class, 'redemptionQuote'])
+                ->whereNumber('id')
+                ->name('api.v1.gold-pawns.redemption-quote');
+            Route::post('/{id}/renew', [GoldPawnController::class, 'renew'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.gold-pawns.renew');
+            Route::post('/{id}/redeem', [GoldPawnController::class, 'redeem'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.gold-pawns.redeem');
         });
     });
 });
