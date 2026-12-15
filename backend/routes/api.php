@@ -23,6 +23,7 @@ use App\Domains\Expenses\Http\Controllers\MerchantController;
 use App\Domains\Expenses\Http\Controllers\SharedExpenseController;
 use App\Domains\Expenses\Http\Controllers\SpendingLimitController;
 use App\Domains\Expenses\Http\Controllers\SubscriptionController;
+use App\Domains\Goals\Http\Controllers\GoalContributionController;
 use App\Domains\Goals\Http\Controllers\GoalController;
 use App\Domains\Identity\Http\Controllers\AuditLogController;
 use App\Domains\Identity\Http\Controllers\AuthController;
@@ -505,6 +506,15 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{goal}', [GoalController::class, 'show'])->whereNumber('goal')->name('api.v1.goals.show');
             Route::patch('/{goal}', [GoalController::class, 'update'])->whereNumber('goal')->name('api.v1.goals.update');
             Route::delete('/{goal}', [GoalController::class, 'destroy'])->whereNumber('goal')->name('api.v1.goals.destroy');
+            Route::get('/{goal}/contributions', [GoalContributionController::class, 'index'])->whereNumber('goal')->name('api.v1.goals.contributions.index');
+            Route::post('/{goal}/contributions', [GoalContributionController::class, 'store'])
+                ->whereNumber('goal')
+                ->middleware('idempotent')
+                ->name('api.v1.goals.contributions.store');
+            Route::post('/{goal}/withdraw', [GoalContributionController::class, 'withdraw'])
+                ->whereNumber('goal')
+                ->middleware('idempotent')
+                ->name('api.v1.goals.withdraw');
         });
 
         Route::get('/financial-accounts/{account}/earmark-availability', [GoalController::class, 'earmarkAvailability'])
