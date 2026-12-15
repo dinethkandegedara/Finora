@@ -8,8 +8,10 @@ use App\Domains\Assets\Http\Requests\StoreAssetRequest;
 use App\Domains\Assets\Http\Requests\UpdateAssetRequest;
 use App\Domains\Assets\Http\Resources\AssetResource;
 use App\Domains\Assets\Models\Asset;
+use App\Domains\Assets\Services\AssetLiabilityCouplingService;
 use App\Domains\Assets\Services\AssetManagementService;
 use App\Domains\Identity\Models\User;
+use App\Domains\Liabilities\Models\Liability;
 use App\Shared\Enums\ErrorCode;
 use App\Shared\Http\ApiResponder;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +22,7 @@ class AssetController
 {
     public function __construct(
         private readonly AssetManagementService $service,
+        private readonly AssetLiabilityCouplingService $couplingService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -94,5 +97,61 @@ class AssetController
         $updated = $this->service->update($user, $asset, $validated);
 
         return ApiResponder::ok(AssetResource::serialize($updated, true));
+    }
+
+    public function equity(int $id): JsonResponse
+    {
+        /** @var Asset|null $asset */
+        $asset = Asset::query()->withoutTenantScope()->find($id);
+        if ($asset === null || Gate::denies('view', $asset)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Asset not found.', 404);
+        }
+
+        return ApiResponder::ok($this->couplingService->equitySummary($asset));
+    }
+
+    public function linkLiability(Request $request, int $id): JsonResponse
+    {
+        /** @var Asset|null $asset */
+        $asset = Asset::query()->withoutTenantScope()->find($id);
+        if ($asset === null || Gate::denies('update', $asset)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Asset not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        /** @var array<string, mixed> $v */
+        $v = $request->validate([
+            'liability_id' => ['required', 'integer'],
+        ]);
+
+        /** @var Liability|null $liability */
+        $liability = Liability::query()->withoutTenantScope()->where('user_id', $user->id)->find((int) $v['liability_id']);
+        if ($liability === null) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Liability not found.', 404);
+        }
+
+        return ApiResponder::ok($this->couplingService->linkLiability($user, $asset, $liability));
+    }
+
+    public function unlinkLiability(Request $request, int $id, int $liabilityId): JsonResponse
+    {
+        /** @var Asset|null $asset */
+        $asset = Asset::query()->withoutTenantScope()->find($id);
+        if ($asset === null || Gate::denies('update', $asset)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Asset not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        /** @var Liability|null $liability */
+        $liability = Liability::query()->withoutTenantScope()->where('user_id', $user->id)->find($liabilityId);
+        if ($liability === null) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Liability not found.', 404);
+        }
+
+        $this->couplingService->unlinkLiability($user, $asset, $liability);
+
+        return ApiResponder::ok($this->couplingService->equitySummary($asset->refresh()));
     }
 }

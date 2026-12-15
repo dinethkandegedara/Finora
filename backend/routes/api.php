@@ -449,6 +449,11 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.assets.store');
             Route::get('/{id}', [AssetController::class, 'show'])->whereNumber('id')->name('api.v1.assets.show');
             Route::patch('/{id}', [AssetController::class, 'update'])->whereNumber('id')->name('api.v1.assets.update');
+            Route::get('/{id}/equity', [AssetController::class, 'equity'])->whereNumber('id')->name('api.v1.assets.equity');
+            Route::post('/{id}/link-liability', [AssetController::class, 'linkLiability'])->whereNumber('id')->name('api.v1.assets.link-liability');
+            Route::delete('/{id}/link-liability/{liabilityId}', [AssetController::class, 'unlinkLiability'])
+                ->whereNumber(['id', 'liabilityId'])
+                ->name('api.v1.assets.unlink-liability');
             Route::get('/{id}/valuations', [AssetValuationController::class, 'index'])->whereNumber('id')->name('api.v1.assets.valuations.index');
             Route::post('/{id}/valuations', [AssetValuationController::class, 'store'])->whereNumber('id')->name('api.v1.assets.valuations.store');
             Route::post('/{id}/valuations/apply-depreciation', [AssetValuationController::class, 'applyDepreciation'])

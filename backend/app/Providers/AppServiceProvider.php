@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Domains\Accounts\Listeners\SyncAccountBalanceOnLedgerPosted;
 use App\Domains\Accounts\Models\FinancialAccount;
 use App\Domains\Accounts\Policies\FinancialAccountPolicy;
+use App\Domains\Assets\Listeners\SyncGoldAssetPledgeStatus;
 use App\Domains\Assets\Models\Asset;
 use App\Domains\Assets\Policies\AssetPolicy;
 use App\Domains\Budgets\Contracts\EarmarkedGoalsTotalContract;
@@ -40,6 +41,8 @@ use App\Domains\Ledger\Listeners\ProvisionUserSystemLedgerAccounts;
 use App\Domains\Ledger\Listeners\SyncLedgerSnapshotsOnJournalPosted;
 use App\Domains\Ledger\Models\JournalEntry;
 use App\Domains\Ledger\Policies\JournalEntryPolicy;
+use App\Domains\Liabilities\Events\GoldPawnCreated;
+use App\Domains\Liabilities\Events\GoldPawnRedeemed;
 use App\Domains\Liabilities\Models\DebtReceivable;
 use App\Domains\Liabilities\Models\Liability;
 use App\Domains\Liabilities\Models\PawnPledge;
@@ -95,5 +98,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);
         Event::listen(JournalEntryPosted::class, SyncLedgerSnapshotsOnJournalPosted::class);
         Event::listen(JournalEntryPosted::class, SyncAccountBalanceOnLedgerPosted::class);
+        Event::listen(GoldPawnCreated::class, [SyncGoldAssetPledgeStatus::class, 'handleCreated']);
+        Event::listen(GoldPawnRedeemed::class, [SyncGoldAssetPledgeStatus::class, 'handleRedeemed']);
     }
 }

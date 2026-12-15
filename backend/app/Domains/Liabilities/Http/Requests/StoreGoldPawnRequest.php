@@ -47,6 +47,7 @@ class StoreGoldPawnRequest extends FormRequest
                 Rule::exists('financial_accounts', 'id')->where('user_id', $user->id),
             ],
             'receipt_reference' => ['nullable', 'string', 'max:120'],
+            'linked_asset_id' => ['nullable', 'integer', Rule::exists('assets', 'id')->where('user_id', $user->id)],
             'notes' => ['nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.item_description' => ['required', 'string', 'max:180'],
