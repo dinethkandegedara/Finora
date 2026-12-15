@@ -14,6 +14,7 @@ import {
 import AppShell from '@/layouts/AppShell.vue';
 import AdjustGoalModal from '@/modules/goals/components/AdjustGoalModal.vue';
 import GoalContributionModal from '@/modules/goals/components/GoalContributionModal.vue';
+import GoalProjectionSimulatorCard from '@/modules/goals/components/GoalProjectionSimulatorCard.vue';
 import GoalWithdrawModal from '@/modules/goals/components/GoalWithdrawModal.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useGoalsStore } from '@/stores/goals';
@@ -151,7 +152,7 @@ onMounted(async () => {
         </div>
       </FinCard>
 
-      <!-- Goal Projection Simulator Slot (wired in FIN-P16-S10) -->
+      <GoalProjectionSimulatorCard :goal="goal" />
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Funding Accounts Breakdown -->

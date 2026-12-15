@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-15  
-**Current Project Stage:** Phase 15 Completed & Signed Off (`FIN-P15-S01` – `FIN-P15-S10`) — Recurring Payments, Schedules & Financial Calendar  
-**Next Recommended Prompt:** `FIN-P16-S01`  
+**Current Project Stage:** Phase 16 Completed & Signed Off (`FIN-P16-S01` – `FIN-P16-S10`) — Savings & Financial Goals  
+**Next Recommended Prompt:** `FIN-P17-S01`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -12,13 +12,13 @@
 | Metric | Value |
 | :--- | :--- |
 | **Total Major Phases** | 25 |
-| **Completed Phases** | 15 (`PHASE 01` – `PHASE 15` Signed Off) |
+| **Completed Phases** | 16 (`PHASE 01` – `PHASE 16` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 157 |
-| **Pending Mini-Steps** | 102 |
+| **Completed Mini-Steps** | 167 |
+| **Pending Mini-Steps** | 92 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`139/139` Pest, `1,827` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`91/91` Vitest across 44 files, `vue-tsc`, `eslint`, `vite build`) passing |
-| **Next Recommended Prompt** | `FIN-P16-S01` — Savings & Financial Goals |
+| **Current Test Status** | Backend `composer quality` (`145/145` Pest, `1,886` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`96/96` Vitest across 48 files, `vue-tsc`, `eslint`, `vite build`) passing |
+| **Next Recommended Prompt** | `FIN-P17-S01` — Cash Flow Forecasting, Affordability & What-If Planning |
 
 ---
 
@@ -41,7 +41,7 @@
 | **13** | Liability, Debt & Gold Pawn Management | `FIN-P13-S01` – `S12` | 12 | 12 | **Completed (Signed Off)** |
 | **14** | Asset Management, Investments & Net Worth Engine | `FIN-P14-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **15** | Recurring Payments, Schedules & Financial Calendar | `FIN-P15-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **16** | Savings & Financial Goals | `FIN-P16-S01` – `S10` | 10 | 0 | Pending |
+| **16** | Savings & Financial Goals | `FIN-P16-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **17** | Cash Flow Forecasting, Affordability & What-If Planning | `FIN-P17-S01` – `S10` | 10 | 0 | Pending |
 | **18** | Income Activities, Cost Centers & Vehicle Operations | `FIN-P18-S01` – `S11` | 11 | 0 | Pending |
 | **19** | Documents, Receipts & Financial Records Vault | `FIN-P19-S01` – `S10` | 10 | 0 | Pending |
@@ -215,12 +215,22 @@
 | `FIN-P15-S08` | 15 | Build Vue 3 `FinRecurrencePicker` & Prospective Recurring Schedule Modal UI | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `88/88` Vitest incl. `RecurringSchedules.spec.ts`, `vite build`) |
 | `FIN-P15-S09` | 15 | Build Vue 3 Upcoming Bills & Overdue Obligations Action Queue UI (Pay / Match / Skip / Snooze) | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `89/89` Vitest incl. `UpcomingObligationsTab.spec.ts`, `vite build`) |
 | `FIN-P15-S10` | 15 | Build Vue 3 Calendar Balance Strip, Expected-vs-Actual Variance Card & Phase 15 Sign-Off | 2026-12-15 | Passed (`composer quality` `139/139` Pest + `npm run quality` `91/91` Vitest; Phase 15 Signed Off) |
+| `FIN-P16-S01` | 16 | Create `financial_goals`, `goal_funding_accounts`, `goal_contributions` & `goal_milestones` Schema | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `140/140` Pest incl. `GoalSchemaTest.php`) |
+| `FIN-P16-S02` | 16 | Implement Multi-Account Goal Earmarking & Module 07 `EarmarkedGoalsTotalContract` Binding | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `141/141` Pest incl. `GoalEarmarkingTest.php`) |
+| `FIN-P16-S03` | 16 | Implement Goal Contributions (`earmark` & Atomic `transfer_contribution`) & Withdrawals | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `142/142` Pest incl. `GoalContributionTest.php`) |
+| `FIN-P16-S04` | 16 | Implement Emergency Fund Readiness Calculator & Debt-Free Goal Liability Sync | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `143/143` Pest incl. `EmergencyAndDebtFreeGoalTest.php`) |
+| `FIN-P16-S05` | 16 | Implement Deterministic Goal Pace, Required Contribution & Completion Projector API | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `144/144` Pest incl. `GoalProjectionTest.php`) |
+| `FIN-P16-S06` | 16 | Implement Goal Milestone Evaluator (`GoalMilestoneReached`) & Audited Goal Target Adjustments | 2026-12-15 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `145/145` Pest incl. `GoalMilestonesAndAdjustTest.php`) |
+| `FIN-P16-S07` | 16 | Build Vue 3 Financial Goals Gallery, Priority Ordering & 9-Archetype Goal Wizard (`/goals`) | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `92/92` Vitest incl. `GoalsView.spec.ts`, `vite build`) |
+| `FIN-P16-S08` | 16 | Build Vue 3 Goal Detail, Multi-Account Funding, Contribution/Withdraw/Adjust Modals & Milestones (`/goals/:id`) | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `93/93` Vitest incl. `GoalDetailView.spec.ts`, `vite build`) |
+| `FIN-P16-S09` | 16 | Build Vue 3 Emergency Fund Readiness & Survival Runway Widget | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `95/95` Vitest incl. `EmergencyFundReadinessCard.spec.ts`, `vite build`) |
+| `FIN-P16-S10` | 16 | Build Vue 3 Interactive Goal Projection Simulator & Phase 16 Sign-Off | 2026-12-15 | Passed (`composer quality` `145/145` Pest + `npm run quality` `96/96` Vitest; Phase 16 Signed Off) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `102` (`FIN-P16-S01` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `92` (`FIN-P17-S01` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -230,8 +240,8 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`139/139` Pest tests, `1,827` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
-| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err, `91/91` Vitest tests across 44 files, `vite build`) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`145/145` Pest tests, `1,886` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err, `96/96` Vitest tests across 48 files, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---
