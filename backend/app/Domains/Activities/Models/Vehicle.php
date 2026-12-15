@@ -73,4 +73,20 @@ final class Vehicle extends Model
     {
         return $this->hasMany(FuelLog::class, 'vehicle_id')->orderByDesc('fill_date')->orderByDesc('id');
     }
+
+    /**
+     * @return HasMany<VehicleServiceRecord, $this>
+     */
+    public function serviceRecords(): HasMany
+    {
+        return $this->hasMany(VehicleServiceRecord::class, 'vehicle_id')->orderByDesc('service_date')->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<VehicleComponentRule, $this>
+     */
+    public function componentRules(): HasMany
+    {
+        return $this->hasMany(VehicleComponentRule::class, 'vehicle_id')->orderBy('component_type');
+    }
 }
