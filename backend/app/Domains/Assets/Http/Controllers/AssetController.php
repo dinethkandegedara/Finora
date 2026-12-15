@@ -8,6 +8,7 @@ use App\Domains\Assets\Http\Requests\StoreAssetRequest;
 use App\Domains\Assets\Http\Requests\UpdateAssetRequest;
 use App\Domains\Assets\Http\Resources\AssetResource;
 use App\Domains\Assets\Models\Asset;
+use App\Domains\Assets\Services\AssetDisposalService;
 use App\Domains\Assets\Services\AssetLiabilityCouplingService;
 use App\Domains\Assets\Services\AssetManagementService;
 use App\Domains\Identity\Models\User;
@@ -23,6 +24,7 @@ class AssetController
     public function __construct(
         private readonly AssetManagementService $service,
         private readonly AssetLiabilityCouplingService $couplingService,
+        private readonly AssetDisposalService $disposalService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -153,5 +155,38 @@ class AssetController
         $this->couplingService->unlinkLiability($user, $asset, $liability);
 
         return ApiResponder::ok($this->couplingService->equitySummary($asset->refresh()));
+    }
+
+    public function dispose(Request $request, int $id): JsonResponse
+    {
+        /** @var Asset|null $asset */
+        $asset = Asset::query()->withoutTenantScope()->find($id);
+        if ($asset === null || Gate::denies('update', $asset)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Asset not found.', 404);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        /** @var array<string, mixed> $v */
+        $v = $request->validate([
+            'disposal_date' => ['required', 'date_format:Y-m-d'],
+            'sale_price' => ['required', 'numeric', 'min:0'],
+            'selling_costs' => ['sometimes', 'numeric', 'min:0'],
+            'receiving_account_id' => ['nullable', 'integer'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        return ApiResponder::ok($this->disposalService->dispose($user, $asset, $v));
+    }
+
+    public function costs(int $id): JsonResponse
+    {
+        /** @var Asset|null $asset */
+        $asset = Asset::query()->withoutTenantScope()->find($id);
+        if ($asset === null || Gate::denies('view', $asset)) {
+            return ApiResponder::error(ErrorCode::NOT_FOUND, 'Asset not found.', 404);
+        }
+
+        return ApiResponder::ok($this->disposalService->costOfOwnershipSummary($asset));
     }
 }

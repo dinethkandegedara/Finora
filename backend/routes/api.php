@@ -454,6 +454,13 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('/{id}/link-liability/{liabilityId}', [AssetController::class, 'unlinkLiability'])
                 ->whereNumber(['id', 'liabilityId'])
                 ->name('api.v1.assets.unlink-liability');
+            Route::post('/{id}/dispose', [AssetController::class, 'dispose'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.assets.dispose');
+            Route::get('/{id}/costs', [AssetController::class, 'costs'])
+                ->whereNumber('id')
+                ->name('api.v1.assets.costs');
             Route::get('/{id}/valuations', [AssetValuationController::class, 'index'])->whereNumber('id')->name('api.v1.assets.valuations.index');
             Route::post('/{id}/valuations', [AssetValuationController::class, 'store'])->whereNumber('id')->name('api.v1.assets.valuations.store');
             Route::post('/{id}/valuations/apply-depreciation', [AssetValuationController::class, 'applyDepreciation'])
