@@ -32,6 +32,7 @@ use App\Domains\Income\Http\Controllers\IncomeRecordController;
 use App\Domains\Income\Http\Controllers\IncomeSourceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
+use App\Domains\Liabilities\Http\Controllers\LiabilityController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
@@ -372,6 +373,11 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{id}/alerts', [BudgetPeriodController::class, 'alerts'])
                 ->whereNumber('id')
                 ->name('api.v1.budget-periods.alerts');
+        });
+
+        Route::prefix('liabilities')->group(function (): void {
+            Route::post('/preview-schedule', [LiabilityController::class, 'previewSchedule'])
+                ->name('api.v1.liabilities.preview-schedule');
         });
     });
 });
