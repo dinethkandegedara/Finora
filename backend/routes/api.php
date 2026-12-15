@@ -505,6 +505,7 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [GoalController::class, 'index'])->name('api.v1.goals.index');
             Route::post('/', [GoalController::class, 'store'])->name('api.v1.goals.store');
             Route::get('/{goal}', [GoalController::class, 'show'])->whereNumber('goal')->name('api.v1.goals.show');
+            Route::get('/{goal}/projection', [GoalController::class, 'projection'])->whereNumber('goal')->name('api.v1.goals.projection');
             Route::patch('/{goal}', [GoalController::class, 'update'])->whereNumber('goal')->name('api.v1.goals.update');
             Route::delete('/{goal}', [GoalController::class, 'destroy'])->whereNumber('goal')->name('api.v1.goals.destroy');
             Route::get('/{goal}/contributions', [GoalContributionController::class, 'index'])->whereNumber('goal')->name('api.v1.goals.contributions.index');

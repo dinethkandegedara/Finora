@@ -12,6 +12,7 @@ use App\Domains\Goals\Services\DebtFreeGoalSyncService;
 use App\Domains\Goals\Services\EmergencyFundCalculatorService;
 use App\Domains\Goals\Services\GoalEarmarkService;
 use App\Domains\Goals\Services\GoalManagementService;
+use App\Domains\Goals\Services\GoalProjectionService;
 use App\Domains\Identity\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,7 @@ final class GoalController extends Controller
         private readonly GoalEarmarkService $earmarkService,
         private readonly EmergencyFundCalculatorService $emergencyCalculator,
         private readonly DebtFreeGoalSyncService $debtFreeSync,
+        private readonly GoalProjectionService $projectionService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -125,6 +127,22 @@ final class GoalController extends Controller
         $cancelled = $this->managementService->cancelGoal($goal);
 
         return response()->json(['data' => $cancelled]);
+    }
+
+    public function projection(Request $request, FinancialGoal $goal): JsonResponse
+    {
+        Gate::authorize('view', $goal);
+        $this->debtFreeSync->syncGoal($goal);
+
+        $validated = $request->validate([
+            'simulated_monthly_contribution' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $sim = isset($validated['simulated_monthly_contribution'])
+            ? (string) $validated['simulated_monthly_contribution']
+            : null;
+
+        return response()->json(['data' => $this->projectionService->project($goal, $sim)]);
     }
 
     public function emergencyReadiness(Request $request): JsonResponse
