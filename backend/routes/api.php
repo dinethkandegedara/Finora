@@ -7,6 +7,7 @@ use App\Domains\Accounts\Http\Controllers\AccountTransferController;
 use App\Domains\Accounts\Http\Controllers\FinancialAccountController;
 use App\Domains\Assets\Http\Controllers\AssetController;
 use App\Domains\Assets\Http\Controllers\AssetValuationController;
+use App\Domains\Assets\Http\Controllers\InvestmentController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
@@ -456,6 +457,23 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{id}/depreciation-schedule', [AssetValuationController::class, 'depreciationSchedule'])
                 ->whereNumber('id')
                 ->name('api.v1.assets.depreciation-schedule');
+        });
+
+        Route::prefix('investments')->group(function (): void {
+            Route::get('/', [InvestmentController::class, 'index'])->name('api.v1.investments.index');
+            Route::post('/buy', [InvestmentController::class, 'buy'])
+                ->middleware('idempotent')
+                ->name('api.v1.investments.buy');
+            Route::post('/sell', [InvestmentController::class, 'sell'])
+                ->middleware('idempotent')
+                ->name('api.v1.investments.sell');
+            Route::post('/{id}/price', [InvestmentController::class, 'updatePrice'])
+                ->whereNumber('id')
+                ->name('api.v1.investments.price');
+            Route::post('/{id}/income', [InvestmentController::class, 'recordIncome'])
+                ->whereNumber('id')
+                ->middleware('idempotent')
+                ->name('api.v1.investments.income');
         });
     });
 });
