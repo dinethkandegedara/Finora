@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
+import EmergencyFundReadinessCard from '@/modules/goals/components/EmergencyFundReadinessCard.vue';
 import GoalFormModal from '@/modules/goals/components/GoalFormModal.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
@@ -121,7 +122,8 @@ onMounted(async () => {
         :message="goalsStore.error"
       />
 
-      <!-- Emergency Fund Readiness Slot (wired in FIN-P16-S09) -->
+      <EmergencyFundReadinessCard />
+
       <FinMetricStrip :items="kpiItems" />
 
       <div class="flex flex-wrap gap-2">
