@@ -12,6 +12,7 @@ use App\Domains\Assets\Http\Controllers\NetWorthController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
+use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\RecurringScheduleController;
 use App\Domains\Calendar\Http\Controllers\ScheduleOccurrenceController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
@@ -495,6 +496,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/current', [NetWorthController::class, 'current'])->name('api.v1.net-worth.current');
             Route::get('/history', [NetWorthController::class, 'history'])->name('api.v1.net-worth.history');
             Route::post('/snapshots', [NetWorthController::class, 'captureSnapshot'])->name('api.v1.net-worth.snapshots.store');
+        });
+
+        Route::prefix('calendar')->group(function (): void {
+            Route::get('/events', [CalendarController::class, 'events'])->name('api.v1.calendar.events');
+            Route::get('/upcoming', [CalendarController::class, 'upcoming'])->name('api.v1.calendar.upcoming');
+            Route::get('/balance-overlay', [CalendarController::class, 'balanceOverlay'])->name('api.v1.calendar.balance-overlay');
         });
 
         Route::prefix('recurring-schedules')->group(function (): void {
