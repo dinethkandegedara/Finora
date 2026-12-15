@@ -15,6 +15,7 @@ import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import AffordabilityTab from '@/modules/planning/components/AffordabilityTab.vue';
 import DebtPayoffPlannerTab from '@/modules/planning/components/DebtPayoffPlannerTab.vue';
+import ScenarioStudioTab from '@/modules/planning/components/ScenarioStudioTab.vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePlanningStore } from '@/stores/planning';
 
@@ -263,12 +264,11 @@ onMounted(async () => {
         :default-currency="baseCurrency"
       />
 
-      <FinCard
+      <!-- TAB 4: What-If Scenario Studio -->
+      <ScenarioStudioTab
         v-else-if="activeTab === 'scenarios'"
-        title="What-If Scenario Studio"
-      >
-        <p class="text-sm text-white/65">Loading in FIN-P17-S10.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
     </div>
   </AppShell>
 </template>
