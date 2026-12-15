@@ -17,6 +17,7 @@ import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import CreateLiabilityModal from '@/modules/liabilities/components/CreateLiabilityModal.vue';
 import GoldPawnVaultTab from '@/modules/liabilities/components/GoldPawnVaultTab.vue';
+import MoneyLentTab from '@/modules/liabilities/components/MoneyLentTab.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAuthStore } from '@/stores/auth';
 import { useLiabilitiesStore } from '@/stores/liabilities';
@@ -240,12 +241,11 @@ onMounted(async () => {
         :default-currency="baseCurrency"
       />
 
-      <FinCard
+      <!-- TAB 3: Money Lent to Others -->
+      <MoneyLentTab
         v-else-if="activeTab === 'money_lent'"
-        title="Money Lent to Others"
-      >
-        <p class="text-sm text-white/65">Money Lent tracker loading in FIN-P13-S12.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
     </div>
 
     <CreateLiabilityModal
