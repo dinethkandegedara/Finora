@@ -40,7 +40,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     key: 'wealth',
     label: 'Wealth & Debt',
     items: [
-      { key: 'liabilities', label: 'Liabilities & Gold Pawn', icon: 'zmdi zmdi-balance', minTier: 'balanced' },
+      { key: 'liabilities', label: 'Liabilities & Gold Pawn', icon: 'zmdi zmdi-balance', to: '/liabilities', minTier: 'balanced', implemented: true },
       { key: 'assets', label: 'Assets & Net Worth', icon: 'zmdi zmdi-layers', minTier: 'balanced' },
       { key: 'planning', label: 'Cash-Flow & What-If', icon: 'zmdi zmdi-compass', minTier: 'balanced' },
     ],

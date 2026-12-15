@@ -91,6 +91,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/liabilities',
+      name: 'liabilities.index',
+      component: () => import('@/modules/liabilities/views/LiabilitiesView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/categories',
       name: 'categories.index',
       component: () => import('@/modules/categories/views/CategoriesView.vue'),
