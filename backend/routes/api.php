@@ -516,6 +516,7 @@ Route::prefix('v1')->group(function (): void {
                 ->middleware('idempotent')
                 ->name('api.v1.vehicles.services.store');
             Route::get('/{vehicle}/component-health', [VehicleController::class, 'componentHealth'])->whereNumber('vehicle')->name('api.v1.vehicles.component-health');
+            Route::get('/{vehicle}/reserve-calculator', [VehicleController::class, 'reserveCalculator'])->whereNumber('vehicle')->name('api.v1.vehicles.reserve-calculator');
         });
 
         Route::prefix('activities')->group(function (): void {

@@ -8,6 +8,7 @@ use App\Domains\Activities\Models\FuelLog;
 use App\Domains\Activities\Models\OdometerLog;
 use App\Domains\Activities\Models\Vehicle;
 use App\Domains\Activities\Services\VehicleMaintenanceService;
+use App\Domains\Activities\Services\VehicleReserveCalculatorService;
 use App\Domains\Identity\Models\User;
 use App\Http\Controllers\Controller;
 use Brick\Math\BigDecimal;
@@ -22,6 +23,7 @@ final class VehicleController extends Controller
 {
     public function __construct(
         private readonly VehicleMaintenanceService $maintenanceService,
+        private readonly VehicleReserveCalculatorService $reserveCalculator,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -207,6 +209,15 @@ final class VehicleController extends Controller
         return response()->json([
             'data' => $this->maintenanceService->recordService($user, $vehicle, $validated),
         ], 201);
+    }
+
+    public function reserveCalculator(Vehicle $vehicle): JsonResponse
+    {
+        Gate::authorize('view', $vehicle);
+
+        return response()->json([
+            'data' => $this->reserveCalculator->calculate($vehicle),
+        ]);
     }
 
     public function componentHealth(Vehicle $vehicle): JsonResponse
