@@ -11,6 +11,7 @@ use App\Domains\Assets\Http\Controllers\AssetController;
 use App\Domains\Assets\Http\Controllers\AssetValuationController;
 use App\Domains\Assets\Http\Controllers\InvestmentController;
 use App\Domains\Assets\Http\Controllers\NetWorthController;
+use App\Domains\Automation\Http\Controllers\AutomationRuleController;
 use App\Domains\Automation\Http\Controllers\NotificationController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
@@ -701,6 +702,31 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.notifications.preferences.index');
             Route::put('/preferences', [NotificationController::class, 'upsertPreference'])
                 ->name('api.v1.notifications.preferences.upsert');
+        });
+
+        Route::prefix('automation-rules')->group(function (): void {
+            Route::get('/', [AutomationRuleController::class, 'index'])
+                ->name('api.v1.automation-rules.index');
+            Route::post('/', [AutomationRuleController::class, 'store'])
+                ->name('api.v1.automation-rules.store');
+            Route::get('/logs', [AutomationRuleController::class, 'logs'])
+                ->name('api.v1.automation-rules.logs');
+            Route::patch('/{rule}', [AutomationRuleController::class, 'update'])
+                ->whereNumber('rule')
+                ->name('api.v1.automation-rules.update');
+            Route::delete('/{rule}', [AutomationRuleController::class, 'destroy'])
+                ->whereNumber('rule')
+                ->name('api.v1.automation-rules.destroy');
+        });
+
+        Route::prefix('report-subscriptions')->group(function (): void {
+            Route::get('/', [AutomationRuleController::class, 'listSubscriptions'])
+                ->name('api.v1.report-subscriptions.index');
+            Route::post('/', [AutomationRuleController::class, 'storeSubscription'])
+                ->name('api.v1.report-subscriptions.store');
+            Route::delete('/{subscription}', [AutomationRuleController::class, 'destroySubscription'])
+                ->whereNumber('subscription')
+                ->name('api.v1.report-subscriptions.destroy');
         });
     });
 });
