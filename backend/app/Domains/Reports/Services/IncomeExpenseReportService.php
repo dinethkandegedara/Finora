@@ -96,7 +96,7 @@ class IncomeExpenseReportService
         $merchantMap = [];
         foreach ($txns as $tx) {
             $merchant = trim((string) ($tx->counterparty_name ?: $tx->description ?: 'General Merchant'));
-            $amt = BigDecimal::of((string) ($tx->base_currency_amount ?: $tx->amount));
+            $amt = BigDecimal::of((string) $tx->amount);
             $merchantMap[$merchant] ??= ['merchant' => $merchant, 'total' => BigDecimal::zero(), 'count' => 0];
             $merchantMap[$merchant]['total'] = $merchantMap[$merchant]['total']->plus($amt);
             $merchantMap[$merchant]['count']++;

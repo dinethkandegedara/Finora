@@ -16,6 +16,7 @@ class ReportFilterResolver
      */
     public function resolve(User $user, array $input = [], ?CarbonImmutable $referenceDate = null): ReportFilterDto
     {
+        $user->loadMissing('financialProfile');
         $today = $referenceDate ?? CarbonImmutable::today();
         $fyStartMonth = max(1, min(12, (int) ($user->financialProfile?->financial_year_start_month ?? 1)));
         $baseCurrency = strtoupper((string) ($input['currency_code'] ?? $user->financialProfile?->base_currency_code ?? 'USD'));
