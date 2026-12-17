@@ -21,6 +21,7 @@ use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
 use App\Domains\Documents\Http\Controllers\DocumentController;
+use App\Domains\Documents\Http\Controllers\DocumentStreamController;
 use App\Domains\Expenses\Http\Controllers\ExpenseAnalyticsController;
 use App\Domains\Expenses\Http\Controllers\MerchantController;
 use App\Domains\Expenses\Http\Controllers\SharedExpenseController;
@@ -610,8 +611,16 @@ Route::prefix('v1')->group(function (): void {
         });
 
         Route::prefix('documents')->group(function (): void {
+            Route::get('/storage-usage', [DocumentStreamController::class, 'storageUsage'])
+                ->name('api.v1.documents.storage-usage');
             Route::post('/', [DocumentController::class, 'store'])
                 ->name('api.v1.documents.store');
+            Route::get('/{document}/download', [DocumentStreamController::class, 'download'])
+                ->whereNumber('document')
+                ->name('api.v1.documents.download');
+            Route::get('/{document}/preview', [DocumentStreamController::class, 'preview'])
+                ->whereNumber('document')
+                ->name('api.v1.documents.preview');
             Route::delete('/{document}', [DocumentController::class, 'destroy'])
                 ->whereNumber('document')
                 ->name('api.v1.documents.destroy');
