@@ -612,10 +612,17 @@ Route::prefix('v1')->group(function (): void {
         });
 
         Route::prefix('documents')->group(function (): void {
+            Route::get('/', [DocumentController::class, 'index'])
+                ->name('api.v1.documents.index');
+            Route::get('/expiring', [DocumentController::class, 'expiring'])
+                ->name('api.v1.documents.expiring');
             Route::get('/storage-usage', [DocumentStreamController::class, 'storageUsage'])
                 ->name('api.v1.documents.storage-usage');
             Route::post('/', [DocumentController::class, 'store'])
                 ->name('api.v1.documents.store');
+            Route::patch('/{document}', [DocumentController::class, 'update'])
+                ->whereNumber('document')
+                ->name('api.v1.documents.update');
             Route::get('/{document}/download', [DocumentStreamController::class, 'download'])
                 ->whereNumber('document')
                 ->name('api.v1.documents.download');
