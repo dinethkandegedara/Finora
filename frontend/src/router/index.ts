@@ -199,6 +199,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/portability',
+      name: 'portability',
+      component: () => import('@/modules/portability/views/DataPortabilityView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/',
       name: 'home',
       component: () => import('@/modules/dashboard/views/DashboardView.vue'),
