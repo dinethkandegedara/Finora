@@ -8,6 +8,7 @@ import interactionPlugin from '@fullcalendar/vue3/interaction';
 import listPlugin from '@fullcalendar/vue3/list';
 import classicTheme from '@fullcalendar/vue3/themes/classic';
 import { computed } from 'vue';
+import { useUiStore } from '@/stores/ui';
 import type { CalendarEventItem } from '@/types/calendar';
 
 const props = defineProps<{
@@ -51,6 +52,9 @@ const fcEvents = computed(() =>
   })),
 );
 
+const uiStore = useUiStore();
+const colorScheme = computed<'light' | 'dark'>(() => (uiStore.activeTheme === 'light' ? 'light' : 'dark'));
+
 const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
 
 const calendarOptions = computed(() => ({
@@ -61,7 +65,10 @@ const calendarOptions = computed(() => ({
     center: 'title',
     right: 'dayGridMonth,dayGridWeek,listMonth',
   },
-  height: 'auto',
+  height: isMobile ? 'auto' : '100%',
+  expandRows: true,
+  dayMaxEvents: 3,
+  moreLinkClick: 'popover',
   events: fcEvents.value,
   datesSet(arg: { startStr: string; endStr: string }) {
     emit('rangeChange', {
@@ -80,8 +87,8 @@ const calendarOptions = computed(() => ({
 
 <template>
   <div
-    class="fin-calendar-wrapper rounded-xl border border-white/10 bg-white/5 p-4"
-    data-color-scheme="dark"
+    class="fin-calendar-wrapper rounded-xl border border-[var(--fin-border)] bg-[var(--fin-bg-surface)] p-3 sm:p-4"
+    :data-color-scheme="colorScheme"
   >
     <FullCalendar :options="calendarOptions" />
   </div>
@@ -89,22 +96,29 @@ const calendarOptions = computed(() => ({
 
 <style scoped>
 .fin-calendar-wrapper {
+  height: clamp(500px, calc(100vh - 280px), 740px);
   --fc-classic-background: transparent;
-  --fc-classic-faint: rgba(255, 255, 255, 0.04);
+  --fc-classic-faint: var(--fin-bg-input, rgba(255, 255, 255, 0.04));
   --fc-classic-muted: rgba(255, 255, 255, 0.08);
   --fc-classic-strong: rgba(255, 255, 255, 0.14);
   --fc-classic-foreground: var(--fin-text-primary, #f8fafc);
-  --fc-classic-faint-foreground: rgba(248, 250, 252, 0.45);
-  --fc-classic-muted-foreground: rgba(248, 250, 252, 0.68);
-  --fc-classic-border: rgba(255, 255, 255, 0.14);
-  --fc-classic-strong-border: rgba(255, 255, 255, 0.24);
-  --fc-classic-today: rgba(14, 165, 233, 0.18);
+  --fc-classic-faint-foreground: var(--fin-text-muted, rgba(248, 250, 252, 0.45));
+  --fc-classic-muted-foreground: var(--fin-text-secondary, rgba(248, 250, 252, 0.68));
+  --fc-classic-border: var(--fin-border, rgba(255, 255, 255, 0.14));
+  --fc-classic-strong-border: var(--fin-border, rgba(255, 255, 255, 0.24));
+  --fc-classic-today: rgba(14, 165, 233, 0.16);
   --fc-classic-primary: #0284c7;
   --fc-classic-primary-foreground: #ffffff;
-  --fc-classic-button: rgba(255, 255, 255, 0.1);
-  --fc-classic-button-border: rgba(255, 255, 255, 0.18);
+  --fc-classic-button: var(--fin-bg-input, rgba(255, 255, 255, 0.1));
+  --fc-classic-button-border: var(--fin-border, rgba(255, 255, 255, 0.18));
   --fc-classic-button-strong: #0284c7;
   --fc-classic-button-strong-border: #0284c7;
-  --fc-classic-button-foreground: #ffffff;
+  --fc-classic-button-foreground: var(--fin-text-primary, #ffffff);
+}
+
+@media (max-width: 639px) {
+  .fin-calendar-wrapper {
+    height: auto;
+  }
 }
 </style>
