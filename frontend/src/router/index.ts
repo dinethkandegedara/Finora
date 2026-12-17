@@ -175,6 +175,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/reports',
+      name: 'reports',
+      component: () => import('@/modules/reports/views/ReportsCenterView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/',
       name: 'home',
       component: () => import('@/modules/dashboard/views/DashboardView.vue'),
