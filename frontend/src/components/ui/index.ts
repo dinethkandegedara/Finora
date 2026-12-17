@@ -68,6 +68,9 @@ export { default as FinProgressBar } from './FinProgressBar.vue';
 export { default as FinProgressiveSection } from './FinProgressiveSection.vue';
 export type { DisclosureTier } from './FinProgressiveSection.vue';
 
+export { default as FinRadioGroup } from './FinRadioGroup.vue';
+export type { RadioOption } from './FinRadioGroup.vue';
+
 export { default as FinSelect } from './FinSelect.vue';
 export type { SelectOption } from './FinSelect.vue';
 
@@ -83,5 +86,7 @@ export type { TabItem } from './FinTabs.vue';
 export { default as FinTagInput } from './FinTagInput.vue';
 
 export { default as FinTextarea } from './FinTextarea.vue';
+
+export { default as FinToggle } from './FinToggle.vue';
 
 export { default as FinToastStack } from './FinToastStack.vue';

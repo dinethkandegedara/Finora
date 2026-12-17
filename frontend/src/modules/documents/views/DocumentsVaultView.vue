@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import FinBadge from '@/components/ui/FinBadge.vue';
 import FinButton from '@/components/ui/FinButton.vue';
 import FinCard from '@/components/ui/FinCard.vue';
+import FinCheckbox from '@/components/ui/FinCheckbox.vue';
 import FinConfirmDialog from '@/components/ui/FinConfirmDialog.vue';
 import FinEmptyState from '@/components/ui/FinEmptyState.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
@@ -172,15 +173,11 @@ onMounted(async () => {
           @update:model-value="applyFilters"
         />
         <div class="flex items-end gap-3">
-          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-white/80">
-            <input
-              v-model="filters.unattached_only"
-              type="checkbox"
-              class="fin-checkbox"
-              @change="applyFilters"
-            >
-            <span>Unattached Only</span>
-          </label>
+          <FinCheckbox
+            v-model="filters.unattached_only"
+            label="Unattached Only"
+            @update:model-value="applyFilters"
+          />
           <FinButton
             variant="primary"
             size="sm"
