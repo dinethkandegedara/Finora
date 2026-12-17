@@ -1,0 +1,37 @@
+name: Finora CI Quality Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, bcmath, pdo_mysql, fileinfo
+      - name: Install Composer dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+      - name: Run Laravel Pint
+        working-directory: backend
+        run: ./vendor/bin/pint --test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install NPM dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Run Vitest & Production Build
+        working-directory: frontend
+        run: npm run test:unit && npm run build
