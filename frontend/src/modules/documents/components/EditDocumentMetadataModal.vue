@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import FinButton from '@/components/ui/FinButton.vue';
+import FinFormActions from '@/components/ui/FinFormActions.vue';
+import FinFormGrid from '@/components/ui/FinFormGrid.vue';
 import FinInput from '@/components/ui/FinInput.vue';
 import FinModal from '@/components/ui/FinModal.vue';
 import FinSelect from '@/components/ui/FinSelect.vue';
@@ -109,7 +111,7 @@ async function submit(): Promise<void> {
         :options="DOCUMENT_CATEGORY_OPTIONS"
       />
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <FinFormGrid :cols="2">
         <FinInput
           v-model="form.document_date"
           type="date"
@@ -120,7 +122,7 @@ async function submit(): Promise<void> {
           type="date"
           label="Expiration / Renewal Date"
         />
-      </div>
+      </FinFormGrid>
 
       <FinInput
         v-model="form.reference_number"
@@ -134,7 +136,7 @@ async function submit(): Promise<void> {
         placeholder="Optional notes..."
       />
 
-      <div class="flex justify-end gap-2 pt-2">
+      <FinFormActions>
         <FinButton
           type="button"
           variant="ghost"
@@ -149,7 +151,7 @@ async function submit(): Promise<void> {
         >
           {{ saving ? 'Saving...' : 'Save Changes' }}
         </FinButton>
-      </div>
+      </FinFormActions>
     </form>
   </FinModal>
 </template>

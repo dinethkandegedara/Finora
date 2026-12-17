@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import FinButton from '@/components/ui/FinButton.vue';
+import FinFormActions from '@/components/ui/FinFormActions.vue';
+import FinFormGrid from '@/components/ui/FinFormGrid.vue';
 import FinInput from '@/components/ui/FinInput.vue';
 import FinProgressBar from '@/components/ui/FinProgressBar.vue';
 import FinSelect from '@/components/ui/FinSelect.vue';
@@ -210,7 +212,10 @@ async function attachExisting(): Promise<void> {
         </label>
       </div>
 
-      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <FinFormGrid
+        :cols="2"
+        compact
+      >
         <FinInput
           v-model="title"
           label="Title"
@@ -231,14 +236,14 @@ async function attachExisting(): Promise<void> {
           label="Reference # (Optional)"
           placeholder="e.g. INV-001"
         />
-      </div>
+      </FinFormGrid>
 
       <FinProgressBar
         v-if="uploading"
         :value-pct="progressPct"
       />
 
-      <div class="flex justify-end">
+      <FinFormActions :bordered="false">
         <FinButton
           type="button"
           variant="primary"
@@ -248,7 +253,7 @@ async function attachExisting(): Promise<void> {
         >
           {{ uploading ? 'Uploading...' : 'Upload to Private Vault' }}
         </FinButton>
-      </div>
+      </FinFormActions>
     </div>
 
     <div

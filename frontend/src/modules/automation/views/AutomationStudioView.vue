@@ -4,6 +4,7 @@ import FinBadge from '@/components/ui/FinBadge.vue';
 import FinButton from '@/components/ui/FinButton.vue';
 import FinCard from '@/components/ui/FinCard.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
+import FinFormGrid from '@/components/ui/FinFormGrid.vue';
 import FinInput from '@/components/ui/FinInput.vue';
 import FinSelect from '@/components/ui/FinSelect.vue';
 import AppShell from '@/layouts/AppShell.vue';
@@ -73,22 +74,25 @@ onMounted(() => {
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <FinCard title="Automation Rules">
           <form
-            class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3"
+            class="mb-4"
             @submit.prevent="submitRule"
           >
-            <FinInput
-              v-model="ruleForm.name"
-              label="Rule Name"
-              placeholder="e.g. Uber Fuel"
-              required
-            />
-            <FinInput
-              v-model="ruleForm.matchText"
-              label="If Description Contains"
-              placeholder="e.g. Fuel"
-              required
-            />
-            <div class="flex items-end">
+            <FinFormGrid
+              :cols="3"
+              compact
+            >
+              <FinInput
+                v-model="ruleForm.name"
+                label="Rule Name"
+                placeholder="e.g. Uber Fuel"
+                required
+              />
+              <FinInput
+                v-model="ruleForm.matchText"
+                label="If Description Contains"
+                placeholder="e.g. Fuel"
+                required
+              />
               <FinButton
                 type="submit"
                 variant="primary"
@@ -96,7 +100,7 @@ onMounted(() => {
               >
                 + Add Rule
               </FinButton>
-            </div>
+            </FinFormGrid>
           </form>
 
           <ul class="space-y-2 text-xs">
@@ -139,21 +143,24 @@ onMounted(() => {
 
         <FinCard title="Scheduled Financial Summary Subscriptions">
           <form
-            class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3"
+            class="mb-4"
             @submit.prevent="submitSub"
           >
-            <FinInput
-              v-model="subForm.name"
-              label="Digest Name"
-              placeholder="e.g. Monthly P&L"
-              required
-            />
-            <FinSelect
-              v-model="subForm.cadence"
-              label="Cadence"
-              :options="[{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }]"
-            />
-            <div class="flex items-end">
+            <FinFormGrid
+              :cols="3"
+              compact
+            >
+              <FinInput
+                v-model="subForm.name"
+                label="Digest Name"
+                placeholder="e.g. Monthly P&L"
+                required
+              />
+              <FinSelect
+                v-model="subForm.cadence"
+                label="Cadence"
+                :options="[{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }]"
+              />
               <FinButton
                 type="submit"
                 variant="primary"
@@ -161,7 +168,7 @@ onMounted(() => {
               >
                 + Subscribe
               </FinButton>
-            </div>
+            </FinFormGrid>
           </form>
 
           <ul class="space-y-2 text-xs">
