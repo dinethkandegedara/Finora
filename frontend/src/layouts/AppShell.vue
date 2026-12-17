@@ -8,6 +8,7 @@ import BackToTopButton from '@/layouts/BackToTopButton.vue';
 import ThemeSwitcherDrawer from '@/layouts/ThemeSwitcherDrawer.vue';
 import TransactionEntryDrawer from '@/modules/transactions/components/TransactionEntryDrawer.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useAutomationStore } from '@/stores/automation';
 import { useTransactionsStore } from '@/stores/transactions';
 import { useUiStore } from '@/stores/ui';
 import type { ExperienceMode } from '@/types/money';
@@ -41,6 +42,7 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const authStore = useAuthStore();
+const automationStore = useAutomationStore();
 const transactionsStore = useTransactionsStore();
 const uiStore = useUiStore();
 const scrolled = ref(false);
@@ -127,7 +129,7 @@ onBeforeUnmount(() => {
       :scrolled="scrolled"
       :user-name="resolvedUserName"
       :user-email="resolvedUserEmail"
-      :unread-count="props.unreadCount"
+      :unread-count="props.unreadCount || automationStore.unreadCount"
       @toggle-sidebar="handleToggleSidebar"
       @open-quick-add="handleOpenQuickAdd"
       @open-search="emit('open-search')"

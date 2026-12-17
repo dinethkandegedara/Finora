@@ -207,7 +207,11 @@ onMounted(async () => {
             aria-label="Select budget"
             class="fin-input text-xs"
           >
-            <option v-for="b in budgetsStore.budgets" :key="b.id" :value="b.id">
+            <option
+              v-for="b in budgetsStore.budgets"
+              :key="b.id"
+              :value="b.id"
+            >
               {{ b.name }} ({{ b.methodology.replace('_', ' ') }})
             </option>
           </select>
@@ -218,7 +222,11 @@ onMounted(async () => {
             aria-label="Select budget period"
             class="fin-input text-xs"
           >
-            <option v-for="p in budgetsStore.periods" :key="p.id" :value="p.id">
+            <option
+              v-for="p in budgetsStore.periods"
+              :key="p.id"
+              :value="p.id"
+            >
               {{ p.period_label }} ({{ p.status }})
             </option>
           </select>
@@ -232,13 +240,20 @@ onMounted(async () => {
             <i class="zmdi zmdi-check-circle mr-1" /> Close Period &amp; Rollover
           </button>
 
-          <button type="button" class="fin-btn-primary px-3.5 py-2 text-xs" @click="showCreateModal = true">
+          <button
+            type="button"
+            class="fin-btn-primary px-3.5 py-2 text-xs"
+            @click="showCreateModal = true"
+          >
             <i class="zmdi zmdi-plus mr-1" /> New Budget
           </button>
         </div>
       </div>
 
-      <FinErrorBanner v-if="budgetsStore.error" :message="budgetsStore.error" />
+      <FinErrorBanner
+        v-if="budgetsStore.error"
+        :message="budgetsStore.error"
+      />
 
       <FinEmptyState
         v-if="!budgetsStore.loading && budgetsStore.budgets.length === 0"
@@ -279,7 +294,10 @@ onMounted(async () => {
             </div>
           </div>
           <ul class="mt-2 space-y-1 text-xs text-white/80">
-            <li v-for="al in budgetsStore.alerts.alerts.slice(0, 4)" :key="`${al.allocation_id}-${al.alert_level}`">
+            <li
+              v-for="al in budgetsStore.alerts.alerts.slice(0, 4)"
+              :key="`${al.allocation_id}-${al.alert_level}`"
+            >
               • {{ al.message }}
             </li>
           </ul>
@@ -289,10 +307,16 @@ onMounted(async () => {
 
         <FinMetricStrip :items="kpiItems" />
 
-        <FinTabs v-model="activeTab" :items="tabs" />
+        <FinTabs
+          v-model="activeTab"
+          :items="tabs"
+        />
 
         <!-- TAB 1: Planned vs Actual Variance Cards -->
-        <div v-if="activeTab === 'variance'" class="space-y-5">
+        <div
+          v-if="activeTab === 'variance'"
+          class="space-y-5"
+        >
           <div
             v-if="budgetsStore.variance && budgetsStore.variance.allocations.length > 0"
             class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -309,12 +333,18 @@ onMounted(async () => {
                     class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-base text-white"
                     :style="{ color: row.color_token }"
                   >
-                    <i class="zmdi" :class="row.icon_key" />
+                    <i
+                      class="zmdi"
+                      :class="row.icon_key"
+                    />
                   </span>
                   <div>
                     <h3 class="text-sm font-semibold text-white">{{ row.category_name }}</h3>
                     <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                      <FinBadge :label="row.allocation_group" tone="neutral" />
+                      <FinBadge
+                        :label="row.allocation_group"
+                        tone="neutral"
+                      />
                       <FinBadge
                         v-if="Number(row.rollover_in_amount) !== 0"
                         :label="`Rollover ${formatDecimalMoney(row.rollover_in_amount, { currencyCode: baseCurrency })}`"
@@ -323,21 +353,35 @@ onMounted(async () => {
                     </div>
                   </div>
                 </div>
-                <FinBadge :label="`${row.utilization_percent}%`" :tone="statusBadgeTone(row.status)" />
+                <FinBadge
+                  :label="`${row.utilization_percent}%`"
+                  :tone="statusBadgeTone(row.status)"
+                />
               </div>
 
               <div class="mt-4">
-                <FinProgressBar :value-pct="Number(row.utilization_percent)" :show-overflow="true" />
+                <FinProgressBar
+                  :value-pct="Number(row.utilization_percent)"
+                  :show-overflow="true"
+                />
               </div>
 
               <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
                 <div>
                   <span class="block text-white/50">Spent</span>
-                  <FinMoneyDisplay :amount="row.actual_spent" :currency-code="baseCurrency" color-mode="neutral" />
+                  <FinMoneyDisplay
+                    :amount="row.actual_spent"
+                    :currency-code="baseCurrency"
+                    color-mode="neutral"
+                  />
                 </div>
                 <div>
                   <span class="block text-white/50">Budget</span>
-                  <FinMoneyDisplay :amount="row.effective_budget" :currency-code="baseCurrency" color-mode="neutral" />
+                  <FinMoneyDisplay
+                    :amount="row.effective_budget"
+                    :currency-code="baseCurrency"
+                    color-mode="neutral"
+                  />
                 </div>
                 <div class="text-right">
                   <span class="block text-white/50">Remaining</span>
@@ -373,11 +417,19 @@ onMounted(async () => {
                 class="flex items-center justify-between py-2.5 text-sm"
               >
                 <div class="flex items-center gap-2.5">
-                  <i class="zmdi text-base" :class="item.icon_key" :style="{ color: item.color_token }" />
+                  <i
+                    class="zmdi text-base"
+                    :class="item.icon_key"
+                    :style="{ color: item.color_token }"
+                  />
                   <span class="text-white">{{ item.category_name }}</span>
                 </div>
                 <div class="flex items-center gap-3">
-                  <FinMoneyDisplay :amount="item.actual_spent" :currency-code="baseCurrency" color-mode="expense" />
+                  <FinMoneyDisplay
+                    :amount="item.actual_spent"
+                    :currency-code="baseCurrency"
+                    color-mode="expense"
+                  />
                   <button
                     type="button"
                     class="fin-btn-secondary px-2.5 py-1 text-xs"

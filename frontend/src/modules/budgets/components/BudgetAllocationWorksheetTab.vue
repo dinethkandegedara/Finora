@@ -245,7 +245,10 @@ async function handleApplyPercentages(): Promise<void> {
       subtitle="Split expected income across groups (must total exactly 100%)."
     >
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div v-for="group in ['needs', 'wants', 'savings', 'debt', 'emergency']" :key="group">
+        <div
+          v-for="group in ['needs', 'wants', 'savings', 'debt', 'emergency']"
+          :key="group"
+        >
           <label
             :for="`pct-${group}`"
             class="mb-1 block text-xs font-medium capitalize text-white/75"

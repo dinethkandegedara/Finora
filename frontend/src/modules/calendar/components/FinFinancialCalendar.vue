@@ -53,7 +53,7 @@ const fcEvents = computed(() =>
 );
 
 const uiStore = useUiStore();
-const colorScheme = computed<'light' | 'dark'>(() => (uiStore.activeTheme === 'light' ? 'light' : 'dark'));
+const colorScheme = computed<'light' | 'dark'>(() => (uiStore.theme === 'theme-light' ? 'light' : 'dark'));
 
 const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
 
