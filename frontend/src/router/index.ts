@@ -193,6 +193,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/assistant',
+      name: 'assistant',
+      component: () => import('@/modules/intelligence/views/IntelligenceHubView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/',
       name: 'home',
       component: () => import('@/modules/dashboard/views/DashboardView.vue'),
