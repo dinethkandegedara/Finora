@@ -177,7 +177,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: () => import('@/modules/dashboard/views/HomePlaceholderView.vue'),
+      component: () => import('@/modules/dashboard/views/DashboardView.vue'),
       meta: { requiresAuth: true },
     },
   ],
