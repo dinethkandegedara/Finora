@@ -27,10 +27,10 @@ export const useReportsStore = defineStore('reports', () => {
     error.value = null;
     try {
       const [incRes, nwRes, ratioRes, trendRes] = await Promise.all([
-        apiClient.get<{ data: IncomeStatementPayload }>('/v1/reports/income-statement', { params: { preset } }),
-        apiClient.get<{ data: NetWorthStatementPayload }>('/v1/reports/net-worth-statement', { params: { preset } }),
-        apiClient.get<{ data: FinancialRatiosPayload }>('/v1/reports/financial-ratios', { params: { preset } }),
-        apiClient.get<{ data: ComparativeTrendsPayload }>('/v1/reports/trends', { params: { preset } }),
+        apiClient.get<{ data: IncomeStatementPayload }>('/reports/income-statement', { params: { preset } }),
+        apiClient.get<{ data: NetWorthStatementPayload }>('/reports/net-worth-statement', { params: { preset } }),
+        apiClient.get<{ data: FinancialRatiosPayload }>('/reports/financial-ratios', { params: { preset } }),
+        apiClient.get<{ data: ComparativeTrendsPayload }>('/reports/trends', { params: { preset } }),
       ]);
       incomeStatement.value = incRes.data.data;
       netWorthStatement.value = nwRes.data.data;
@@ -48,11 +48,11 @@ export const useReportsStore = defineStore('reports', () => {
     error.value = null;
     try {
       const [incRes, cfRes, nwRes, ratioRes, trendRes] = await Promise.all([
-        apiClient.get<{ data: IncomeStatementPayload }>('/v1/reports/income-statement', { params }),
-        apiClient.get<{ data: CashFlowStatementPayload }>('/v1/reports/cash-flow-statement', { params }),
-        apiClient.get<{ data: NetWorthStatementPayload }>('/v1/reports/net-worth-statement', { params }),
-        apiClient.get<{ data: FinancialRatiosPayload }>('/v1/reports/financial-ratios', { params }),
-        apiClient.get<{ data: ComparativeTrendsPayload }>('/v1/reports/trends', { params }),
+        apiClient.get<{ data: IncomeStatementPayload }>('/reports/income-statement', { params }),
+        apiClient.get<{ data: CashFlowStatementPayload }>('/reports/cash-flow-statement', { params }),
+        apiClient.get<{ data: NetWorthStatementPayload }>('/reports/net-worth-statement', { params }),
+        apiClient.get<{ data: FinancialRatiosPayload }>('/reports/financial-ratios', { params }),
+        apiClient.get<{ data: ComparativeTrendsPayload }>('/reports/trends', { params }),
       ]);
       incomeStatement.value = incRes.data.data;
       cashFlowStatement.value = cfRes.data.data;
@@ -68,15 +68,15 @@ export const useReportsStore = defineStore('reports', () => {
 
   async function fetchPresetsAndExports(): Promise<void> {
     const [pRes, eRes] = await Promise.all([
-      apiClient.get<{ data: SavedReportPresetItem[] }>('/v1/reports/presets'),
-      apiClient.get<{ data: ReportExportItem[] }>('/v1/reports/exports'),
+      apiClient.get<{ data: SavedReportPresetItem[] }>('/reports/presets'),
+      apiClient.get<{ data: ReportExportItem[] }>('/reports/exports'),
     ]);
     presets.value = pRes.data.data ?? [];
     exportsList.value = eRes.data.data ?? [];
   }
 
   async function savePreset(name: string, reportType: string, filters: Record<string, unknown>): Promise<void> {
-    const res = await apiClient.post<{ data: SavedReportPresetItem }>('/v1/reports/presets', {
+    const res = await apiClient.post<{ data: SavedReportPresetItem }>('/reports/presets', {
       name,
       report_type: reportType,
       filters_json: filters,
@@ -85,12 +85,12 @@ export const useReportsStore = defineStore('reports', () => {
   }
 
   async function deletePreset(id: number): Promise<void> {
-    await apiClient.delete(`/v1/reports/presets/${id}`);
+    await apiClient.delete(`/reports/presets/${id}`);
     presets.value = presets.value.filter((p) => p.id !== id);
   }
 
   async function generateExport(reportType: string, format: 'csv' | 'pdf', filters: Record<string, unknown> = {}): Promise<ReportExportItem> {
-    const res = await apiClient.post<{ data: ReportExportItem }>('/v1/reports/exports', {
+    const res = await apiClient.post<{ data: ReportExportItem }>('/reports/exports', {
       report_type: reportType,
       format,
       filters,
@@ -100,7 +100,7 @@ export const useReportsStore = defineStore('reports', () => {
   }
 
   async function downloadExport(exp: ReportExportItem): Promise<void> {
-    const res = await apiClient.get(`/v1/reports/exports/${exp.id}/download`, { responseType: 'blob' });
+    const res = await apiClient.get(`/reports/exports/${exp.id}/download`, { responseType: 'blob' });
     const url = URL.createObjectURL(new Blob([res.data]));
     const a = document.createElement('a');
     a.href = url;

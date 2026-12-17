@@ -18,7 +18,7 @@ describe('DashboardView (FIN-P20-S08)', () => {
 
   it('renders executive KPI strip and financial health ratios', async () => {
     vi.mocked(apiClient.get).mockImplementation(async (url: string) => {
-      if (url === '/v1/reports/income-statement') {
+      if (url === '/reports/income-statement') {
         return {
           data: {
             data: {
@@ -30,10 +30,10 @@ describe('DashboardView (FIN-P20-S08)', () => {
           },
         };
       }
-      if (url === '/v1/reports/net-worth-statement') {
+      if (url === '/reports/net-worth-statement') {
         return { data: { data: { meta: {}, current: { net_worth: '25000.00', liquid_net_worth: '12000.00' }, history: [] } } };
       }
-      if (url === '/v1/reports/financial-ratios') {
+      if (url === '/reports/financial-ratios') {
         return {
           data: {
             data: {

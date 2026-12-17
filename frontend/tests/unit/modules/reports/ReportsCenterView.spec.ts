@@ -20,7 +20,7 @@ describe('ReportsCenterView (FIN-P20-S09/S10/S11)', () => {
 
   it('renders Reports Center with Income Statement, Cash-Flow, Net Worth, Trends, and Exports tabs', async () => {
     vi.mocked(apiClient.get).mockImplementation(async (url: string) => {
-      if (url === '/v1/reports/income-statement') {
+      if (url === '/reports/income-statement') {
         return {
           data: {
             data: {
@@ -32,7 +32,7 @@ describe('ReportsCenterView (FIN-P20-S09/S10/S11)', () => {
           },
         };
       }
-      if (url === '/v1/reports/cash-flow-statement') {
+      if (url === '/reports/cash-flow-statement') {
         return {
           data: {
             data: {
@@ -45,10 +45,10 @@ describe('ReportsCenterView (FIN-P20-S09/S10/S11)', () => {
           },
         };
       }
-      if (url === '/v1/reports/net-worth-statement') {
+      if (url === '/reports/net-worth-statement') {
         return { data: { data: { meta: {}, current: { total_assets: '50000.00', total_liabilities: '10000.00', net_worth: '40000.00' }, history: [] } } };
       }
-      if (url === '/v1/reports/trends') {
+      if (url === '/reports/trends') {
         return { data: { data: { meta: {}, monthly_series: [{ month: '2026-12', income: '4000.00', expenses: '1500.00', net: '2500.00' }], mom: {} } } };
       }
       return { data: { data: [] } };

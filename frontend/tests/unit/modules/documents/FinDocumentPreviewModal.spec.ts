@@ -52,7 +52,7 @@ describe('FinDocumentPreviewModal (FIN-P19-S09)', () => {
 
     await flushPromises();
 
-    expect(apiClient.get).toHaveBeenCalledWith('/v1/documents/55/preview', { responseType: 'blob' });
+    expect(apiClient.get).toHaveBeenCalledWith('/documents/55/preview', { responseType: 'blob' });
     expect(URL.createObjectURL).toHaveBeenCalled();
 
     wrapper.unmount();

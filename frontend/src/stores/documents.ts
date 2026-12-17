@@ -35,7 +35,7 @@ export const useDocumentsStore = defineStore('documents', () => {
       const res = await apiClient.get<{
         data: FinancialDocumentItem[];
         meta?: { current_page: number; last_page: number; per_page: number; total: number };
-      }>('/v1/documents', { params });
+      }>('/documents', { params });
 
       documents.value = res.data.data ?? [];
       if (res.data.meta) {
@@ -50,7 +50,7 @@ export const useDocumentsStore = defineStore('documents', () => {
 
   async function fetchExpiring(days = 30): Promise<void> {
     try {
-      const res = await apiClient.get<{ data: FinancialDocumentItem[] }>('/v1/documents/expiring', {
+      const res = await apiClient.get<{ data: FinancialDocumentItem[] }>('/documents/expiring', {
         params: { days },
       });
       expiringDocuments.value = res.data.data ?? [];
@@ -61,7 +61,7 @@ export const useDocumentsStore = defineStore('documents', () => {
 
   async function fetchStorageUsage(): Promise<void> {
     try {
-      const res = await apiClient.get<{ data: DocumentStorageUsage }>('/v1/documents/storage-usage');
+      const res = await apiClient.get<{ data: DocumentStorageUsage }>('/documents/storage-usage');
       if (res.data.data) {
         storageUsage.value = res.data.data;
       }
@@ -77,7 +77,7 @@ export const useDocumentsStore = defineStore('documents', () => {
     const res = await apiClient.post<{
       data: FinancialDocumentItem;
       meta?: { duplicate_of_document_id: number | null };
-    }>('/v1/documents', formData, {
+    }>('/documents', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress(evt: { loaded: number; total?: number }) {
         if (onProgress && evt.total) {
@@ -98,7 +98,7 @@ export const useDocumentsStore = defineStore('documents', () => {
     id: number,
     payload: Partial<Pick<FinancialDocumentItem, 'title' | 'document_category' | 'document_date' | 'expires_at' | 'reference_number' | 'notes' | 'is_archived'>>,
   ): Promise<FinancialDocumentItem> {
-    const res = await apiClient.patch<{ data: FinancialDocumentItem }>(`/v1/documents/${id}`, payload);
+    const res = await apiClient.patch<{ data: FinancialDocumentItem }>(`/documents/${id}`, payload);
     const updated = res.data.data;
     const idx = documents.value.findIndex((d) => d.id === id);
     if (idx !== -1) {
@@ -109,7 +109,7 @@ export const useDocumentsStore = defineStore('documents', () => {
   }
 
   async function deleteDocument(id: number): Promise<void> {
-    await apiClient.delete(`/v1/documents/${id}`);
+    await apiClient.delete(`/documents/${id}`);
     documents.value = documents.value.filter((d) => d.id !== id);
     await Promise.all([fetchStorageUsage(), fetchExpiring()]);
   }
@@ -119,7 +119,7 @@ export const useDocumentsStore = defineStore('documents', () => {
     attachableType: AttachableEntityType,
     attachableId: number,
   ): Promise<void> {
-    await apiClient.post(`/v1/documents/${documentId}/attachments`, {
+    await apiClient.post(`/documents/${documentId}/attachments`, {
       attachable_type: attachableType,
       attachable_id: attachableId,
     });
@@ -130,7 +130,7 @@ export const useDocumentsStore = defineStore('documents', () => {
     attachableType: AttachableEntityType,
     attachableId: number,
   ): Promise<void> {
-    await apiClient.delete(`/v1/documents/${documentId}/attachments`, {
+    await apiClient.delete(`/documents/${documentId}/attachments`, {
       data: {
         attachable_type: attachableType,
         attachable_id: attachableId,
@@ -142,14 +142,14 @@ export const useDocumentsStore = defineStore('documents', () => {
     attachableType: AttachableEntityType,
     attachableId: number,
   ): Promise<FinancialDocumentItem[]> {
-    const res = await apiClient.get<{ data: FinancialDocumentItem[] }>('/v1/attachments', {
+    const res = await apiClient.get<{ data: FinancialDocumentItem[] }>('/attachments', {
       params: { attachable_type: attachableType, attachable_id: attachableId },
     });
     return res.data.data ?? [];
   }
 
   async function downloadDocument(doc: FinancialDocumentItem): Promise<void> {
-    const res = await apiClient.get(`/v1/documents/${doc.id}/download`, {
+    const res = await apiClient.get(`/documents/${doc.id}/download`, {
       responseType: 'blob',
     });
     const url = URL.createObjectURL(new Blob([res.data], { type: doc.detected_mime_type }));
@@ -163,7 +163,7 @@ export const useDocumentsStore = defineStore('documents', () => {
   }
 
   async function fetchPreviewBlob(doc: FinancialDocumentItem): Promise<string> {
-    const res = await apiClient.get(`/v1/documents/${doc.id}/preview`, {
+    const res = await apiClient.get(`/documents/${doc.id}/preview`, {
       responseType: 'blob',
     });
     return URL.createObjectURL(new Blob([res.data], { type: doc.detected_mime_type }));

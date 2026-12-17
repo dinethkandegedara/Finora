@@ -21,7 +21,7 @@ describe('DocumentsVaultView (FIN-P19-S06)', () => {
 
   it('renders vault records, storage quota, and expiration badges from API', async () => {
     vi.mocked(apiClient.get).mockImplementation(async (url: string) => {
-      if (url === '/v1/documents') {
+      if (url === '/documents') {
         return {
           data: {
             data: [
@@ -47,7 +47,7 @@ describe('DocumentsVaultView (FIN-P19-S06)', () => {
           },
         };
       }
-      if (url === '/v1/documents/storage-usage') {
+      if (url === '/documents/storage-usage') {
         return {
           data: {
             data: { used_bytes: 102400, quota_bytes: 524288000, usage_percent: 0.02, document_count: 1 },

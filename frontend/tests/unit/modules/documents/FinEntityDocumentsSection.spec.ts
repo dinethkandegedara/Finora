@@ -39,7 +39,7 @@ describe('FinEntityDocumentsSection cross-module integration (FIN-P19-S08)', () 
         },
       });
       await flushPromises();
-      expect(apiClient.get).toHaveBeenCalledWith('/v1/attachments', {
+      expect(apiClient.get).toHaveBeenCalledWith('/attachments', {
         params: { attachable_type: c.attachableType, attachable_id: 12 },
       });
       wrapper.unmount();
