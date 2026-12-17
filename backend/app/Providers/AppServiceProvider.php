@@ -27,6 +27,8 @@ use App\Domains\Categories\Models\Tag;
 use App\Domains\Categories\Policies\CategorizationRulePolicy;
 use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Categories\Policies\TagPolicy;
+use App\Domains\Documents\Models\FinancialDocument;
+use App\Domains\Documents\Policies\FinancialDocumentPolicy;
 use App\Domains\Expenses\Models\Merchant;
 use App\Domains\Expenses\Models\SpendingLimit;
 use App\Domains\Expenses\Models\Subscription;
@@ -110,6 +112,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(DebtReceivable::class, DebtReceivablePolicy::class);
         Gate::policy(PawnPledge::class, PawnPledgePolicy::class);
         Gate::policy(Asset::class, AssetPolicy::class);
+        Gate::policy(FinancialDocument::class, FinancialDocumentPolicy::class);
 
         Event::listen(UserRegistered::class, ProvisionUserSystemLedgerAccounts::class);
         Event::listen(UserRegistered::class, ProvisionUserStarterCategories::class);
