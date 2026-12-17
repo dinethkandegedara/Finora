@@ -11,6 +11,7 @@ use App\Domains\Assets\Http\Controllers\AssetController;
 use App\Domains\Assets\Http\Controllers\AssetValuationController;
 use App\Domains\Assets\Http\Controllers\InvestmentController;
 use App\Domains\Assets\Http\Controllers\NetWorthController;
+use App\Domains\Automation\Http\Controllers\NotificationController;
 use App\Domains\Budgets\Http\Controllers\BudgetController;
 use App\Domains\Budgets\Http\Controllers\BudgetEnvelopeController;
 use App\Domains\Budgets\Http\Controllers\BudgetPeriodController;
@@ -684,6 +685,22 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/exports/{export}/download', [ReportPresetAndExportController::class, 'downloadExport'])
                 ->whereNumber('export')
                 ->name('api.v1.reports.exports.download');
+        });
+
+        Route::prefix('notifications')->group(function (): void {
+            Route::get('/', [NotificationController::class, 'index'])
+                ->name('api.v1.notifications.index');
+            Route::post('/read-all', [NotificationController::class, 'markAllRead'])
+                ->name('api.v1.notifications.read-all');
+            Route::post('/dispatch-reminders', [NotificationController::class, 'dispatchReminders'])
+                ->name('api.v1.notifications.dispatch-reminders');
+            Route::post('/{alert}/read', [NotificationController::class, 'markRead'])
+                ->whereNumber('alert')
+                ->name('api.v1.notifications.read');
+            Route::get('/preferences', [NotificationController::class, 'getPreferences'])
+                ->name('api.v1.notifications.preferences.index');
+            Route::put('/preferences', [NotificationController::class, 'upsertPreference'])
+                ->name('api.v1.notifications.preferences.upsert');
         });
     });
 });
