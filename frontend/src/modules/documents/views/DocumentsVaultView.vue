@@ -13,7 +13,9 @@ import FinProgressBar from '@/components/ui/FinProgressBar.vue';
 import FinSelect from '@/components/ui/FinSelect.vue';
 import FinSkeleton from '@/components/ui/FinSkeleton.vue';
 import EditDocumentMetadataModal from '@/modules/documents/components/EditDocumentMetadataModal.vue';
+import FinDocumentPreviewModal from '@/modules/documents/components/FinDocumentPreviewModal.vue';
 import FinDocumentUploader from '@/modules/documents/components/FinDocumentUploader.vue';
+import AppShell from '@/layouts/AppShell.vue';
 import { useDocumentsStore } from '@/stores/documents';
 import { DOCUMENT_CATEGORY_OPTIONS, type FinancialDocumentItem } from '@/types/documents';
 
@@ -28,6 +30,7 @@ const filters = reactive({
 
 const editingDoc = ref<FinancialDocumentItem | null>(null);
 const deletingDoc = ref<FinancialDocumentItem | null>(null);
+const previewingDoc = ref<FinancialDocumentItem | null>(null);
 const uploadModalOpen = ref(false);
 
 const categoryOptions = [
@@ -113,7 +116,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-5">
+  <AppShell>
+    <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl font-semibold text-white">
@@ -277,6 +281,13 @@ onMounted(async () => {
               </td>
               <td class="px-3 py-2.5 text-right">
                 <div class="inline-flex items-center gap-1.5">
+                  <FinButton
+                    variant="ghost"
+                    size="sm"
+                    @click="previewingDoc = doc"
+                  >
+                    Preview
+                  </FinButton>
                   <slot
                     name="row-preview-action"
                     :doc="doc"
@@ -326,6 +337,12 @@ onMounted(async () => {
       @close="editingDoc = null"
     />
 
+    <FinDocumentPreviewModal
+      :open="previewingDoc !== null"
+      :document="previewingDoc"
+      @close="previewingDoc = null"
+    />
+
     <FinConfirmDialog
       :open="deletingDoc !== null"
       title="Delete Document Permanently"
@@ -334,5 +351,6 @@ onMounted(async () => {
       @cancel="deletingDoc = null"
       @confirm="confirmDelete"
     />
-  </div>
+    </div>
+  </AppShell>
 </template>

@@ -57,7 +57,13 @@ describe('DocumentsVaultView (FIN-P19-S06)', () => {
       return { data: { data: [] } };
     });
 
-    const wrapper = mount(DocumentsVaultView);
+    const wrapper = mount(DocumentsVaultView, {
+      global: {
+        stubs: {
+          AppShell: { template: '<div><slot /></div>' },
+        },
+      },
+    });
     await flushPromises();
 
     expect(wrapper.text()).toContain('Financial Document Vault');
