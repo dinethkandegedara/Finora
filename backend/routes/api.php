@@ -55,6 +55,7 @@ use App\Domains\Liabilities\Http\Controllers\LiabilityController;
 use App\Domains\Liabilities\Http\Controllers\LiabilityPaymentController;
 use App\Domains\Planning\Http\Controllers\PlanningController;
 use App\Domains\Planning\Http\Controllers\ScenarioController;
+use App\Domains\Portability\Http\Controllers\DataPortabilityController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Domains\Reports\Http\Controllers\ReportController;
 use App\Domains\Reports\Http\Controllers\ReportPresetAndExportController;
@@ -741,6 +742,13 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.intelligence.conversations.index');
             Route::post('/conversations/messages', [IntelligenceController::class, 'sendMessage'])
                 ->name('api.v1.intelligence.conversations.messages.store');
+        });
+
+        Route::prefix('portability')->group(function (): void {
+            Route::get('/summary', [DataPortabilityController::class, 'summary'])
+                ->name('api.v1.portability.summary');
+            Route::get('/download', [DataPortabilityController::class, 'download'])
+                ->name('api.v1.portability.download');
         });
     });
 });
