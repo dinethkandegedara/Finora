@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import AppShell from '@/layouts/AppShell.vue';
 import VehicleGarageTab from '@/modules/activities/components/VehicleGarageTab.vue';
+import VehicleMaintenanceTab from '@/modules/activities/components/VehicleMaintenanceTab.vue';
 import { useActivitiesStore } from '@/stores/activities';
 import { useAuthStore } from '@/stores/auth';
 import type { ActivityType, IncomeActivityItem } from '@/types/activities';
@@ -197,12 +198,11 @@ onMounted(async () => {
         :default-currency="baseCurrency"
       />
 
-      <FinCard
+      <!-- TAB 3: Maintenance & Wear -->
+      <VehicleMaintenanceTab
         v-else-if="activeTab === 'maintenance'"
-        title="Maintenance &amp; Wear"
-      >
-        <p class="text-sm text-white/65">Loading in FIN-P18-S10.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
 
       <FinCard
         v-else-if="activeTab === 'profitability'"
