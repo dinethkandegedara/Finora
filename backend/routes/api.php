@@ -46,6 +46,7 @@ use App\Domains\Income\Http\Controllers\ExpectedIncomeController;
 use App\Domains\Income\Http\Controllers\IncomeAnalyticsController;
 use App\Domains\Income\Http\Controllers\IncomeRecordController;
 use App\Domains\Income\Http\Controllers\IncomeSourceController;
+use App\Domains\Intelligence\Http\Controllers\IntelligenceController;
 use App\Domains\Ledger\Http\Controllers\ExchangeRateController;
 use App\Domains\Ledger\Http\Controllers\LedgerController;
 use App\Domains\Liabilities\Http\Controllers\DebtReceivableController;
@@ -727,6 +728,19 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('/{subscription}', [AutomationRuleController::class, 'destroySubscription'])
                 ->whereNumber('subscription')
                 ->name('api.v1.report-subscriptions.destroy');
+        });
+
+        Route::prefix('intelligence')->group(function (): void {
+            Route::get('/insights', [IntelligenceController::class, 'listInsights'])
+                ->name('api.v1.intelligence.insights.index');
+            Route::post('/insights/generate', [IntelligenceController::class, 'generateInsights'])
+                ->name('api.v1.intelligence.insights.generate');
+            Route::post('/explain', [IntelligenceController::class, 'explainContext'])
+                ->name('api.v1.intelligence.explain');
+            Route::get('/conversations', [IntelligenceController::class, 'listConversations'])
+                ->name('api.v1.intelligence.conversations.index');
+            Route::post('/conversations/messages', [IntelligenceController::class, 'sendMessage'])
+                ->name('api.v1.intelligence.conversations.messages.store');
         });
     });
 });
