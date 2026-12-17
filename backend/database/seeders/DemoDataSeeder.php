@@ -49,6 +49,8 @@ use App\Domains\Liabilities\Services\LiabilityManagementService;
 use App\Domains\Planning\Models\FinancialScenario;
 use App\Domains\Planning\Models\ScenarioAdjustment;
 use App\Domains\Planning\Services\SafetyMarginService;
+use App\Domains\Reports\Models\SavedReportPreset;
+use App\Domains\Reports\Services\ReportExportService;
 use App\Domains\Transactions\DTOs\CreateTransactionDto;
 use App\Domains\Transactions\Enums\TransactionType;
 use App\Domains\Transactions\Models\Transaction;
@@ -717,6 +719,28 @@ final class DemoDataSeeder extends Seeder
                     ]);
                 }
             }
+        }
+
+        // 14. Saved Report Presets & Sample Exports (Phase 20)
+        if (SavedReportPreset::query()->withoutTenantScope()->where('user_id', $user->id)->count() === 0) {
+            SavedReportPreset::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Monthly Executive P&L',
+                'report_type' => 'income_statement',
+                'filters_json' => ['preset' => 'this_month'],
+                'is_pinned' => true,
+            ]);
+            SavedReportPreset::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Annual Net Worth Review',
+                'report_type' => 'net_worth',
+                'filters_json' => ['preset' => 'this_financial_year'],
+                'is_pinned' => false,
+            ]);
+
+            $exportSvc = app(ReportExportService::class);
+            $exportSvc->generate($user, 'income_statement', 'csv', ['preset' => 'this_month']);
+            $exportSvc->generate($user, 'net_worth', 'pdf', ['preset' => 'this_month']);
         }
     }
 }

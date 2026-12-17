@@ -46,7 +46,7 @@ class ComparativeAnalyticsService
             if (! isset($buckets[$ym])) {
                 continue;
             }
-            $amt = BigDecimal::of((string) ($tx->base_currency_amount ?: $tx->amount));
+            $amt = BigDecimal::of((string) $tx->amount);
             if ($tx->transaction_type === TransactionType::INCOME) {
                 $buckets[$ym]['income'] = $buckets[$ym]['income']->plus($amt);
             } else {

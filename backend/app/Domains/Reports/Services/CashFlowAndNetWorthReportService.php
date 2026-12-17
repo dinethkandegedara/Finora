@@ -41,7 +41,7 @@ class CashFlowAndNetWorthReportService
         $financingOut = BigDecimal::zero();
 
         foreach ($txns as $tx) {
-            $amt = BigDecimal::of((string) ($tx->base_currency_amount ?: $tx->amount));
+            $amt = BigDecimal::of((string) $tx->amount);
             match ($tx->transaction_type) {
                 TransactionType::INCOME, TransactionType::REFUND => $operatingIn = $operatingIn->plus($amt),
                 TransactionType::EXPENSE => $operatingOut = $operatingOut->plus($amt),

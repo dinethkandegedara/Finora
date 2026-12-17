@@ -37,7 +37,7 @@ class IncomeExpenseReportService
         $expenseMap = [];
 
         foreach ($txns as $tx) {
-            $amt = BigDecimal::of((string) ($tx->base_currency_amount ?: $tx->amount));
+            $amt = BigDecimal::of((string) $tx->amount);
             $catId = $tx->category_id;
             $catName = $tx->category?->name ?? 'Uncategorized';
             $key = (string) ($catId ?? 'none');
