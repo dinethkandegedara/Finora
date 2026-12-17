@@ -15,6 +15,7 @@ import {
   type MetricStripItem,
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
+import { getGlossaryEntry } from '@/content/help/glossary';
 import AppShell from '@/layouts/AppShell.vue';
 import ExpectedIncomeTab from '@/modules/income/components/ExpectedIncomeTab.vue';
 import IncomeForecastTab from '@/modules/income/components/IncomeForecastTab.vue';
@@ -60,6 +61,7 @@ const hubTabs = computed(() => [
 const kpiItems = computed<MetricStripItem[]>(() => {
   const sum = incomeStore.analytics?.summary;
   const cur = baseCurrency.value;
+  const grossNetHelp = getGlossaryEntry('gross_vs_net_income');
   return [
     {
       id: 'gross-income',
@@ -67,6 +69,9 @@ const kpiItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(sum?.total_gross_base ?? '0.0000', { currencyCode: cur }),
       trendLabel: `${sum?.record_count ?? 0} receipts`,
       trendDirection: 'up',
+      helpTitle: grossNetHelp.term,
+      helpText: grossNetHelp.shortTooltip,
+      helpSlug: grossNetHelp.helpSlug,
     },
     {
       id: 'total-deductions',
@@ -81,6 +86,9 @@ const kpiItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(sum?.total_net_base ?? '0.0000', { currencyCode: cur }),
       trendLabel: 'Actual cash received',
       trendDirection: 'up',
+      helpTitle: grossNetHelp.term,
+      helpText: grossNetHelp.shortTooltip,
+      helpSlug: grossNetHelp.helpSlug,
     },
     {
       id: 'fixed-share',

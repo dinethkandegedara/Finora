@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { getGlossaryEntry } from '@/content/help/glossary';
 import AppShell from '@/layouts/AppShell.vue';
 import FinBadge from '@/components/ui/FinBadge.vue';
 import FinButton from '@/components/ui/FinButton.vue';
@@ -47,6 +48,9 @@ const typeLookup = new Map<AccountType, AccountTypeOption>(
 const metricItems = computed<MetricStripItem[]>(() => {
   const s = accountsStore.summary;
   const currency = s?.base_currency_code ?? 'USD';
+  const availHelp = getGlossaryEntry('available_balance');
+  const liabHelp = getGlossaryEntry('liabilities');
+  const netHelp = getGlossaryEntry('net_worth');
   return [
     {
       id: 'liquid-cash',
@@ -54,6 +58,9 @@ const metricItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(s?.total_liquid_cash_base ?? '0.0000', { currencyCode: currency }),
       iconClass: 'zmdi zmdi-money',
       deltaTone: 'income',
+      helpTitle: availHelp.term,
+      helpText: availHelp.shortTooltip,
+      helpSlug: availHelp.helpSlug,
     },
     {
       id: 'fixed-deposits',
@@ -68,6 +75,9 @@ const metricItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(s?.total_credit_card_debt_base ?? '0.0000', { currencyCode: currency }),
       iconClass: 'zmdi zmdi-card',
       deltaTone: 'expense',
+      helpTitle: liabHelp.term,
+      helpText: liabHelp.shortTooltip,
+      helpSlug: liabHelp.helpSlug,
     },
     {
       id: 'net-position',
@@ -75,6 +85,9 @@ const metricItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(s?.net_account_position_base ?? '0.0000', { currencyCode: currency }),
       iconClass: 'zmdi zmdi-balance-wallet',
       deltaTone: 'income',
+      helpTitle: netHelp.term,
+      helpText: netHelp.shortTooltip,
+      helpSlug: netHelp.helpSlug,
     },
   ];
 });

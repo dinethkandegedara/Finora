@@ -15,6 +15,7 @@ import FinMoneyDisplay from '@/components/ui/FinMoneyDisplay.vue';
 import FinSelect, { type SelectOption } from '@/components/ui/FinSelect.vue';
 import FinTagInput from '@/components/ui/FinTagInput.vue';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
+import { getGlossaryEntry } from '@/content/help/glossary';
 import AppShell from '@/layouts/AppShell.vue';
 import LedgerEntryInspectorDrawer from '@/modules/ledger/components/LedgerEntryInspectorDrawer.vue';
 import TransactionBulkBar from '@/modules/transactions/components/TransactionBulkBar.vue';
@@ -75,6 +76,8 @@ const accountOptions = computed<SelectOption[]>(() => [
 const metricItems = computed<MetricStripItem[]>(() => {
   const s = transactionsStore.summary;
   const currency = s?.base_currency_code ?? 'USD';
+  const flowHelp = getGlossaryEntry('cash_flow');
+  const transferHelp = getGlossaryEntry('transfer_vs_expense');
   return [
     {
       id: 'inflow',
@@ -82,6 +85,9 @@ const metricItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(s?.total_inflow_base ?? '0.0000', { currencyCode: currency }),
       iconClass: 'zmdi zmdi-trending-up',
       deltaTone: 'income',
+      helpTitle: flowHelp.term,
+      helpText: flowHelp.shortTooltip,
+      helpSlug: flowHelp.helpSlug,
     },
     {
       id: 'outflow',
@@ -96,6 +102,9 @@ const metricItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(s?.net_flow_base ?? '0.0000', { currencyCode: currency }),
       iconClass: 'zmdi zmdi-swap',
       deltaTone: 'neutral',
+      helpTitle: transferHelp.term,
+      helpText: transferHelp.shortTooltip,
+      helpSlug: transferHelp.helpSlug,
     },
     {
       id: 'matched-count',

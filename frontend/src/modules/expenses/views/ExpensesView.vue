@@ -15,6 +15,7 @@ import {
   type MetricStripItem,
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
+import { getGlossaryEntry } from '@/content/help/glossary';
 import AppShell from '@/layouts/AppShell.vue';
 import SharedExpensesTab from '@/modules/expenses/components/SharedExpensesTab.vue';
 import SpendingLimitsAndMerchantsTab from '@/modules/expenses/components/SpendingLimitsAndMerchantsTab.vue';
@@ -55,16 +56,24 @@ const kpiItems = computed<MetricStripItem[]>(() => {
   const sum = expensesStore.analytics?.summary;
   const sub = expensesStore.subscriptionSummary;
   const cur = baseCurrency.value;
+  const splitHelp = getGlossaryEntry('shared_expense_split');
+  const flowHelp = getGlossaryEntry('cash_flow');
   return [
     {
       id: 'net-personal-spend',
       label: 'Net Personal Spend',
       value: formatDecimalMoney(sum?.total_net_expense_base ?? '0.0000', { currencyCode: cur }),
+      helpTitle: splitHelp.term,
+      helpText: splitHelp.shortTooltip,
+      helpSlug: splitHelp.helpSlug,
     },
     {
       id: 'daily-burn-rate',
       label: 'Daily Burn Rate',
       value: formatDecimalMoney(sum?.daily_burn_rate_base ?? '0.0000', { currencyCode: cur }),
+      helpTitle: flowHelp.term,
+      helpText: flowHelp.shortTooltip,
+      helpSlug: flowHelp.helpSlug,
     },
     {
       id: 'essential-share',

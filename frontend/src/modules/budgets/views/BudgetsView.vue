@@ -13,6 +13,7 @@ import {
   type MetricStripItem,
 } from '@/components/ui';
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
+import { getGlossaryEntry } from '@/content/help/glossary';
 import AppShell from '@/layouts/AppShell.vue';
 import BudgetAllocationWorksheetTab from '@/modules/budgets/components/BudgetAllocationWorksheetTab.vue';
 import BudgetEnvelopesTab from '@/modules/budgets/components/BudgetEnvelopesTab.vue';
@@ -62,6 +63,8 @@ const tabs = computed(() => [
 const kpiItems = computed<MetricStripItem[]>(() => {
   const sum = budgetsStore.variance?.summary;
   const cur = baseCurrency.value;
+  const rolloverHelp = getGlossaryEntry('budget_rollover');
+  const zbbHelp = getGlossaryEntry('zero_based_budgeting');
   return [
     {
       id: 'effective-budget',
@@ -72,6 +75,9 @@ const kpiItems = computed<MetricStripItem[]>(() => {
           ? `Includes ${formatDecimalMoney(sum.total_rollover_in, { currencyCode: cur })} rollover`
           : 'Planned for period',
       tone: 'neutral',
+      helpTitle: rolloverHelp.term,
+      helpText: rolloverHelp.shortTooltip,
+      helpSlug: rolloverHelp.helpSlug,
     },
     {
       id: 'actual-spent',
@@ -86,6 +92,9 @@ const kpiItems = computed<MetricStripItem[]>(() => {
       value: formatDecimalMoney(sum?.total_remaining ?? '0', { currencyCode: cur }),
       caption: `${budgetsStore.variance?.days_remaining ?? 0} days left`,
       tone: sum && Number(sum.total_remaining) < 0 ? 'danger' : 'income',
+      helpTitle: zbbHelp.term,
+      helpText: zbbHelp.shortTooltip,
+      helpSlug: zbbHelp.helpSlug,
     },
     {
       id: 'daily-safe',
