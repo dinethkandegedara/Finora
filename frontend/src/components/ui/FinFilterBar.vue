@@ -35,7 +35,7 @@ const panelId = useId();
 </script>
 
 <template>
-  <div class="rounded-xl border border-[var(--fin-border)] bg-[var(--fin-bg-surface)] p-3">
+  <div class="fin-glass rounded-xl border border-[var(--fin-border-subtle)] bg-[var(--fin-bg-card)] p-3 shadow-[var(--fin-shadow-card)]">
     <div class="flex flex-wrap items-center gap-2">
       <div class="relative min-w-[200px] flex-1">
         <i

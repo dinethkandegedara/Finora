@@ -62,8 +62,8 @@ onBeforeUnmount(() => {
       'topbar-nav fixed top-0 end-0 start-0 z-[var(--fin-z-topbar)] h-[60px] border-b border-[var(--fin-border-subtle)] transition-colors duration-200',
       uiStore.sidebarCollapsed ? 'lg:start-0' : 'lg:start-[250px]',
       props.scrolled
-        ? 'bg-[var(--fin-bg-topbar-scrolled)] shadow-md backdrop-blur-md'
-        : 'bg-[var(--fin-bg-card)] backdrop-blur-sm',
+        ? 'bg-[var(--fin-bg-topbar-scrolled)] shadow-md fin-glass'
+        : 'bg-[var(--fin-bg-card)] fin-glass',
     ]"
   >
     <div class="flex h-full items-center justify-between gap-2 px-3 sm:px-5">

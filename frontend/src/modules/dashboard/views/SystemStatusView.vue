@@ -113,13 +113,6 @@ onMounted(() => {
           >
             Test Sanctum CSRF
           </FinButton>
-          <FinButton
-            variant="ghost"
-            size="sm"
-            @click="uiStore.toggleThemeDrawer(true)"
-          >
-            Theme Studio
-          </FinButton>
         </template>
 
         <FinSkeleton

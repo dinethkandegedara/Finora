@@ -21,8 +21,8 @@ describe('Finora frontend scaffold smoke test', () => {
     ui.togglePrivacyBlur();
     expect(ui.privacyBlurEnabled).toBe(true);
 
-    ui.setTheme('theme-light');
-    expect(ui.theme).toBe('theme-light');
+    ui.setTheme('theme7');
+    expect(ui.theme).toBe('theme7');
   });
 
   it('mounts root App.vue with Vue Router and renders Finora heading', async () => {

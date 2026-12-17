@@ -19,6 +19,7 @@ import {
   type TabItem,
 } from '@/components/ui';
 import AppShell from '@/layouts/AppShell.vue';
+import ThemeStudioPanel from '@/modules/identity/components/ThemeStudioPanel.vue';
 import { apiClient } from '@/services/api/client';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
@@ -39,12 +40,12 @@ import type {
   UserSessionItem,
   UserSettingData,
 } from '@/types/identity';
-import { THEME_IDS, type ExperienceMode, type ThemeId } from '@/types/money';
+import { type ExperienceMode, type ThemeId } from '@/types/money';
 
 const TABS: TabItem[] = [
   { id: 'profile', label: 'Profile', icon: 'zmdi zmdi-account' },
   { id: 'financial', label: 'Financial', icon: 'zmdi zmdi-balance-wallet' },
-  { id: 'appearance', label: 'Appearance', icon: 'zmdi zmdi-palette' },
+  { id: 'appearance', label: 'Theme & Appearance', icon: 'zmdi zmdi-palette' },
   { id: 'security', label: 'Security & Sessions', icon: 'zmdi zmdi-shield-security' },
   { id: 'audit', label: 'Audit Log', icon: 'zmdi zmdi-time-restore' },
 ];
@@ -120,8 +121,6 @@ const revokeOthersError = ref<string | null>(null);
 const auditLogs = ref<AuditLogItem[]>([]);
 const loadingAudit = ref<boolean>(false);
 const auditPagination = ref<ApiPaginationMeta | null>(null);
-
-const themeChoices: ThemeId[] = THEME_IDS.filter((id): id is ThemeId => id !== 'custom');
 
 const countryOptions = computed<SelectOption[]>(() =>
   countries.value.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` })),
@@ -562,81 +561,72 @@ onMounted(() => {
                 </div>
               </form>
 
-              <!-- Tab 3: Appearance & Preferences -->
-              <form
+              <!-- Tab 3: Theme Studio & Preferences -->
+              <div
                 v-else-if="activeTab === 'appearance'"
-                class="space-y-5"
-                @submit.prevent="saveSettings"
+                class="space-y-6"
               >
-                <div>
-                  <p class="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--fin-text-secondary)]">
-                    Theme Preference
-                  </p>
-                  <div class="grid grid-cols-4 gap-2 sm:grid-cols-8">
-                    <button
-                      v-for="id in themeChoices"
-                      :key="id"
-                      type="button"
-                      :aria-label="`Select ${id}`"
-                      :aria-pressed="themePreference === id"
-                      class="h-9 rounded border-2"
-                      :class="[
-                        `bg-${id}`,
-                        themePreference === id
-                          ? 'border-sky-400 ring-2 ring-sky-400/50'
-                          : 'border-[var(--fin-border-strong)]',
-                      ]"
-                      @click="
-                        themePreference = id;
-                        uiStore.setTheme(id);
-                      "
+                <ThemeStudioPanel
+                  @theme-applied="themePreference = $event"
+                />
+
+                <form
+                  class="space-y-4 border-t border-[var(--fin-border-subtle)] pt-5"
+                  @submit.prevent="saveSettings"
+                >
+                  <div>
+                    <h3 class="text-sm font-semibold text-[var(--fin-text-primary)]">
+                      Regional &amp; Workspace Preferences
+                    </h3>
+                    <p class="mt-0.5 text-xs text-[var(--fin-text-muted)]">
+                      Configure timezone, date formatting, privacy defaults, and optional AI insights.
+                    </p>
+                  </div>
+
+                  <div class="grid gap-4 sm:grid-cols-3">
+                    <FinSelect
+                      v-model="timezone"
+                      label="Timezone"
+                      :options="timezoneOptions"
+                      :error="settingsErrors.timezone?.[0]"
+                    />
+                    <FinInput
+                      v-model="locale"
+                      label="Locale"
+                      :error="settingsErrors.locale?.[0]"
+                    />
+                    <FinSelect
+                      v-model="dateFormat"
+                      label="Date Format"
+                      :options="dateFormatOptions"
+                      :error="settingsErrors.date_format?.[0]"
                     />
                   </div>
-                </div>
 
-                <div class="grid gap-4 sm:grid-cols-3">
-                  <FinSelect
-                    v-model="timezone"
-                    label="Timezone"
-                    :options="timezoneOptions"
-                    :error="settingsErrors.timezone?.[0]"
-                  />
-                  <FinInput
-                    v-model="locale"
-                    label="Locale"
-                    :error="settingsErrors.locale?.[0]"
-                  />
-                  <FinSelect
-                    v-model="dateFormat"
-                    label="Date Format"
-                    :options="dateFormatOptions"
-                    :error="settingsErrors.date_format?.[0]"
-                  />
-                </div>
-
-                <FinCheckbox
-                  v-model="privacyBlurDefault"
-                  label="Enable Privacy Blur by default"
-                  variant="primary"
-                />
-
-                <FinCheckbox
-                  v-model="aiInsightsEnabled"
-                  label="Enable AI Financial Assistant (Opt-In)"
-                  description="AI never calculates authoritative ledger balances and remains strictly read-only."
-                  variant="success"
-                />
-
-                <div class="flex justify-end">
-                  <FinButton
-                    type="submit"
+                  <FinCheckbox
+                    v-model="privacyBlurDefault"
+                    label="Enable Privacy Blur by default"
                     variant="primary"
-                    :loading="savingSettings"
-                  >
-                    Save Appearance &amp; Settings
-                  </FinButton>
-                </div>
-              </form>
+                  />
+
+                  <FinCheckbox
+                    v-model="aiInsightsEnabled"
+                    label="Enable AI Financial Assistant (Opt-In)"
+                    description="AI never calculates authoritative ledger balances and remains strictly read-only."
+                    variant="success"
+                  />
+
+                  <div class="flex justify-end">
+                    <FinButton
+                      type="submit"
+                      variant="primary"
+                      :loading="savingSettings"
+                    >
+                      Save Preferences
+                    </FinButton>
+                  </div>
+                </form>
+              </div>
 
               <!-- Tab 4: Security & Active Sessions -->
               <div

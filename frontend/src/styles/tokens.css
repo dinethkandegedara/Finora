@@ -1,25 +1,28 @@
 /* ==========================================================================
  * Finora Design System — Semantic CSS Custom Properties & WCAG Focus Rings
  * Governing spec: docs/DESIGN_SYSTEM.md (Parts 2 & 9)
+ *
+ * NOTE: Custom properties are declared ONLY on :root (never re-declared on
+ * body.bg-theme) so runtime updates to --fin-backdrop-blur on
+ * document.documentElement cascade cleanly to all glass surfaces.
  * ========================================================================== */
 
 @layer base {
-  :root,
-  body.bg-theme {
-    /* Surfaces — Dashtreme Dark Glass default (theme1..theme15) */
-    --fin-bg-surface: #0f172a;
-    --fin-bg-card: rgba(0, 0, 0, 0.24);
-    --fin-bg-card-elevated: rgba(0, 0, 0, 0.36);
+  :root {
+    /* Surfaces — Finora Dark Glass */
+    --fin-bg-surface: #0b1120;
+    --fin-bg-card: rgba(8, 12, 24, 0.32);
+    --fin-bg-card-elevated: rgba(8, 12, 24, 0.48);
     --fin-bg-card-hover: rgba(255, 255, 255, 0.08);
-    --fin-bg-topbar-scrolled: rgba(10, 15, 28, 0.88);
-    --fin-bg-input: rgba(255, 255, 255, 0.14);
+    --fin-bg-topbar-scrolled: rgba(10, 15, 28, 0.84);
+    --fin-bg-input: rgba(255, 255, 255, 0.12);
     --fin-border-subtle: rgba(255, 255, 255, 0.14);
     --fin-border-strong: rgba(255, 255, 255, 0.28);
 
     /* Typography */
     --fin-font-sans: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --fin-text-primary: #ffffff;
-    --fin-text-secondary: rgba(255, 255, 255, 0.85);
+    --fin-text-secondary: rgba(255, 255, 255, 0.86);
     --fin-text-muted: rgba(255, 255, 255, 0.68);
 
     /* Financial Semantic Accents (always paired with sign/icon/label) */
@@ -30,15 +33,15 @@
     --fin-danger: #fca5a5;
     --fin-gold-accent: #fcd34d;
 
-    /* Elevation, Blur & Radii */
-    --fin-backdrop-blur: 10px;
-    --fin-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.14);
+    /* Elevation, Glass Blur & Radii */
+    --fin-backdrop-blur: 12px;
+    --fin-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.18);
     --fin-shadow-drawer: 0 16px 38px -12px rgba(0, 0, 0, 0.56), 0 4px 25px 0 rgba(0, 0, 0, 0.12);
-    --fin-radius-card: 0.25rem;
+    --fin-radius-card: 0.5rem;
     --fin-radius-input: 0.375rem;
     --fin-radius-pill: 9999px;
 
-    /* WCAG 2.1 AA Focus Ring (replaces Dashtreme :focus { outline: 0 }) */
+    /* WCAG 2.1 AA Focus Ring */
     --fin-focus-ring: 0 0 0 3px rgba(125, 211, 252, 0.65);
 
     /* Z-Index Scale */
@@ -50,41 +53,6 @@
     --fin-z-modal: 500;
     --fin-z-toast: 600;
     --fin-z-tooltip: 700;
-  }
-
-  /* Bright-gradient dark glass contrast scrim remediation (WCAG >= 4.5:1) */
-  body.bg-theme13,
-  body.bg-theme14,
-  body.bg-theme15 {
-    --fin-bg-card: rgba(0, 0, 0, 0.34);
-    --fin-bg-card-elevated: rgba(0, 0, 0, 0.44);
-  }
-
-  /* High-Contrast Light Financial Mode */
-  body.bg-theme-light {
-    --fin-bg-surface: #f4f7fb;
-    --fin-bg-card: #ffffff;
-    --fin-bg-card-elevated: #ffffff;
-    --fin-bg-card-hover: #f8fafc;
-    --fin-bg-topbar-scrolled: rgba(255, 255, 255, 0.96);
-    --fin-bg-input: #ffffff;
-    --fin-border-subtle: #e2e8f0;
-    --fin-border-strong: #cbd5e1;
-
-    --fin-text-primary: #0f172a;
-    --fin-text-secondary: #334155;
-    --fin-text-muted: #64748b;
-
-    --fin-income: #15803d;
-    --fin-expense: #be123c;
-    --fin-transfer: #0369a1;
-    --fin-warning: #b45309;
-    --fin-danger: #b91c1c;
-    --fin-gold-accent: #a16207;
-
-    --fin-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-    --fin-shadow-drawer: 0 20px 35px -10px rgba(15, 23, 42, 0.18);
-    --fin-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.45);
   }
 
   html {

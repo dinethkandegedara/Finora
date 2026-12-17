@@ -1,19 +1,38 @@
 /* ==========================================================================
- * Finora 15+1 Theme Catalog (Dashtreme Dark Glass + High-Contrast Light Mode)
- * Scoped to .bg-theme* so both <body> and swatch previews render identically.
+ * Finora Curated Gaussian Texture Preset Library (Dark Glass)
+ * Scoped to .bg-theme* so both <body> and preset preview cards render identically.
  * ========================================================================== */
 
 .bg-theme {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  background-color: #0b1120;
 }
 
 body.bg-theme {
+  position: relative;
+  z-index: 0;
   background-attachment: fixed;
 }
 
-/* 6 Self-Hosted Gaussian Texture Themes */
+/* Blurred full-viewport backdrop layer so the Glass Blur slider blurs BOTH
+ * the wallpaper/texture/image background AND the frosted glass windows. */
+body.bg-theme::before {
+  content: '';
+  position: fixed;
+  inset: -48px;
+  z-index: -1;
+  pointer-events: none;
+  background: inherit;
+  background-attachment: scroll;
+  background-blend-mode: inherit;
+  filter: blur(var(--fin-backdrop-blur, 12px));
+  transform: translateZ(0);
+  will-change: filter;
+}
+
+/* Core Gaussian Texture Presets */
 .bg-theme1 {
   background-image: url('../assets/bg-themes/1.png');
 }
@@ -38,54 +57,63 @@ body.bg-theme {
   background-image: url('../assets/bg-themes/6.png');
 }
 
-/* 9 Exact Dashtreme Gradient Themes */
+/* Studio Layered Gaussian Texture Compositions */
 .bg-theme7 {
-  background-image: linear-gradient(45deg, #0c675e, #069e90);
+  background-color: #041517;
+  background-image:
+    radial-gradient(62% 58% at 14% 18%, rgba(16, 185, 129, 0.42) 0%, rgba(16, 185, 129, 0) 72%),
+    radial-gradient(54% 50% at 86% 24%, rgba(6, 182, 212, 0.36) 0%, rgba(6, 182, 212, 0) 70%),
+    radial-gradient(64% 58% at 52% 88%, rgba(15, 118, 110, 0.44) 0%, rgba(4, 21, 23, 0) 74%),
+    url('../assets/bg-themes/3.png');
+  background-blend-mode: screen, screen, soft-light, normal;
 }
 
 .bg-theme8 {
-  background-image: linear-gradient(
-    567deg,
-    rgba(165, 42, 4, 0.89),
-    rgba(113, 102, 8, 0.89),
-    rgba(13, 95, 16, 0.93),
-    rgba(4, 79, 88, 0.94),
-    rgba(19, 56, 86, 0.9),
-    rgba(24, 32, 78, 0.94),
-    rgba(100, 8, 115, 0.95)
-  );
+  background-color: #16100b;
+  background-image:
+    radial-gradient(58% 54% at 18% 22%, rgba(217, 119, 6, 0.36) 0%, rgba(217, 119, 6, 0) 72%),
+    radial-gradient(52% 48% at 84% 74%, rgba(180, 83, 9, 0.34) 0%, rgba(180, 83, 9, 0) 70%),
+    radial-gradient(60% 56% at 50% 45%, rgba(68, 64, 60, 0.38) 0%, rgba(22, 16, 11, 0) 75%),
+    url('../assets/bg-themes/2.png');
+  background-blend-mode: screen, soft-light, multiply, normal;
 }
 
 .bg-theme9 {
-  background-image: linear-gradient(45deg, #29323c, #485563);
+  background-color: #081512;
+  background-image:
+    radial-gradient(60% 54% at 20% 80%, rgba(22, 163, 74, 0.32) 0%, rgba(22, 163, 74, 0) 72%),
+    radial-gradient(56% 52% at 82% 20%, rgba(20, 83, 45, 0.48) 0%, rgba(20, 83, 45, 0) 72%),
+    radial-gradient(58% 58% at 50% 46%, rgba(15, 23, 42, 0.56) 0%, rgba(8, 21, 18, 0) 76%),
+    url('../assets/bg-themes/4.png');
+  background-blend-mode: screen, soft-light, multiply, normal;
 }
 
 .bg-theme10 {
-  background-image: linear-gradient(45deg, #795548, #945c48);
+  background-color: #170d1b;
+  background-image:
+    radial-gradient(62% 54% at 16% 24%, rgba(190, 24, 93, 0.38) 0%, rgba(190, 24, 93, 0) 72%),
+    radial-gradient(56% 52% at 84% 76%, rgba(124, 58, 237, 0.36) 0%, rgba(124, 58, 237, 0) 72%),
+    radial-gradient(58% 52% at 54% 48%, rgba(49, 46, 129, 0.4) 0%, rgba(23, 13, 27, 0) 74%),
+    url('../assets/bg-themes/5.png');
+  background-blend-mode: screen, screen, soft-light, normal;
 }
 
 .bg-theme11 {
-  background-image: linear-gradient(45deg, #1565c0, #1e88e5);
+  background-color: #061024;
+  background-image:
+    radial-gradient(62% 56% at 18% 20%, rgba(37, 99, 235, 0.42) 0%, rgba(37, 99, 235, 0) 72%),
+    radial-gradient(54% 52% at 82% 28%, rgba(14, 165, 233, 0.34) 0%, rgba(14, 165, 233, 0) 70%),
+    radial-gradient(64% 58% at 48% 86%, rgba(30, 58, 138, 0.48) 0%, rgba(6, 16, 36, 0) 74%),
+    url('../assets/bg-themes/6.png');
+  background-blend-mode: screen, screen, soft-light, normal;
 }
 
 .bg-theme12 {
-  background-image: linear-gradient(45deg, #65379b, #886aea);
-}
-
-.bg-theme13 {
-  background-image: linear-gradient(180deg, #ff5447, #f1076f);
-}
-
-.bg-theme14 {
-  background-image: linear-gradient(180deg, #08a50e, #69bb03);
-}
-
-.bg-theme15 {
-  background-image: linear-gradient(45deg, #6a11cb, #2575fc);
-}
-
-/* 1 High-Contrast Light Financial Mode */
-.bg-theme-light {
-  background-image: none;
-  background-color: var(--fin-bg-surface);
+  background-color: #0d1117;
+  background-image:
+    radial-gradient(60% 54% at 22% 22%, rgba(148, 163, 184, 0.28) 0%, rgba(148, 163, 184, 0) 72%),
+    radial-gradient(58% 52% at 78% 78%, rgba(71, 85, 105, 0.38) 0%, rgba(71, 85, 105, 0) 72%),
+    radial-gradient(66% 62% at 50% 50%, rgba(15, 23, 42, 0.62) 0%, rgba(13, 17, 23, 0) 78%),
+    url('../assets/bg-themes/1.png');
+  background-blend-mode: screen, soft-light, multiply, normal;
 }

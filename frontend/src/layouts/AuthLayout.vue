@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import FinBrandLogo from '@/components/ui/FinBrandLogo.vue';
-import ThemeSwitcherDrawer from '@/layouts/ThemeSwitcherDrawer.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -17,7 +16,7 @@ const props = withDefaults(
   <div class="flex min-h-screen items-center justify-center px-4 py-8">
     <main
       id="main-content"
-      class="card-authentication1 fin-card w-full max-w-[24rem] overflow-hidden backdrop-blur-md"
+      class="card-authentication1 fin-card w-full max-w-[24rem] overflow-hidden"
     >
       <div class="fin-card-body">
         <div class="mb-5 flex flex-col items-center text-center">
@@ -47,7 +46,5 @@ const props = withDefaults(
         <slot name="footer" />
       </div>
     </main>
-
-    <ThemeSwitcherDrawer />
   </div>
 </template>

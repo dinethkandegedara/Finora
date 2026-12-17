@@ -5,7 +5,6 @@ import AppFooter from '@/layouts/AppFooter.vue';
 import AppSidebar from '@/layouts/AppSidebar.vue';
 import AppTopbar from '@/layouts/AppTopbar.vue';
 import BackToTopButton from '@/layouts/BackToTopButton.vue';
-import ThemeSwitcherDrawer from '@/layouts/ThemeSwitcherDrawer.vue';
 import TransactionEntryDrawer from '@/modules/transactions/components/TransactionEntryDrawer.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useAutomationStore } from '@/stores/automation';
@@ -90,6 +89,9 @@ onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true });
   document.addEventListener('keydown', handleKeydown);
   handleScroll();
+  if (authStore.isAuthenticated && uiStore.customTheme.hasCustomImage && !uiStore.customImageLoaded) {
+    void uiStore.loadCustomBackgroundImage();
+  }
 });
 
 onBeforeUnmount(() => {
@@ -186,7 +188,6 @@ onBeforeUnmount(() => {
     </div>
 
     <TransactionEntryDrawer />
-    <ThemeSwitcherDrawer />
     <BackToTopButton />
   </div>
 </template>

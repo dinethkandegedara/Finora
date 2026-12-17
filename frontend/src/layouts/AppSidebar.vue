@@ -60,7 +60,7 @@ function isActive(to?: string): boolean {
     id="sidebar-wrapper"
     aria-label="Main navigation"
     :class="[
-      'fin-scroll fixed top-0 start-0 h-screen w-[250px] overflow-y-auto border-e border-[var(--fin-border-subtle)] bg-[var(--fin-bg-card)] shadow-[var(--fin-shadow-card)] backdrop-blur-md transition-transform duration-200',
+      'fin-scroll fin-glass fixed top-0 start-0 h-screen w-[250px] overflow-y-auto border-e border-[var(--fin-border-subtle)] bg-[var(--fin-bg-card)] shadow-[var(--fin-shadow-card)] transition-transform duration-200',
       'z-[var(--fin-z-sidebar)]',
       props.mobileOpen ? 'translate-x-0' : '-translate-x-full',
       props.collapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0',
@@ -71,14 +71,18 @@ function isActive(to?: string): boolean {
     >
       <RouterLink
         to="/"
-        class="flex items-center gap-2 text-[var(--fin-text-primary)] no-underline"
+        class="flex items-center gap-2.5 px-1 text-[var(--fin-text-primary)] no-underline"
+        aria-label="Finora Home"
         @click="emit('close-mobile')"
       >
         <FinBrandLogo
-          variant="horizontal"
+          variant="mark"
           size="sm"
-          alt="Finora"
+          alt=""
         />
+        <span class="text-[19px] font-semibold tracking-tight leading-none text-[var(--fin-text-primary)]">
+          Finora
+        </span>
       </RouterLink>
 
       <button

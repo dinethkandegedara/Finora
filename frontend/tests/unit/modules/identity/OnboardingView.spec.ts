@@ -145,8 +145,8 @@ describe('OnboardingView Progressive Wizard (FIN-P05-S10)', () => {
     await flushPromises();
 
     // Step 3: Live theme preview
-    await wrapper.get('button[aria-label="Preview theme-light"]').trigger('click');
-    expect(useUiStore().theme).toBe('theme-light');
+    await wrapper.get('button[aria-label="Preview theme7"]').trigger('click');
+    expect(useUiStore().theme).toBe('theme7');
 
     // Step 3 -> Step 4
     await wrapper.findAll('button').find((b) => b.text().includes('Continue'))!.trigger('click');

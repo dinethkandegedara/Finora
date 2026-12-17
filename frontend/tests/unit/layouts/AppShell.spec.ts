@@ -16,14 +16,14 @@ async function createTestRouter() {
   return router;
 }
 
-describe('Dashtreme Pure Vue 3 AppShell & AuthLayout', () => {
+describe('Finora AppShell & AuthLayout', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.body.className = '';
     setActivePinia(createPinia());
   });
 
-  it('toggles desktop sidebar collapse and closes mobile sidebar via overlay click', async () => {
+  it('toggles desktop sidebar collapse, shows Finora brand mark + wordmark, and closes mobile overlay', async () => {
     const router = await createTestRouter();
     const ui = useUiStore();
 
@@ -33,10 +33,13 @@ describe('Dashtreme Pure Vue 3 AppShell & AuthLayout', () => {
       global: { plugins: [router] },
     });
 
+    const sidebar = wrapper.find('#sidebar-wrapper');
+    expect(sidebar.text()).toContain('Finora');
+    expect(wrapper.find('[data-testid="theme-drawer-toggle"]').exists()).toBe(false);
+
     await wrapper.find('button[aria-label="Toggle navigation sidebar"]').trigger('click');
     expect(ui.sidebarCollapsed).toBe(true);
 
-    const sidebar = wrapper.find('#sidebar-wrapper');
     expect(sidebar.classes()).toContain('lg:-translate-x-full');
     expect(sidebar.classes()).not.toContain('lg:translate-x-0');
 
@@ -49,9 +52,8 @@ describe('Dashtreme Pure Vue 3 AppShell & AuthLayout', () => {
     expect(ui.mobileSidebarOpen).toBe(false);
   });
 
-  it('closes topbar user dropdown and theme drawer when Escape is pressed', async () => {
+  it('closes topbar user dropdown when Escape is pressed', async () => {
     const router = await createTestRouter();
-    const ui = useUiStore();
 
     const wrapper = mount(AppShell, {
       props: { pageTitle: 'Accounts', userName: 'Priya', userEmail: 'priya@finora.local' },
@@ -62,31 +64,19 @@ describe('Dashtreme Pure Vue 3 AppShell & AuthLayout', () => {
     expect(wrapper.find('[data-testid="user-menu-dropdown"]').exists()).toBe(true);
     expect(wrapper.text()).toContain('Priya');
 
-    await wrapper.find('[data-testid="theme-drawer-toggle"]').trigger('click');
-    expect(ui.themeDrawerOpen).toBe(true);
-
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await wrapper.vm.$nextTick();
 
     expect(wrapper.find('[data-testid="user-menu-dropdown"]').exists()).toBe(false);
-    expect(ui.themeDrawerOpen).toBe(false);
   });
 
-  it('switches themes via ThemeSwitcherDrawer swatches and toggles privacyBlur', async () => {
+  it('toggles privacyBlur from the topbar', async () => {
     const router = await createTestRouter();
     const ui = useUiStore();
 
     const wrapper = mount(AppShell, {
       global: { plugins: [router] },
     });
-
-    await wrapper.find('[data-testid="theme-swatch-theme7"]').trigger('click');
-    expect(ui.theme).toBe('theme7');
-    expect(document.body.className).toBe('bg-theme bg-theme7');
-
-    await wrapper.find('[data-testid="theme-swatch-theme-light"]').trigger('click');
-    expect(ui.theme).toBe('theme-light');
-    expect(document.body.className).toBe('bg-theme bg-theme-light');
 
     const blurBtn = wrapper.find('[data-testid="privacy-blur-toggle"]');
     expect(blurBtn.attributes('aria-pressed')).toBe('false');
@@ -95,13 +85,14 @@ describe('Dashtreme Pure Vue 3 AppShell & AuthLayout', () => {
     expect(blurBtn.attributes('aria-pressed')).toBe('true');
   });
 
-  it('renders AuthLayout with centered card-authentication1 and title', () => {
+  it('renders AuthLayout without right-side theme drawer', () => {
     const wrapper = mount(AuthLayout, {
       props: { title: 'Sign In', subtitle: 'Manage your finances with clarity' },
       slots: { default: '<form><button type="submit">Login</button></form>' },
     });
 
     expect(wrapper.find('.card-authentication1').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="theme-drawer-toggle"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('Sign In');
     expect(wrapper.text()).toContain('Login');
   });

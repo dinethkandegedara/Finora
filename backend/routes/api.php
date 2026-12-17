@@ -41,6 +41,7 @@ use App\Domains\Identity\Http\Controllers\PasswordController;
 use App\Domains\Identity\Http\Controllers\ProfileController;
 use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SettingsController;
+use App\Domains\Identity\Http\Controllers\ThemeBackgroundController;
 use App\Domains\Identity\Http\Middleware\TrackAndVerifyUserSession;
 use App\Domains\Income\Http\Controllers\ExpectedIncomeController;
 use App\Domains\Income\Http\Controllers\IncomeAnalyticsController;
@@ -129,6 +130,14 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/settings', [SettingsController::class, 'show'])->name('api.v1.settings.show');
         Route::patch('/settings', [SettingsController::class, 'update'])->name('api.v1.settings.update');
+
+        Route::get('/profile/theme-background', [ThemeBackgroundController::class, 'show'])
+            ->name('api.v1.profile.theme-background.show');
+        Route::post('/profile/theme-background', [ThemeBackgroundController::class, 'upload'])
+            ->middleware('throttle:20,1')
+            ->name('api.v1.profile.theme-background.upload');
+        Route::delete('/profile/theme-background', [ThemeBackgroundController::class, 'destroy'])
+            ->name('api.v1.profile.theme-background.destroy');
 
         Route::prefix('onboarding')->group(function (): void {
             Route::get('/', [OnboardingController::class, 'show'])->name('api.v1.onboarding.show');

@@ -4,12 +4,18 @@
  * ========================================================================== */
 
 @layer components {
+  .fin-glass {
+    backdrop-filter: blur(var(--fin-backdrop-blur));
+    -webkit-backdrop-filter: blur(var(--fin-backdrop-blur));
+  }
+
   .fin-card {
     background-color: var(--fin-bg-card);
     border: 1px solid var(--fin-border-subtle);
     border-radius: var(--fin-radius-card);
     box-shadow: var(--fin-shadow-card);
     backdrop-filter: blur(var(--fin-backdrop-blur));
+    -webkit-backdrop-filter: blur(var(--fin-backdrop-blur));
     color: var(--fin-text-primary);
   }
 
