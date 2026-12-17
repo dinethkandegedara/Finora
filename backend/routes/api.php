@@ -649,6 +649,10 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.reports.income-statement');
             Route::get('/expense-breakdown', [ReportController::class, 'expenseBreakdown'])
                 ->name('api.v1.reports.expense-breakdown');
+            Route::get('/cash-flow-statement', [ReportController::class, 'cashFlowStatement'])
+                ->name('api.v1.reports.cash-flow-statement');
+            Route::get('/net-worth-statement', [ReportController::class, 'netWorthStatement'])
+                ->name('api.v1.reports.net-worth-statement');
         });
     });
 });

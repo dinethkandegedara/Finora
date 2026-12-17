@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Reports\Http\Controllers;
 
 use App\Domains\Identity\Models\User;
+use App\Domains\Reports\Services\CashFlowAndNetWorthReportService;
 use App\Domains\Reports\Services\IncomeExpenseReportService;
 use App\Domains\Reports\Services\ReportFilterResolver;
 use App\Http\Controllers\Controller;
@@ -16,6 +17,7 @@ class ReportController extends Controller
     public function __construct(
         private readonly ReportFilterResolver $filterResolver,
         private readonly IncomeExpenseReportService $incomeExpenseService,
+        private readonly CashFlowAndNetWorthReportService $cashFlowNetWorthService,
     ) {}
 
     public function incomeStatement(Request $request): JsonResponse
@@ -37,6 +39,28 @@ class ReportController extends Controller
 
         return response()->json([
             'data' => $this->incomeExpenseService->expenseBreakdown($user, $filter),
+        ]);
+    }
+
+    public function cashFlowStatement(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->cashFlowNetWorthService->cashFlowStatement($user, $filter),
+        ]);
+    }
+
+    public function netWorthStatement(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->cashFlowNetWorthService->netWorthStatement($user, $filter),
         ]);
     }
 }
