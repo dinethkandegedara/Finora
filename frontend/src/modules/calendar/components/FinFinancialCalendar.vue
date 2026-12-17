@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import '@fullcalendar/vue3/skeleton.css';
 import '@fullcalendar/vue3/themes/classic/theme.css';
+import '@fullcalendar/vue3/themes/classic/palette.css';
 import FullCalendar from '@fullcalendar/vue3';
 import dayGridPlugin from '@fullcalendar/vue3/daygrid';
 import interactionPlugin from '@fullcalendar/vue3/interaction';
 import listPlugin from '@fullcalendar/vue3/list';
+import classicTheme from '@fullcalendar/vue3/themes/classic';
 import { computed } from 'vue';
 import type { CalendarEventItem } from '@/types/calendar';
 
@@ -52,7 +54,7 @@ const fcEvents = computed(() =>
 const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
 
 const calendarOptions = computed(() => ({
-  plugins: [dayGridPlugin, listPlugin, interactionPlugin],
+  plugins: [classicTheme, dayGridPlugin, listPlugin, interactionPlugin],
   initialView: props.mobileListDefault || isMobile ? 'listMonth' : 'dayGridMonth',
   headerToolbar: {
     left: 'prev,next today',
@@ -77,38 +79,32 @@ const calendarOptions = computed(() => ({
 </script>
 
 <template>
-  <div class="fin-calendar-wrapper rounded-xl border border-white/10 bg-white/5 p-4">
+  <div
+    class="fin-calendar-wrapper rounded-xl border border-white/10 bg-white/5 p-4"
+    data-color-scheme="dark"
+  >
     <FullCalendar :options="calendarOptions" />
   </div>
 </template>
 
 <style scoped>
-.fin-calendar-wrapper :deep(.fc) {
-  --fc-border-color: rgba(255, 255, 255, 0.12);
-  --fc-page-bg-color: transparent;
-  --fc-neutral-bg-color: rgba(255, 255, 255, 0.05);
-  --fc-list-event-hover-bg-color: rgba(255, 255, 255, 0.08);
-  --fc-today-bg-color: rgba(14, 165, 233, 0.14);
-  color: var(--fin-text-primary, #f8fafc);
-  font-size: 0.85rem;
-}
-
-.fin-calendar-wrapper :deep(.fc-toolbar-title) {
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.fin-calendar-wrapper :deep(.fc-button) {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: inherit;
-  text-transform: capitalize;
-  font-size: 0.78rem;
-}
-
-.fin-calendar-wrapper :deep(.fc-button-active) {
-  background: #0284c7;
-  border-color: #0284c7;
-  color: #ffffff;
+.fin-calendar-wrapper {
+  --fc-classic-background: transparent;
+  --fc-classic-faint: rgba(255, 255, 255, 0.04);
+  --fc-classic-muted: rgba(255, 255, 255, 0.08);
+  --fc-classic-strong: rgba(255, 255, 255, 0.14);
+  --fc-classic-foreground: var(--fin-text-primary, #f8fafc);
+  --fc-classic-faint-foreground: rgba(248, 250, 252, 0.45);
+  --fc-classic-muted-foreground: rgba(248, 250, 252, 0.68);
+  --fc-classic-border: rgba(255, 255, 255, 0.14);
+  --fc-classic-strong-border: rgba(255, 255, 255, 0.24);
+  --fc-classic-today: rgba(14, 165, 233, 0.18);
+  --fc-classic-primary: #0284c7;
+  --fc-classic-primary-foreground: #ffffff;
+  --fc-classic-button: rgba(255, 255, 255, 0.1);
+  --fc-classic-button-border: rgba(255, 255, 255, 0.18);
+  --fc-classic-button-strong: #0284c7;
+  --fc-classic-button-strong-border: #0284c7;
+  --fc-classic-button-foreground: #ffffff;
 }
 </style>
