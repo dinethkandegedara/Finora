@@ -39,6 +39,13 @@ export type { EmptyStateVariant } from './FinEmptyState.vue';
 
 export { default as FinErrorBanner } from './FinErrorBanner.vue';
 
+export { default as FinFormActions } from './FinFormActions.vue';
+
+export { default as FinFormField } from './FinFormField.vue';
+
+export { default as FinFormGrid } from './FinFormGrid.vue';
+export type { FormGridCols } from './FinFormGrid.vue';
+
 export { default as FinIconPicker } from './FinIconPicker.vue';
 
 export { default as FinInput } from './FinInput.vue';
