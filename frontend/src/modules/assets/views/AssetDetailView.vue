@@ -17,6 +17,7 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import DisposeAssetModal from '@/modules/assets/components/DisposeAssetModal.vue';
+import FinEntityDocumentsSection from '@/modules/documents/components/FinEntityDocumentsSection.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useAssetsStore } from '@/stores/assets';
 import { useToastStore } from '@/stores/toast';
@@ -194,6 +195,13 @@ onMounted(async () => {
           :open="showDisposeModal"
           :asset="asset"
           @close="showDisposeModal = false"
+        />
+
+        <FinEntityDocumentsSection
+          attachable-type="asset"
+          :attachable-id="asset.id"
+          default-category="insurance_policy"
+          title="Asset Deeds, Warranties & Insurance Documents"
         />
 
         <FinModal

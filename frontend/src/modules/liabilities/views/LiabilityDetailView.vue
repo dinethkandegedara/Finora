@@ -16,6 +16,7 @@ import {
 import { formatDecimalMoney } from '@/composables/useMoneyFormatter';
 import AppShell from '@/layouts/AppShell.vue';
 import EarlySettlementModal from '@/modules/liabilities/components/EarlySettlementModal.vue';
+import FinEntityDocumentsSection from '@/modules/documents/components/FinEntityDocumentsSection.vue';
 import RecordLoanRepaymentDrawer from '@/modules/liabilities/components/RecordLoanRepaymentDrawer.vue';
 import { useAccountsStore } from '@/stores/accounts';
 import { useLiabilitiesStore } from '@/stores/liabilities';
@@ -339,6 +340,13 @@ onMounted(async () => {
             </table>
           </div>
         </FinCard>
+
+        <FinEntityDocumentsSection
+          attachable-type="liability"
+          :attachable-id="loan.id"
+          default-category="loan_agreement"
+          title="Loan / Lease Agreement & Supporting Documents"
+        />
 
         <RecordLoanRepaymentDrawer
           :open="showRepayDrawer"
