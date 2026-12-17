@@ -7,6 +7,7 @@ namespace App\Domains\Reports\Http\Controllers;
 use App\Domains\Identity\Models\User;
 use App\Domains\Reports\Services\CashFlowAndNetWorthReportService;
 use App\Domains\Reports\Services\IncomeExpenseReportService;
+use App\Domains\Reports\Services\PortfolioReportsService;
 use App\Domains\Reports\Services\ReportFilterResolver;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,7 @@ class ReportController extends Controller
         private readonly ReportFilterResolver $filterResolver,
         private readonly IncomeExpenseReportService $incomeExpenseService,
         private readonly CashFlowAndNetWorthReportService $cashFlowNetWorthService,
+        private readonly PortfolioReportsService $portfolioReportsService,
     ) {}
 
     public function incomeStatement(Request $request): JsonResponse
@@ -61,6 +63,50 @@ class ReportController extends Controller
 
         return response()->json([
             'data' => $this->cashFlowNetWorthService->netWorthStatement($user, $filter),
+        ]);
+    }
+
+    public function debtReport(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->portfolioReportsService->debtReport($user, $filter),
+        ]);
+    }
+
+    public function assetReport(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->portfolioReportsService->assetReport($user, $filter),
+        ]);
+    }
+
+    public function budgetPerformance(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->portfolioReportsService->budgetPerformance($user, $filter),
+        ]);
+    }
+
+    public function goalProgress(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->portfolioReportsService->goalProgress($user, $filter),
         ]);
     }
 }

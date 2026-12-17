@@ -653,6 +653,14 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.reports.cash-flow-statement');
             Route::get('/net-worth-statement', [ReportController::class, 'netWorthStatement'])
                 ->name('api.v1.reports.net-worth-statement');
+            Route::get('/debt', [ReportController::class, 'debtReport'])
+                ->name('api.v1.reports.debt');
+            Route::get('/assets', [ReportController::class, 'assetReport'])
+                ->name('api.v1.reports.assets');
+            Route::get('/budgets', [ReportController::class, 'budgetPerformance'])
+                ->name('api.v1.reports.budgets');
+            Route::get('/goals', [ReportController::class, 'goalProgress'])
+                ->name('api.v1.reports.goals');
         });
     });
 });
