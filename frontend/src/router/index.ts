@@ -181,6 +181,18 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/notifications',
+      name: 'notifications',
+      component: () => import('@/modules/automation/views/NotificationsCenterView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/automation',
+      name: 'automation',
+      component: () => import('@/modules/automation/views/AutomationStudioView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/',
       name: 'home',
       component: () => import('@/modules/dashboard/views/DashboardView.vue'),
