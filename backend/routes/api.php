@@ -667,6 +667,8 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.reports.recurring-obligations');
             Route::get('/activity-profitability', [ReportController::class, 'activityProfitability'])
                 ->name('api.v1.reports.activity-profitability');
+            Route::get('/financial-ratios', [ReportController::class, 'financialRatios'])
+                ->name('api.v1.reports.financial-ratios');
         });
     });
 });

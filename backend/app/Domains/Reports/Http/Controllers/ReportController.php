@@ -7,6 +7,7 @@ namespace App\Domains\Reports\Http\Controllers;
 use App\Domains\Identity\Models\User;
 use App\Domains\Reports\Services\CashFlowAndNetWorthReportService;
 use App\Domains\Reports\Services\ComparativeAnalyticsService;
+use App\Domains\Reports\Services\FinancialRatiosEngineService;
 use App\Domains\Reports\Services\IncomeExpenseReportService;
 use App\Domains\Reports\Services\PortfolioReportsService;
 use App\Domains\Reports\Services\ReportFilterResolver;
@@ -22,6 +23,7 @@ class ReportController extends Controller
         private readonly CashFlowAndNetWorthReportService $cashFlowNetWorthService,
         private readonly PortfolioReportsService $portfolioReportsService,
         private readonly ComparativeAnalyticsService $comparativeAnalyticsService,
+        private readonly FinancialRatiosEngineService $ratiosEngineService,
     ) {}
 
     public function incomeStatement(Request $request): JsonResponse
@@ -142,6 +144,17 @@ class ReportController extends Controller
 
         return response()->json([
             'data' => $this->comparativeAnalyticsService->activityProfitability($user, $filter),
+        ]);
+    }
+
+    public function financialRatios(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->ratiosEngineService->compute($user, $filter),
         ]);
     }
 }
