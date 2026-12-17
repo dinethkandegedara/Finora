@@ -94,10 +94,10 @@ class CashFlowAndNetWorthReportService
             ->get()
             ->map(static fn (NetWorthSnapshot $s): array => [
                 'date' => $s->snapshot_date->format('Y-m-d'),
-                'net_worth' => $s->net_worth,
-                'liquid_net_worth' => $s->liquid_net_worth,
-                'total_assets' => $s->total_assets,
-                'total_liabilities' => $s->total_liabilities,
+                'net_worth' => $s->net_worth_base,
+                'liquid_net_worth' => $s->liquid_net_worth_base,
+                'total_assets' => $s->total_assets_base,
+                'total_liabilities' => $s->total_liabilities_base,
             ])
             ->values()
             ->all();
