@@ -33,6 +33,29 @@ Finora has completed Phases 01–25 using **Vue 3.5 + TypeScript 5.8 + Tailwind 
 
 ---
 
-## 3. Audit Methodology for `P26-01`
+## 3. Complete 20-Module UI/UX Audit Matrix (`P26-01`)
 
-When executing `P26-01`, the engineer must expand this baseline report by inspecting all 20 frontend modules at **Desktop (1440×900)**, **Laptop (1366×768)**, **Tablet (768×1024)**, and **Mobile (390×844)** in both **Dark Glass** and **High-Contrast Light** themes, recording any additional screen-specific defects before code remediation begins in `P26-02`.
+| # | Module (`frontend/src/modules/`) | Primary Views & Modals Audited | Findings Identified | Assigned Prompts |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `accounts` | `AccountsView`, `AccountDetailView`, `AccountTransferModal` | Form alignment in transfer/create modals, mobile header actions | `P26-03`, `P26-10` |
+| 2 | `activities` | `ActivitiesView`, Vehicle Garage & Maintenance tabs | Multi-column form label wrapping, table numeric alignment | `P26-03`, `P26-07` |
+| 3 | `assets` | `AssetsView`, `AssetDetailView`, `DisposeAssetModal` | Filter bar height, form grid alignment | `P26-03`, `P26-05` |
+| 4 | `automation` | `NotificationsCenterView`, `AutomationStudioView` | Hardcoded `text-white`/`bg-white/5`, unguarded deletes, inline form alignment | `P26-03`, `P26-09`, `P26-11` |
+| 5 | `budgets` | `BudgetsView`, `BudgetAllocationWorksheetTab` | 23 ESLint `vue/max-attributes-per-line` warnings, allocation row spacing | `P26-12` |
+| 6 | `calendar` | `CalendarView`, `FinFinancialCalendar` | `height: 'auto'` vertical overflow, missing `dayMaxEvents`, unused v6 `@fullcalendar/*` deps, Light Mode palette | `P26-06` |
+| 7 | `categories` | `CategoriesView`, `TagsManagerView`, `CategorizationRulesView` | Filter compactness, icon picker keyboard focus | `P26-05`, `P26-10` |
+| 8 | `dashboard` | `DashboardView` | Missing 12-month chart & expense doughnut, hardcoded dark utilities | `P26-08`, `P26-09` |
+| 9 | `documents` | `DocumentsVaultView`, `EditDocumentMetadataModal`, `FinDocumentUploader` | Raw `<input type="checkbox">`, raw `<table>`, bloated filter card, hardcoded dark utilities | `P26-04`, `P26-05`, `P26-07`, `P26-09` |
+| 10 | `expenses` | `ExpensesView`, Subscriptions & Merchants tabs | Multi-row filter toolbar height, form grid alignment | `P26-03`, `P26-05` |
+| 11 | `goals` | `GoalsView`, `GoalDetailView` | Progress card spacing, modal footer consistency | `P26-03`, `P26-11` |
+| 12 | `identity` | `LoginView`, `RegisterView`, `OnboardingView`, `ProfileSettingsView` | Checkbox/toggle consistency, form spacing | `P26-04`, `P26-10` |
+| 13 | `income` | `IncomeHubView`, `IncomeSourceModal` | Filter toolbar compactness, 3-col form label alignment | `P26-03`, `P26-05` |
+| 14 | `intelligence` | `IntelligenceHubView` | Hardcoded `text-white`/`bg-white/5` breaking Light Mode, toast feedback | `P26-09`, `P26-11` |
+| 15 | `ledger` | `LedgerEntryInspectorDrawer` | Focus trap & numeric alignment | `P26-07`, `P26-10` |
+| 16 | `liabilities` | `LiabilitiesView`, `LiabilityDetailView`, `GoldPawnVaultTab` | Dense multi-column loan/pawn forms, table tabular-nums | `P26-03`, `P26-07` |
+| 17 | `planning` | `PlanningView` | Scenario card spacing, responsive charts | `P26-10` |
+| 18 | `portability` | `DataPortabilityView` | Hardcoded `text-white`/`bg-white/5` breaking Light Mode, toast feedback | `P26-09`, `P26-11` |
+| 19 | `reports` | `ReportsCenterView` | Raw `<table>`, hardcoded `text-white`/`bg-white/5`, export toast feedback | `P26-07`, `P26-09`, `P26-11` |
+| 20 | `transactions` | `TransactionsView`, `TransactionImportWizardView` | Bloated always-expanded filter card, bulk checkbox styling | `P26-04`, `P26-05` |
+
+- **Baseline Static Check (`P26-01`):** `vue-tsc` = `0` errors; `eslint` = `0` errors, `23` warnings; `vitest` = `64` spec files passing; `vite build` = `0` errors (`485` modules).
