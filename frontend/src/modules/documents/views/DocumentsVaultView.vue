@@ -7,7 +7,8 @@ import FinCheckbox from '@/components/ui/FinCheckbox.vue';
 import FinConfirmDialog from '@/components/ui/FinConfirmDialog.vue';
 import FinEmptyState from '@/components/ui/FinEmptyState.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
-import FinInput from '@/components/ui/FinInput.vue';
+import FinFilterBar from '@/components/ui/FinFilterBar.vue';
+import FinFormGrid from '@/components/ui/FinFormGrid.vue';
 import FinMetricStrip from '@/components/ui/FinMetricStrip.vue';
 import FinModal from '@/components/ui/FinModal.vue';
 import FinProgressBar from '@/components/ui/FinProgressBar.vue';
@@ -92,6 +93,35 @@ function expiryBadge(expiresAt: string | null): { label: string; tone: 'neutral'
   return { label: expiresAt.slice(0, 10), tone: 'income' };
 }
 
+const activeFilterChips = computed(() => {
+  const chips: { key: string; label: string }[] = [];
+  if (filters.document_category) {
+    chips.push({ key: 'document_category', label: `Category: ${categoryLabel(filters.document_category)}` });
+  }
+  if (filters.expiration_status) {
+    chips.push({ key: 'expiration_status', label: `Expiry: ${filters.expiration_status}` });
+  }
+  if (filters.unattached_only) {
+    chips.push({ key: 'unattached_only', label: 'Unattached Only' });
+  }
+  return chips;
+});
+
+async function clearFilters(): Promise<void> {
+  filters.search = '';
+  filters.document_category = '';
+  filters.expiration_status = '';
+  filters.unattached_only = false;
+  await applyFilters();
+}
+
+async function removeFilterChip(key: string): Promise<void> {
+  if (key === 'document_category') filters.document_category = '';
+  if (key === 'expiration_status') filters.expiration_status = '';
+  if (key === 'unattached_only') filters.unattached_only = false;
+  await applyFilters();
+}
+
 async function applyFilters(): Promise<void> {
   await store.fetchDocuments({
     search: filters.search || undefined,
@@ -152,42 +182,40 @@ onMounted(async () => {
       </div>
     </FinCard>
 
-    <FinCard title="Search & Filter Vault">
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
-        <FinInput
-          v-model="filters.search"
-          label="Search"
-          placeholder="Title, filename, reference #..."
-          @keyup.enter="applyFilters"
-        />
-        <FinSelect
-          v-model="filters.document_category"
-          label="Category"
-          :options="categoryOptions"
-          @update:model-value="applyFilters"
-        />
-        <FinSelect
-          v-model="filters.expiration_status"
-          label="Expiration"
-          :options="expiryOptions"
-          @update:model-value="applyFilters"
-        />
-        <div class="flex items-end gap-3">
+    <FinFilterBar
+      v-model:search="filters.search"
+      search-placeholder="Search title, filename, reference #..."
+      :active-count="activeFilterChips.length"
+      :chips="activeFilterChips"
+      @submit="applyFilters"
+      @clear="clearFilters"
+      @remove-chip="removeFilterChip"
+    >
+      <template #advanced>
+        <FinFormGrid
+          :cols="3"
+          compact
+        >
+          <FinSelect
+            v-model="filters.document_category"
+            label="Category"
+            :options="categoryOptions"
+            @update:model-value="applyFilters"
+          />
+          <FinSelect
+            v-model="filters.expiration_status"
+            label="Expiration"
+            :options="expiryOptions"
+            @update:model-value="applyFilters"
+          />
           <FinCheckbox
             v-model="filters.unattached_only"
             label="Unattached Only"
             @update:model-value="applyFilters"
           />
-          <FinButton
-            variant="primary"
-            size="sm"
-            @click="applyFilters"
-          >
-            Search
-          </FinButton>
-        </div>
-      </div>
-    </FinCard>
+        </FinFormGrid>
+      </template>
+    </FinFilterBar>
 
     <FinErrorBanner
       v-if="store.error"

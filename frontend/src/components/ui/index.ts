@@ -39,6 +39,9 @@ export type { EmptyStateVariant } from './FinEmptyState.vue';
 
 export { default as FinErrorBanner } from './FinErrorBanner.vue';
 
+export { default as FinFilterBar } from './FinFilterBar.vue';
+export type { ActiveFilterChip } from './FinFilterBar.vue';
+
 export { default as FinFormActions } from './FinFormActions.vue';
 
 export { default as FinFormField } from './FinFormField.vue';
