@@ -31,6 +31,8 @@ use App\Domains\Documents\Contracts\MalwareScannerContract;
 use App\Domains\Documents\Models\FinancialDocument;
 use App\Domains\Documents\Policies\FinancialDocumentPolicy;
 use App\Domains\Documents\Services\NullMalwareScanner;
+use App\Domains\Intelligence\Contracts\AiGatewayContract;
+use App\Domains\Intelligence\Services\DeterministicFallbackAiGateway;
 use App\Domains\Expenses\Models\Merchant;
 use App\Domains\Expenses\Models\SpendingLimit;
 use App\Domains\Expenses\Models\Subscription;
@@ -83,6 +85,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MoneyMathService::class);
         $this->app->bind(EarmarkedGoalsTotalContract::class, GoalEarmarkService::class);
         $this->app->bind(MalwareScannerContract::class, NullMalwareScanner::class);
+        $this->app->bind(AiGatewayContract::class, DeterministicFallbackAiGateway::class);
     }
 
     public function boot(): void
