@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import FinBadge from '@/components/ui/FinBadge.vue';
 import FinButton from '@/components/ui/FinButton.vue';
 import FinCard from '@/components/ui/FinCard.vue';
+import FinConfirmDialog from '@/components/ui/FinConfirmDialog.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
 import FinFormGrid from '@/components/ui/FinFormGrid.vue';
 import FinInput from '@/components/ui/FinInput.vue';
 import FinSelect from '@/components/ui/FinSelect.vue';
 import AppShell from '@/layouts/AppShell.vue';
 import { useAutomationStore } from '@/stores/automation';
+import { useToastStore } from '@/stores/toast';
+import type { AutomationRuleItem, ScheduledReportSubscriptionItem } from '@/types/automation';
 
 const store = useAutomationStore();
+const toastStore = useToastStore();
+
+const deletingRule = ref<AutomationRuleItem | null>(null);
+const deletingSub = ref<ScheduledReportSubscriptionItem | null>(null);
 
 const ruleForm = reactive({
   name: '',
@@ -46,6 +53,20 @@ async function submitSub(): Promise<void> {
   if (!subForm.name) return;
   await store.createSubscription({ ...subForm });
   subForm.name = '';
+}
+
+async function confirmDeleteRule(): Promise<void> {
+  if (!deletingRule.value) return;
+  await store.deleteRule(deletingRule.value.id);
+  toastStore.success('Automation rule deleted.');
+  deletingRule.value = null;
+}
+
+async function confirmDeleteSub(): Promise<void> {
+  if (!deletingSub.value) return;
+  await store.deleteSubscription(deletingSub.value.id);
+  toastStore.success('Scheduled subscription removed.');
+  deletingSub.value = null;
 }
 
 onMounted(() => {
@@ -132,7 +153,7 @@ onMounted(() => {
                 <FinButton
                   size="sm"
                   variant="danger"
-                  @click="store.deleteRule(rule.id)"
+                  @click="deletingRule = rule"
                 >
                   Delete
                 </FinButton>
@@ -188,7 +209,7 @@ onMounted(() => {
               <FinButton
                 size="sm"
                 variant="danger"
-                @click="store.deleteSubscription(sub.id)"
+                @click="deletingSub = sub"
               >
                 Remove
               </FinButton>
@@ -197,5 +218,23 @@ onMounted(() => {
         </FinCard>
       </div>
     </div>
+
+    <FinConfirmDialog
+      :open="deletingRule !== null"
+      title="Delete Automation Rule"
+      :impact-summary="`Delete automation rule '${deletingRule?.name ?? ''}'? Future transactions will no longer be evaluated against it.`"
+      confirm-label="Delete Rule"
+      @cancel="deletingRule = null"
+      @confirm="confirmDeleteRule"
+    />
+
+    <FinConfirmDialog
+      :open="deletingSub !== null"
+      title="Remove Scheduled Subscription"
+      :impact-summary="`Remove digest subscription '${deletingSub?.name ?? ''}'?`"
+      confirm-label="Remove"
+      @cancel="deletingSub = null"
+      @confirm="confirmDeleteSub"
+    />
   </AppShell>
 </template>
