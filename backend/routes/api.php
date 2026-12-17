@@ -54,6 +54,7 @@ use App\Domains\Planning\Http\Controllers\PlanningController;
 use App\Domains\Planning\Http\Controllers\ScenarioController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
 use App\Domains\Reports\Http\Controllers\ReportController;
+use App\Domains\Reports\Http\Controllers\ReportPresetAndExportController;
 use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
 use App\Domains\Transactions\Http\Controllers\TransactionImportController;
@@ -669,6 +670,20 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.reports.activity-profitability');
             Route::get('/financial-ratios', [ReportController::class, 'financialRatios'])
                 ->name('api.v1.reports.financial-ratios');
+            Route::get('/presets', [ReportPresetAndExportController::class, 'listPresets'])
+                ->name('api.v1.reports.presets.index');
+            Route::post('/presets', [ReportPresetAndExportController::class, 'storePreset'])
+                ->name('api.v1.reports.presets.store');
+            Route::delete('/presets/{preset}', [ReportPresetAndExportController::class, 'destroyPreset'])
+                ->whereNumber('preset')
+                ->name('api.v1.reports.presets.destroy');
+            Route::get('/exports', [ReportPresetAndExportController::class, 'listExports'])
+                ->name('api.v1.reports.exports.index');
+            Route::post('/exports', [ReportPresetAndExportController::class, 'storeExport'])
+                ->name('api.v1.reports.exports.store');
+            Route::get('/exports/{export}/download', [ReportPresetAndExportController::class, 'downloadExport'])
+                ->whereNumber('export')
+                ->name('api.v1.reports.exports.download');
         });
     });
 });
