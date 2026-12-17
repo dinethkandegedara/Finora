@@ -25,6 +25,7 @@ use App\Domains\Categories\Http\Controllers\TagController;
 use App\Domains\Documents\Http\Controllers\DocumentAttachmentController;
 use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Documents\Http\Controllers\DocumentStreamController;
+use App\Domains\Education\Http\Controllers\EducationStateController;
 use App\Domains\Expenses\Http\Controllers\ExpenseAnalyticsController;
 use App\Domains\Expenses\Http\Controllers\MerchantController;
 use App\Domains\Expenses\Http\Controllers\SharedExpenseController;
@@ -144,6 +145,12 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/step', [OnboardingController::class, 'saveStep'])->name('api.v1.onboarding.step');
             Route::post('/complete', [OnboardingController::class, 'complete'])->name('api.v1.onboarding.complete');
             Route::post('/skip', [OnboardingController::class, 'skip'])->name('api.v1.onboarding.skip');
+        });
+
+        Route::prefix('education')->group(function (): void {
+            Route::get('/state', [EducationStateController::class, 'show'])->name('api.v1.education.state.show');
+            Route::patch('/state', [EducationStateController::class, 'update'])->name('api.v1.education.state.update');
+            Route::post('/reset', [EducationStateController::class, 'reset'])->name('api.v1.education.reset');
         });
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])

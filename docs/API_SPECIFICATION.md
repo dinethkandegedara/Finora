@@ -190,3 +190,10 @@ Read-only (`GET` only, `throttle:60,1`), cached via `Cache::remember` (24h TTL),
   "meta": { "count": 1, "request_id": "..." }
 }
 ```
+
+
+## User Education & Onboarding Progress (Phase 27)
+
+- `GET /api/v1/education/state` — Auto-provisions and returns the authenticated user's `onboarding_checklist`, `completed_tours` (`completed`, `skipped`), `dismissed_tips`, and `help_preferences`.
+- `PATCH /api/v1/education/state` — Merges partial checklist step completions, `complete_tour`, `skip_tour`, `dismiss_tip`, or `help_preferences` with strict allow-listed validation.
+- `POST /api/v1/education/reset` — Clears completed/skipped walkthrough tours, dismissed tips, and checklist dismissal so users can replay tutorials cleanly.
