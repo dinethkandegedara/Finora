@@ -44,6 +44,7 @@ use App\Domains\Goals\Services\GoalManagementService;
 use App\Domains\Identity\Models\User;
 use App\Domains\Income\Models\ExpectedIncome;
 use App\Domains\Income\Models\IncomeSource;
+use App\Domains\Intelligence\Services\FinancialInsightsGeneratorService;
 use App\Domains\Liabilities\Models\DebtReceivable;
 use App\Domains\Liabilities\Models\Liability;
 use App\Domains\Liabilities\Models\PawnItem;
@@ -779,5 +780,8 @@ final class DemoDataSeeder extends Seeder
                 'next_run_at' => $today->addDays(15),
             ]);
         }
+
+        // 16. AI Financial Insights (Phase 22)
+        app(FinancialInsightsGeneratorService::class)->generateForUser($user);
     }
 }
