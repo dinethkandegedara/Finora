@@ -27,8 +27,10 @@ use App\Domains\Categories\Models\Tag;
 use App\Domains\Categories\Policies\CategorizationRulePolicy;
 use App\Domains\Categories\Policies\CategoryPolicy;
 use App\Domains\Categories\Policies\TagPolicy;
+use App\Domains\Documents\Contracts\MalwareScannerContract;
 use App\Domains\Documents\Models\FinancialDocument;
 use App\Domains\Documents\Policies\FinancialDocumentPolicy;
+use App\Domains\Documents\Services\NullMalwareScanner;
 use App\Domains\Expenses\Models\Merchant;
 use App\Domains\Expenses\Models\SpendingLimit;
 use App\Domains\Expenses\Models\Subscription;
@@ -80,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(MoneyMathService::class);
         $this->app->bind(EarmarkedGoalsTotalContract::class, GoalEarmarkService::class);
+        $this->app->bind(MalwareScannerContract::class, NullMalwareScanner::class);
     }
 
     public function boot(): void

@@ -20,6 +20,7 @@ use App\Domains\Calendar\Http\Controllers\ScheduleOccurrenceController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
+use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Expenses\Http\Controllers\ExpenseAnalyticsController;
 use App\Domains\Expenses\Http\Controllers\MerchantController;
 use App\Domains\Expenses\Http\Controllers\SharedExpenseController;
@@ -606,6 +607,14 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{occurrence}/snooze', [ScheduleOccurrenceController::class, 'snooze'])
                 ->whereNumber('occurrence')
                 ->name('api.v1.schedule-occurrences.snooze');
+        });
+
+        Route::prefix('documents')->group(function (): void {
+            Route::post('/', [DocumentController::class, 'store'])
+                ->name('api.v1.documents.store');
+            Route::delete('/{document}', [DocumentController::class, 'destroy'])
+                ->whereNumber('document')
+                ->name('api.v1.documents.destroy');
         });
     });
 });
