@@ -53,6 +53,7 @@ use App\Domains\Liabilities\Http\Controllers\LiabilityPaymentController;
 use App\Domains\Planning\Http\Controllers\PlanningController;
 use App\Domains\Planning\Http\Controllers\ScenarioController;
 use App\Domains\Reference\Http\Controllers\ReferenceController;
+use App\Domains\Reports\Http\Controllers\ReportController;
 use App\Domains\Transactions\Http\Controllers\TransactionBulkController;
 use App\Domains\Transactions\Http\Controllers\TransactionController;
 use App\Domains\Transactions\Http\Controllers\TransactionImportController;
@@ -642,5 +643,12 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/attachments', [DocumentAttachmentController::class, 'index'])
             ->name('api.v1.attachments.index');
+
+        Route::prefix('reports')->group(function (): void {
+            Route::get('/income-statement', [ReportController::class, 'incomeStatement'])
+                ->name('api.v1.reports.income-statement');
+            Route::get('/expense-breakdown', [ReportController::class, 'expenseBreakdown'])
+                ->name('api.v1.reports.expense-breakdown');
+        });
     });
 });

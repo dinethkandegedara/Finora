@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Reports\Http\Controllers;
+
+use App\Domains\Identity\Models\User;
+use App\Domains\Reports\Services\IncomeExpenseReportService;
+use App\Domains\Reports\Services\ReportFilterResolver;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ReportController extends Controller
+{
+    public function __construct(
+        private readonly ReportFilterResolver $filterResolver,
+        private readonly IncomeExpenseReportService $incomeExpenseService,
+    ) {}
+
+    public function incomeStatement(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->incomeExpenseService->incomeStatement($user, $filter),
+        ]);
+    }
+
+    public function expenseBreakdown(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->incomeExpenseService->expenseBreakdown($user, $filter),
+        ]);
+    }
+}
