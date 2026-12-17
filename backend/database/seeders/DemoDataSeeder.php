@@ -20,6 +20,9 @@ use App\Domains\Assets\Models\InvestmentHolding;
 use App\Domains\Assets\Services\AssetManagementService;
 use App\Domains\Assets\Services\InvestmentPortfolioService;
 use App\Domains\Assets\Services\NetWorthEngineService;
+use App\Domains\Automation\Models\AutomationRule;
+use App\Domains\Automation\Models\ScheduledReportSubscription;
+use App\Domains\Automation\Services\ReminderDispatcherService;
 use App\Domains\Budgets\Models\Budget;
 use App\Domains\Budgets\Models\BudgetAllocation;
 use App\Domains\Budgets\Models\BudgetEnvelope;
@@ -741,6 +744,40 @@ final class DemoDataSeeder extends Seeder
             $exportSvc = app(ReportExportService::class);
             $exportSvc->generate($user, 'income_statement', 'csv', ['preset' => 'this_month']);
             $exportSvc->generate($user, 'net_worth', 'pdf', ['preset' => 'this_month']);
+        }
+
+        // 15. Notifications, Automation Rules & Scheduled Digests (Phase 21)
+        app(ReminderDispatcherService::class)->dispatchForUser($user, 30);
+
+        if (AutomationRule::query()->withoutTenantScope()->where('user_id', $user->id)->count() === 0) {
+            AutomationRule::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Flag Fuel Expenses',
+                'priority' => 10,
+                'is_active' => true,
+                'conditions_json' => [['field' => 'description', 'op' => 'contains', 'value' => 'Fuel']],
+                'actions_json' => [['type' => 'flag_alert']],
+            ]);
+            AutomationRule::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Large Expense Review (> 25,000)',
+                'priority' => 20,
+                'is_active' => true,
+                'conditions_json' => [['field' => 'amount', 'op' => 'gte', 'value' => '25000']],
+                'actions_json' => [['type' => 'flag_alert']],
+            ]);
+        }
+
+        if (ScheduledReportSubscription::query()->withoutTenantScope()->where('user_id', $user->id)->count() === 0) {
+            ScheduledReportSubscription::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Monthly Financial Health Digest',
+                'report_type' => 'income_statement',
+                'cadence' => 'monthly',
+                'format' => 'pdf',
+                'is_active' => true,
+                'next_run_at' => $today->addDays(15),
+            ]);
         }
     }
 }
