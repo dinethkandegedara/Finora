@@ -4,6 +4,7 @@
 
 # 1. Private Execution Manual & UI Reference Template (NEVER COMMIT)
 INSTRUCTION_PROMPTS.md
+POST_DEVELOPMENT_IMPROVEMENTS.md
 /design-reference/
 /dashtreme-master/
 
