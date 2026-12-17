@@ -53,10 +53,10 @@ onMounted(loadSummary);
   <AppShell>
     <div class="space-y-5">
       <div>
-        <h1 class="text-xl font-semibold text-white">
+        <h1 class="text-xl font-semibold text-[var(--fin-text-primary)]">
           Data Portability & Full Archive Export
         </h1>
-        <p class="text-xs text-white/60">
+        <p class="text-xs text-[var(--fin-text-secondary)]">
           You own your financial data. Export a complete, SHA-256 verified JSON archive of all accounts, transactions, budgets, debts, assets, goals, and document metadata.
         </p>
       </div>

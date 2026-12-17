@@ -239,43 +239,64 @@ onMounted(async () => {
       title="Vault Records"
     >
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs text-white/80">
-          <thead class="border-b border-white/10 text-[11px] uppercase text-white/50">
+        <table class="w-full text-left text-xs text-[var(--fin-text-secondary)]">
+          <thead class="border-b border-[var(--fin-border)] text-[11px] uppercase text-[var(--fin-text-muted)]">
             <tr>
-              <th class="px-3 py-2">
+              <th
+                scope="col"
+                class="px-3 py-2"
+              >
                 Document
               </th>
-              <th class="px-3 py-2">
+              <th
+                scope="col"
+                class="px-3 py-2"
+              >
                 Category
               </th>
-              <th class="px-3 py-2">
+              <th
+                scope="col"
+                class="px-3 py-2"
+              >
                 Date
               </th>
-              <th class="px-3 py-2">
+              <th
+                scope="col"
+                class="px-3 py-2"
+              >
                 Expiration
               </th>
-              <th class="px-3 py-2">
+              <th
+                scope="col"
+                class="px-3 py-2"
+              >
                 Links
               </th>
-              <th class="px-3 py-2">
+              <th
+                scope="col"
+                class="px-3 py-2 text-right"
+              >
                 Size
               </th>
-              <th class="px-3 py-2 text-right">
+              <th
+                scope="col"
+                class="px-3 py-2 text-right"
+              >
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-white/5">
+          <tbody class="divide-y divide-[var(--fin-border)]">
             <tr
               v-for="doc in store.documents"
               :key="doc.id"
-              class="hover:bg-white/5"
+              class="hover:bg-[var(--fin-bg-input)]"
             >
               <td class="px-3 py-2.5">
-                <div class="font-medium text-white">
+                <div class="font-medium text-[var(--fin-text-primary)]">
                   {{ doc.title }}
                 </div>
-                <div class="text-[11px] text-white/50">
+                <div class="text-[11px] text-[var(--fin-text-muted)]">
                   {{ doc.original_filename }}
                   <span v-if="doc.reference_number"> · #{{ doc.reference_number }}</span>
                 </div>
@@ -286,7 +307,7 @@ onMounted(async () => {
                   :label="categoryLabel(doc.document_category)"
                 />
               </td>
-              <td class="px-3 py-2.5">
+              <td class="px-3 py-2.5 font-mono tabular-nums">
                 {{ doc.document_date ? doc.document_date.slice(0, 10) : '—' }}
               </td>
               <td class="px-3 py-2.5">
@@ -301,7 +322,7 @@ onMounted(async () => {
                   :label="`${doc.attachments_count ?? 0} linked`"
                 />
               </td>
-              <td class="px-3 py-2.5">
+              <td class="px-3 py-2.5 text-right font-mono tabular-nums">
                 {{ formatBytes(doc.file_size_bytes) }}
               </td>
               <td class="px-3 py-2.5 text-right">

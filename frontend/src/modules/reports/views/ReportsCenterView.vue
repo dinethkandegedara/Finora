@@ -39,10 +39,10 @@ onMounted(async () => {
     <div class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-xl font-semibold text-white">
+          <h1 class="text-xl font-semibold text-[var(--fin-text-primary)]">
             Reports & Financial Statements Center
           </h1>
-          <p class="text-xs text-white/60">
+          <p class="text-xs text-[var(--fin-text-secondary)]">
             Authoritative double-entry statements, comparative analytics, and private CSV/PDF exports.
           </p>
         </div>

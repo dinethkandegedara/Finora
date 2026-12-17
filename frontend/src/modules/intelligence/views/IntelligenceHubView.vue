@@ -35,10 +35,10 @@ onMounted(() => {
     <div class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-xl font-semibold text-white">
+          <h1 class="text-xl font-semibold text-[var(--fin-text-primary)]">
             AI Financial Assistant & Insights
           </h1>
-          <p class="text-xs text-white/60">
+          <p class="text-xs text-[var(--fin-text-secondary)]">
             Strictly read-only explanations grounded in Finora's deterministic BigDecimal ledger engine. PII is redacted automatically.
           </p>
         </div>
