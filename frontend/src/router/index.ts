@@ -169,6 +169,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/documents',
+      name: 'documents',
+      component: () => import('@/modules/documents/views/DocumentsVaultView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/',
       name: 'home',
       component: () => import('@/modules/dashboard/views/HomePlaceholderView.vue'),
