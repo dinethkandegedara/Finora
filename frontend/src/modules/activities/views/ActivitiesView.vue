@@ -15,6 +15,7 @@ import {
   FinTabs,
 } from '@/components/ui';
 import AppShell from '@/layouts/AppShell.vue';
+import VehicleGarageTab from '@/modules/activities/components/VehicleGarageTab.vue';
 import { useActivitiesStore } from '@/stores/activities';
 import { useAuthStore } from '@/stores/auth';
 import type { ActivityType, IncomeActivityItem } from '@/types/activities';
@@ -190,13 +191,11 @@ onMounted(async () => {
         />
       </div>
 
-      <!-- TAB 2, 3, 4 wired in S09, S10, S11 -->
-      <FinCard
+      <!-- TAB 2: Vehicle Garage -->
+      <VehicleGarageTab
         v-else-if="activeTab === 'garage'"
-        title="Vehicle Garage"
-      >
-        <p class="text-sm text-white/65">Loading in FIN-P18-S09.</p>
-      </FinCard>
+        :default-currency="baseCurrency"
+      />
 
       <FinCard
         v-else-if="activeTab === 'maintenance'"
