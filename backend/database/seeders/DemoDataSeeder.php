@@ -29,6 +29,8 @@ use App\Domains\Calendar\Services\RecurringScheduleService;
 use App\Domains\Categories\Enums\CategoryDomainType;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Categories\Models\Tag;
+use App\Domains\Documents\Models\DocumentAttachment;
+use App\Domains\Documents\Models\FinancialDocument;
 use App\Domains\Expenses\Enums\SubscriptionBillingCycle;
 use App\Domains\Expenses\Enums\SubscriptionStatus;
 use App\Domains\Expenses\Models\Merchant;
@@ -53,6 +55,8 @@ use App\Domains\Transactions\Models\Transaction;
 use App\Domains\Transactions\Services\TransactionPostingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 final class DemoDataSeeder extends Seeder
 {
@@ -636,6 +640,83 @@ final class DemoDataSeeder extends Seeder
                 'last_serviced_km' => '6000.00',
                 'last_serviced_date' => $today->subMonths(8)->format('Y-m-d'),
             ]);
+        }
+
+        // 13. Financial Documents Vault (Phase 19)
+        if (FinancialDocument::query()->withoutTenantScope()->where('user_id', $user->id)->count() === 0) {
+            $disk = Storage::disk('private');
+            $sampleDocs = [
+                [
+                    'title' => 'Gold Pawn Ticket #GP-882',
+                    'document_category' => 'gold_pawn_ticket',
+                    'original_filename' => 'gold-pawn-gp882.pdf',
+                    'document_date' => $today->subMonths(3)->format('Y-m-d'),
+                    'expires_at' => $today->addDays(18)->format('Y-m-d'),
+                    'reference_number' => 'GP-882',
+                    'notes' => 'People\'s Bank Colombo Fort branch pawn ticket.',
+                ],
+                [
+                    'title' => 'Honda Dio Comprehensive Insurance Policy',
+                    'document_category' => 'insurance_policy',
+                    'original_filename' => 'honda-dio-insurance-2026.pdf',
+                    'document_date' => $today->subMonths(11)->format('Y-m-d'),
+                    'expires_at' => $today->addDays(22)->format('Y-m-d'),
+                    'reference_number' => 'INS-2026-4410',
+                    'notes' => 'Annual third-party + comprehensive vehicle insurance.',
+                ],
+                [
+                    'title' => 'Monthly Bank Statement — Checking',
+                    'document_category' => 'bank_statement',
+                    'original_filename' => 'bank-statement-latest.pdf',
+                    'document_date' => $today->subDays(5)->format('Y-m-d'),
+                    'expires_at' => null,
+                    'reference_number' => 'STMT-2026-12',
+                    'notes' => 'Primary bank checking monthly statement.',
+                ],
+                [
+                    'title' => 'Supermarket Grocery Receipt',
+                    'document_category' => 'receipt',
+                    'original_filename' => 'grocery-receipt.pdf',
+                    'document_date' => $today->subDays(3)->format('Y-m-d'),
+                    'expires_at' => null,
+                    'reference_number' => 'RCP-9012',
+                    'notes' => 'Unattached inbox receipt ready to link to a transaction.',
+                ],
+            ];
+
+            foreach ($sampleDocs as $idx => $meta) {
+                $uuid = (string) Str::uuid();
+                $pdfContent = "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n";
+                $path = sprintf('documents/%d/%s/%s/%s.pdf', $user->id, $today->format('Y'), $today->format('m'), $uuid);
+                $disk->put($path, $pdfContent);
+
+                $doc = FinancialDocument::query()->create([
+                    'user_id' => $user->id,
+                    'public_uuid' => $uuid,
+                    'title' => $meta['title'],
+                    'document_category' => $meta['document_category'],
+                    'storage_disk' => 'private',
+                    'storage_path' => $path,
+                    'original_filename' => $meta['original_filename'],
+                    'detected_mime_type' => 'application/pdf',
+                    'file_size_bytes' => strlen($pdfContent),
+                    'sha256_checksum' => hash('sha256', $pdfContent.$idx),
+                    'document_date' => $meta['document_date'],
+                    'expires_at' => $meta['expires_at'],
+                    'reference_number' => $meta['reference_number'],
+                    'notes' => $meta['notes'],
+                    'is_archived' => false,
+                ]);
+
+                if ($idx === 1) {
+                    DocumentAttachment::query()->firstOrCreate([
+                        'user_id' => $user->id,
+                        'financial_document_id' => $doc->id,
+                        'attachable_type' => 'vehicle',
+                        'attachable_id' => $vehicle->id,
+                    ]);
+                }
+            }
         }
     }
 }
