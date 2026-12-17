@@ -8,10 +8,12 @@ import FinEmptyState from '@/components/ui/FinEmptyState.vue';
 import FinErrorBanner from '@/components/ui/FinErrorBanner.vue';
 import FinInput from '@/components/ui/FinInput.vue';
 import FinMetricStrip from '@/components/ui/FinMetricStrip.vue';
+import FinModal from '@/components/ui/FinModal.vue';
 import FinProgressBar from '@/components/ui/FinProgressBar.vue';
 import FinSelect from '@/components/ui/FinSelect.vue';
 import FinSkeleton from '@/components/ui/FinSkeleton.vue';
 import EditDocumentMetadataModal from '@/modules/documents/components/EditDocumentMetadataModal.vue';
+import FinDocumentUploader from '@/modules/documents/components/FinDocumentUploader.vue';
 import { useDocumentsStore } from '@/stores/documents';
 import { DOCUMENT_CATEGORY_OPTIONS, type FinancialDocumentItem } from '@/types/documents';
 
@@ -26,6 +28,7 @@ const filters = reactive({
 
 const editingDoc = ref<FinancialDocumentItem | null>(null);
 const deletingDoc = ref<FinancialDocumentItem | null>(null);
+const uploadModalOpen = ref(false);
 
 const categoryOptions = [
   { value: '', label: 'All Categories' },
@@ -120,7 +123,16 @@ onMounted(async () => {
           Private, policy-authorized storage for receipts, pawn tickets, loan agreements, and statements.
         </p>
       </div>
-      <slot name="header-actions" />
+      <div class="flex items-center gap-2">
+        <FinButton
+          variant="primary"
+          size="sm"
+          @click="uploadModalOpen = true"
+        >
+          + Upload Document
+        </FinButton>
+        <slot name="header-actions" />
+      </div>
     </div>
 
     <FinMetricStrip :items="metrics" />
@@ -297,6 +309,16 @@ onMounted(async () => {
         </table>
       </div>
     </FinCard>
+
+    <FinModal
+      :open="uploadModalOpen"
+      title="Upload Private Document"
+      @close="uploadModalOpen = false"
+    >
+      <FinDocumentUploader
+        @uploaded="() => { uploadModalOpen = false; void applyFilters(); }"
+      />
+    </FinModal>
 
     <EditDocumentMetadataModal
       :open="editingDoc !== null"
