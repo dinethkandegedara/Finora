@@ -1,8 +1,8 @@
 # FINORA — IMPLEMENTATION STATUS TRACKER
 
 **Last Updated:** 2026-12-15  
-**Current Project Stage:** Phase 17 Completed & Signed Off (`FIN-P17-S01` – `FIN-P17-S10`) — Cash Flow Forecasting, Affordability & What-If Planning  
-**Next Recommended Prompt:** `FIN-P18-S01`  
+**Current Project Stage:** Phase 18 Completed & Signed Off (`FIN-P18-S01` – `FIN-P18-S11`) — Income Activities, Cost Centers & Vehicle Operations  
+**Next Recommended Prompt:** `FIN-P19-S01`  
 **Governing Context:** [`docs/PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | [`docs/DECISION_LOG.md`](DECISION_LOG.md) | [`docs/PROGRESSIVE_DISCLOSURE_MATRIX.md`](PROGRESSIVE_DISCLOSURE_MATRIX.md) | [`docs/FINANCIAL_RULES.md`](FINANCIAL_RULES.md) | [`docs/LOCALIZATION_SPEC.md`](LOCALIZATION_SPEC.md) | [`docs/TESTING_STRATEGY.md`](TESTING_STRATEGY.md)
 
 ---
@@ -12,13 +12,13 @@
 | Metric | Value |
 | :--- | :--- |
 | **Total Major Phases** | 25 |
-| **Completed Phases** | 17 (`PHASE 01` – `PHASE 17` Signed Off) |
+| **Completed Phases** | 18 (`PHASE 01` – `PHASE 18` Signed Off) |
 | **Total Mini-Steps** | 259 |
-| **Completed Mini-Steps** | 177 |
-| **Pending Mini-Steps** | 82 |
+| **Completed Mini-Steps** | 188 |
+| **Pending Mini-Steps** | 71 |
 | **Blocked Tasks** | 0 |
-| **Current Test Status** | Backend `composer quality` (`151/151` Pest, `1,921` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`100/100` Vitest across 52 files, `vue-tsc`, `eslint`, `vite build`) passing |
-| **Next Recommended Prompt** | `FIN-P18-S01` — Income Activities, Cost Centers & Vehicle Operations |
+| **Current Test Status** | Backend `composer quality` (`158/158` Pest, `1,964` assertions, Pint + Larastan L6 `0` err); Frontend `npm run quality` (`104/104` Vitest across 56 files, `vue-tsc`, `eslint`, `vite build`) passing |
+| **Next Recommended Prompt** | `FIN-P19-S01` — Documents, Receipts & Financial Records Vault |
 
 ---
 
@@ -43,7 +43,7 @@
 | **15** | Recurring Payments, Schedules & Financial Calendar | `FIN-P15-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **16** | Savings & Financial Goals | `FIN-P16-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
 | **17** | Cash Flow Forecasting, Affordability & What-If Planning | `FIN-P17-S01` – `S10` | 10 | 10 | **Completed (Signed Off)** |
-| **18** | Income Activities, Cost Centers & Vehicle Operations | `FIN-P18-S01` – `S11` | 11 | 0 | Pending |
+| **18** | Income Activities, Cost Centers & Vehicle Operations | `FIN-P18-S01` – `S11` | 11 | 11 | **Completed (Signed Off)** |
 | **19** | Documents, Receipts & Financial Records Vault | `FIN-P19-S01` – `S10` | 10 | 0 | Pending |
 | **20** | Reports, Financial Statements & Analytics Suite | `FIN-P20-S01` – `S11` | 11 | 0 | Pending |
 | **21** | Notifications, Reminders & Rule-Based Automation | `FIN-P21-S01` – `S10` | 10 | 0 | Pending |
@@ -235,12 +235,23 @@
 | `FIN-P17-S08` | 17 | Build Vue 3 Interactive Debt Payoff Strategy Planner UI (Avalanche vs Snowball) | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `98/98` Vitest incl. `DebtPayoffPlannerTab.spec.ts`, `vite build`) |
 | `FIN-P17-S09` | 17 | Build Vue 3 Can-I-Afford-This Purchase Affordability Evaluator UI | 2026-12-15 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `99/99` Vitest incl. `AffordabilityTab.spec.ts`, `vite build`) |
 | `FIN-P17-S10` | 17 | Build Vue 3 What-If Scenario Studio, Comparison Matrix & Phase 17 Sign-Off | 2026-12-15 | Passed (`composer quality` `151/151` Pest + `npm run quality` `100/100` Vitest; Phase 17 Signed Off) |
+| `FIN-P18-S01` | 18 | Create `income_activities` & `activity_summaries` Schema | 2026-12-16 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `152/152` Pest incl. `ActivitySchemaTest.php`) |
+| `FIN-P18-S02` | 18 | Implement Activity Summary Posting & Cost-Center Attribution API | 2026-12-16 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `153/153` Pest incl. `ActivitySummaryTest.php`) |
+| `FIN-P18-S03` | 18 | Create `vehicles`, `odometer_logs` & `fuel_logs` Schema and API | 2026-12-16 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `154/154` Pest incl. `VehicleOperationsTest.php`) |
+| `FIN-P18-S04` | 18 | Create `vehicle_service_records` & `vehicle_component_rules` Schema | 2026-12-16 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `155/155` Pest incl. `VehicleMaintenanceSchemaTest.php`) |
+| `FIN-P18-S05` | 18 | Implement Vehicle Service Posting & Automatic Component Wear Reset API | 2026-12-16 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `156/156` Pest incl. `VehicleServicePostingTest.php`) |
+| `FIN-P18-S06` | 18 | Implement Vehicle Depreciation & Per-Kilometre Maintenance Reserve Calculator | 2026-12-16 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `157/157` Pest incl. `VehicleReserveCalculatorTest.php`) |
+| `FIN-P18-S07` | 18 | Implement Activity Unit-Economics & Profitability Engine API | 2026-12-16 | Passed (`composer quality`: Pint, Larastan L6 `0` err, `158/158` Pest incl. `ActivityUnitEconomicsTest.php`) |
+| `FIN-P18-S08` | 18 | Build Vue 3 Income Activities Hub & Quick Shift Summary Logger (`/activities`) | 2026-12-17 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `101/101` Vitest incl. `ActivitiesView.spec.ts`, `vite build`) |
+| `FIN-P18-S09` | 18 | Build Vue 3 Vehicle Garage, Odometer & Fuel Logger UI | 2026-12-17 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `102/102` Vitest incl. `VehicleGarageTab.spec.ts`, `vite build`) |
+| `FIN-P18-S10` | 18 | Build Vue 3 Vehicle Maintenance Ledger & Component Wear Health Bars UI | 2026-12-17 | Passed (`npm run quality`: `vue-tsc`, `eslint`, `103/103` Vitest incl. `VehicleMaintenanceTab.spec.ts`, `vite build`) |
+| `FIN-P18-S11` | 18 | Build Vue 3 Activity Profitability, Per-km Reserve Analytics & Phase 18 Sign-Off | 2026-12-17 | Passed (`composer quality` `158/158` Pest + `npm run quality` `104/104` Vitest; Phase 18 Signed Off) |
 
 ---
 
 ## 4. Pending & Blocked Tasks
 
-- **Pending Mini-Steps:** `82` (`FIN-P18-S01` through `FIN-P25-S10`).
+- **Pending Mini-Steps:** `71` (`FIN-P19-S01` through `FIN-P25-S10`).
 - **Blocked Tasks:** `0` (None).
 
 ---
@@ -250,8 +261,8 @@
 | Suite | Status | Notes |
 | :--- | :--- | :--- |
 | **Governance & Link Checks** | Passing | `docs/PROJECT_CONTEXT.md`, `docs/DECISION_LOG.md`, `docs/IMPLEMENTATION_STATUS.md` verified; `.gitignore` exclusions confirmed |
-| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`151/151` Pest tests, `1,921` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
-| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err, `100/100` Vitest tests across 52 files, `vite build`) |
+| **Backend (Pest / PHPUnit)** | Passing | `composer quality` green (`158/158` Pest tests, `1,964` assertions on `finora_testing`; Pint & Larastan L6 `0` errors) |
+| **Frontend (Vitest / Vue Test Utils)** | Passing | `npm run quality` green (`vue-tsc`, `eslint` `0` err, `104/104` Vitest tests across 56 files, `vite build`) |
 | **E2E (Playwright)** | Not Initialized | Scaffolded in `PHASE 24` |
 
 ---

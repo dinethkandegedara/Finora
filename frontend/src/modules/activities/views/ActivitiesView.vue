@@ -15,6 +15,7 @@ import {
   FinTabs,
 } from '@/components/ui';
 import AppShell from '@/layouts/AppShell.vue';
+import ActivityProfitabilityTab from '@/modules/activities/components/ActivityProfitabilityTab.vue';
 import VehicleGarageTab from '@/modules/activities/components/VehicleGarageTab.vue';
 import VehicleMaintenanceTab from '@/modules/activities/components/VehicleMaintenanceTab.vue';
 import { useActivitiesStore } from '@/stores/activities';
@@ -204,12 +205,8 @@ onMounted(async () => {
         :default-currency="baseCurrency"
       />
 
-      <FinCard
-        v-else-if="activeTab === 'profitability'"
-        title="Profitability &amp; Reserves"
-      >
-        <p class="text-sm text-white/65">Loading in FIN-P18-S11.</p>
-      </FinCard>
+      <!-- TAB 4: Profitability & Reserves -->
+      <ActivityProfitabilityTab v-else-if="activeTab === 'profitability'" />
     </div>
 
     <!-- Create Activity Modal -->
