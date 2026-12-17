@@ -49,7 +49,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     key: 'work',
     label: 'Work & Records',
     items: [
-      { key: 'activities', label: 'Activities & Vehicles', icon: 'zmdi zmdi-car', minTier: 'advanced' },
+      { key: 'activities', label: 'Activities & Vehicles', icon: 'zmdi zmdi-car', to: '/activities', minTier: 'advanced', implemented: true },
       { key: 'reports', label: 'Reports & Analytics', icon: 'zmdi zmdi-chart', minTier: 'essential' },
       { key: 'documents', label: 'Document Vault', icon: 'zmdi zmdi-folder-outline', minTier: 'balanced' },
     ],
