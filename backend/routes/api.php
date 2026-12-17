@@ -661,6 +661,12 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.reports.budgets');
             Route::get('/goals', [ReportController::class, 'goalProgress'])
                 ->name('api.v1.reports.goals');
+            Route::get('/trends', [ReportController::class, 'comparativeTrends'])
+                ->name('api.v1.reports.trends');
+            Route::get('/recurring-obligations', [ReportController::class, 'recurringObligations'])
+                ->name('api.v1.reports.recurring-obligations');
+            Route::get('/activity-profitability', [ReportController::class, 'activityProfitability'])
+                ->name('api.v1.reports.activity-profitability');
         });
     });
 });

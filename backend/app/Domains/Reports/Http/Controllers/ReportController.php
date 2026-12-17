@@ -6,6 +6,7 @@ namespace App\Domains\Reports\Http\Controllers;
 
 use App\Domains\Identity\Models\User;
 use App\Domains\Reports\Services\CashFlowAndNetWorthReportService;
+use App\Domains\Reports\Services\ComparativeAnalyticsService;
 use App\Domains\Reports\Services\IncomeExpenseReportService;
 use App\Domains\Reports\Services\PortfolioReportsService;
 use App\Domains\Reports\Services\ReportFilterResolver;
@@ -20,6 +21,7 @@ class ReportController extends Controller
         private readonly IncomeExpenseReportService $incomeExpenseService,
         private readonly CashFlowAndNetWorthReportService $cashFlowNetWorthService,
         private readonly PortfolioReportsService $portfolioReportsService,
+        private readonly ComparativeAnalyticsService $comparativeAnalyticsService,
     ) {}
 
     public function incomeStatement(Request $request): JsonResponse
@@ -107,6 +109,39 @@ class ReportController extends Controller
 
         return response()->json([
             'data' => $this->portfolioReportsService->goalProgress($user, $filter),
+        ]);
+    }
+
+    public function comparativeTrends(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->comparativeAnalyticsService->comparativeTrends($user, $filter),
+        ]);
+    }
+
+    public function recurringObligations(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->comparativeAnalyticsService->recurringObligations($user, $filter),
+        ]);
+    }
+
+    public function activityProfitability(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filter = $this->filterResolver->resolve($user, $request->query());
+
+        return response()->json([
+            'data' => $this->comparativeAnalyticsService->activityProfitability($user, $filter),
         ]);
     }
 }
