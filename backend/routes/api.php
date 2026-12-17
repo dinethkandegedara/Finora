@@ -20,6 +20,7 @@ use App\Domains\Calendar\Http\Controllers\ScheduleOccurrenceController;
 use App\Domains\Categories\Http\Controllers\CategorizationRuleController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Categories\Http\Controllers\TagController;
+use App\Domains\Documents\Http\Controllers\DocumentAttachmentController;
 use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Documents\Http\Controllers\DocumentStreamController;
 use App\Domains\Expenses\Http\Controllers\ExpenseAnalyticsController;
@@ -624,6 +625,15 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('/{document}', [DocumentController::class, 'destroy'])
                 ->whereNumber('document')
                 ->name('api.v1.documents.destroy');
+            Route::post('/{document}/attachments', [DocumentAttachmentController::class, 'store'])
+                ->whereNumber('document')
+                ->name('api.v1.documents.attachments.store');
+            Route::delete('/{document}/attachments', [DocumentAttachmentController::class, 'destroy'])
+                ->whereNumber('document')
+                ->name('api.v1.documents.attachments.destroy');
         });
+
+        Route::get('/attachments', [DocumentAttachmentController::class, 'index'])
+            ->name('api.v1.attachments.index');
     });
 });
