@@ -51,6 +51,9 @@ export type { FormGridCols } from './FinFormGrid.vue';
 
 export { default as FinIconPicker } from './FinIconPicker.vue';
 
+export { default as FinInfoTip } from './FinInfoTip.vue';
+export type { InfoTipPlacement } from './FinInfoTip.vue';
+
 export { default as FinInput } from './FinInput.vue';
 
 export { default as FinLineChart } from './FinLineChart.vue';

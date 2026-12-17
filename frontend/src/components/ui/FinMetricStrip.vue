@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useUiStore } from '@/stores/ui';
+import FinInfoTip from './FinInfoTip.vue';
 import FinProgressBar from './FinProgressBar.vue';
 
 export interface MetricStripItem {
@@ -11,6 +12,9 @@ export interface MetricStripItem {
   iconClass?: string;
   progressPct?: number;
   isMonetary?: boolean;
+  helpTitle?: string;
+  helpText?: string;
+  helpSlug?: string;
 }
 
 interface Props {
@@ -85,7 +89,15 @@ function shouldMask(item: MetricStripItem): boolean {
         />
 
         <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="truncate text-[var(--fin-text-secondary)]">{{ item.label }}</span>
+          <span class="inline-flex min-w-0 items-center gap-1.5 text-[var(--fin-text-secondary)]">
+            <span class="truncate">{{ item.label }}</span>
+            <FinInfoTip
+              v-if="item.helpText"
+              :title="item.helpTitle ?? item.label"
+              :text="item.helpText"
+              :help-slug="item.helpSlug"
+            />
+          </span>
           <span
             v-if="item.deltaText"
             class="fin-tabular shrink-0 font-medium"

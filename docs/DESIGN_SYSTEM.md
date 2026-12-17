@@ -370,3 +370,10 @@ Zero duplicate primitives may be invented across modules; all 16 modules compose
   - Display & layout primitives: `FinCard.vue`, `FinMetricStrip.vue` (Dashtreme `.fin-row-group` KPI strip with `fin-tabular` and `privacyBlur` `"Balance hidden"` masking), `FinBadge.vue`, `FinProgressBar.vue` (`<80%` normal / `80–99%` warning / `>=100%` danger + overflow delta), `FinTabs.vue` (keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End`), `FinProgressiveSection.vue` (auto-expands whenever `hasPopulatedData === true`, persists user preference).
   - Accessible form primitives (`>=40px` touch target, `useId()`, `<label for>`, `aria-invalid`, `aria-describedby`, zero `v-html`): `FinButton.vue` (loading spinner & disabled click-lock), `FinInput.vue`, `FinTextarea.vue`, `FinSelect.vue`, `FinCheckbox.vue` (`.icheck-material-*`), `FinDatePicker.vue` (strict `YYYY-MM-DD` string without UTC `Date` drift).
   - Focus-trapped overlays & confirmations: `FinModal.vue`, `FinDrawer.vue`, `FinConfirmDialog.vue` (`standard` financial impact summary + `high-risk` typed `confirmPhrase` guard).
+
+
+## Contextual Help Primitive (`FinInfoTip`)
+
+- **Component:** `frontend/src/components/ui/FinInfoTip.vue` (also supported via `helpText`, `helpTitle`, and `helpSlug` props on `FinFormField` and `FinMetricStrip`).
+- **Interactions:** Desktop hover + keyboard focus (`mouseenter`/`focus`), touch click/tap toggle, `Escape` dismissal (returning focus without reopening), and viewport boundary clamping via `<Teleport to="body">`.
+- **Preferences:** Respects `useEducationStore().showInfoTips` (overrideable with `forceShow`). Plain text only (zero `v-html`).

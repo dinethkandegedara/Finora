@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import FinInfoTip from './FinInfoTip.vue';
+
 interface Props {
   label?: string;
   forId?: string;
   required?: boolean;
   hint?: string;
   error?: string;
+  helpTitle?: string;
+  helpText?: string;
+  helpSlug?: string;
   layout?: 'vertical' | 'horizontal';
   colSpan?: 1 | 2 | 3 | 4;
 }
@@ -15,6 +20,9 @@ const props = withDefaults(defineProps<Props>(), {
   required: false,
   hint: undefined,
   error: undefined,
+  helpTitle: undefined,
+  helpText: undefined,
+  helpSlug: undefined,
   layout: 'vertical',
   colSpan: 1,
 });
@@ -54,7 +62,14 @@ const spanClass: Record<1 | 2 | 3 | 4, string> = {
           aria-hidden="true"
         >*</span>
       </label>
-      <slot name="help" />
+      <slot name="help">
+        <FinInfoTip
+          v-if="props.helpText"
+          :title="props.helpTitle ?? props.label"
+          :text="props.helpText"
+          :help-slug="props.helpSlug"
+        />
+      </slot>
     </div>
 
     <div class="min-w-0 flex-1 space-y-1">
